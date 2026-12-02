@@ -118,6 +118,11 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
             {!ci.fechouAgora && <span className="atual" style={{ height: `${(ci.concursos / maxCiclo) * 100}%` }}><i>{ci.concursos}</i></span>}
           </div>
           <small className="aviso">Duração dos últimos ciclos (em concursos){ci.fechouAgora ? '' : '; a barra dourada é o ciclo de agora'}.</small>
+          <div className="inverso-linha">
+            <b>Ciclo inverso</b>
+            <span>Faltam <Mini nums={g.inverso.faltam} on={g.inverso.faltam} /></span>
+            <small className="aviso">Contando do último concurso para trás: se {g.inverso.faltam.length === 1 ? 'esta dezena sair' : 'estas dezenas saírem'}, fecha um ciclo iniciado no concurso {g.inverso.inicio} ({g.inverso.concursos} concursos).</small>
+          </div>
         </div>
       </div>
 

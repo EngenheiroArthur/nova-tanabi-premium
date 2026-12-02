@@ -22,6 +22,8 @@ export interface Painel {
   dezenas: Dezena[];
   ciclo: { numero: number; concursos: number; fechouAgora: boolean; faltam: number[] };
   cicloAusentes: { numero: number; concursos: number; fechouAgora: boolean; faltam: number[] };
+  /** Ciclo inverso: do último concurso para trás, a maior sequência que ainda não tem as 25 dezenas */
+  cicloInverso: { inicio: number; concursos: number; faltam: number[] };
   /** quantas dezenas do último concurso repetiram do anterior */
   repetidas: number | null;
 }
@@ -39,6 +41,16 @@ function ciclo(hist: Uint32Array, inverter: boolean) {
   const faltam: number[] = [];
   if (!fechouAgora) for (let n = 1; n <= 25; n++) if (!(visto & B(n))) faltam.push(n);
   return { numero, concursos: hist.length - inicio, fechouAgora, faltam };
+}
+
+/** Ciclo inverso: soma os concursos do último para trás até faltar o mínimo antes de completar as 25. */
+export function cicloInverso(hist: Uint32Array) {
+  let u = 0, antes = 0, k = 0;
+  for (let i = hist.length - 1; i >= 0; i--) { antes = u; u |= hist[i]; k++; if (u === ALL) break; }
+  const concursos = u === ALL ? k - 1 : k, vistas = u === ALL ? antes : u;
+  const faltam: number[] = [];
+  for (let n = 1; n <= 25; n++) if (!(vistas & B(n))) faltam.push(n);
+  return { inicio: hist.length - concursos + 1, concursos, faltam };
 }
 
 export function painel(hist: Uint32Array, janela = 15): Painel {
@@ -59,7 +71,7 @@ export function painel(hist: Uint32Array, janela = 15): Painel {
       faltaNoCicloAusentes: a.fechouAgora || a.faltam.includes(d),
     });
   }
-  return { concurso: n, janela, dezenas, ciclo: c, cicloAusentes: a, repetidas: n > 1 ? pc(hist[n - 1] & hist[n - 2]) : null };
+  return { concurso: n, janela, dezenas, ciclo: c, cicloAusentes: a, cicloInverso: cicloInverso(hist), repetidas: n > 1 ? pc(hist[n - 1] & hist[n - 2]) : null };
 }
 
 /** Acertos de cada jogo contra um resultado. */

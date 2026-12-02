@@ -248,3 +248,10 @@ test('painel estatístico e consulta de combinação', async () => {
   assert.equal((await call('POST', '/v1/consulta', { dezenas: [1, 1] })).status, 400);
   assert.equal((await call('POST', '/v1/consulta', { dezenas: [] })).status, 400);
 });
+
+test('ciclo inverso confere com o exemplo do NumeroMania (até o concurso 3842)', async () => {
+  const { cicloInverso } = await import('../src/studies/painel.ts');
+  const r = cicloInverso(ctx.hist.slice(0, 3842));
+  assert.equal(r.inicio, 3839);
+  assert.deepEqual(r.faltam, [11]);
+});

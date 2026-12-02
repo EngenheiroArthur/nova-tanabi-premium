@@ -160,3 +160,5 @@ button.dz{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .janela.atual{outline:2px solid var(--g)}
 .dz.media{background:#4a3a0c;border-color:var(--g)}.dz.media .pct{color:#ffe27a}
 .janela.media{background:#4a3a0c;border-color:var(--g)}.janela.media b{color:#ffe27a}
+.inverso-linha{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.card.inverso{border-color:var(--g)}

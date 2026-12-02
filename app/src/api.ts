@@ -8,7 +8,7 @@ export interface Dezena { dezena: number; total: number; recentes: number; atras
 export interface Ciclo { numero: number; concursos: number; fechouAgora: boolean; faltam: number[] }
 export interface Junta { dezenas: number[]; vezes: number; total: number }
 export interface Juntas { janela: number; tamanhos: { k: number; nome: string; top: Junta[]; empatadas: number }[] }
-export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; ciclo: Ciclo; cicloAusentes: Ciclo; repetidas: number | null; juntas?: Juntas }
+export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; ciclo: Ciclo; cicloAusentes: Ciclo; cicloInverso: { inicio: number; concursos: number; faltam: number[] }; repetidas: number | null; juntas?: Juntas }
 export interface Perfil { pares: number; impares: number; soma: number; primos: number; moldura: number; centro: number }
 export interface Atrasada { dezenas: number[]; atraso: number; recorde: number; vezes: number }
 export interface Geral {
@@ -16,6 +16,7 @@ export interface Geral {
   ultimo: { dezenas: number[]; perfil: Perfil; repetidas: number | null; voltaram: number[] };
   comum: { pares: number; soma: [number, number]; primos: number; moldura: number; repetidas: number };
   ciclo: { numero: number; concursos: number; fechouAgora: boolean; faltam: { dezena: number; atraso: number }[]; media: number; ultimos: number[] };
+  inverso: { inicio: number; concursos: number; faltam: number[] };
   dezenasAtrasadas: Atrasada[]; duplasAtrasadas: Atrasada[]; triosAtrasados: Atrasada[];
   quentes: { dezena: number; vezes: number }[]; frias: { dezena: number; vezes: number }[]; seguidas: { dezena: number; seguidas: number }[];
 }

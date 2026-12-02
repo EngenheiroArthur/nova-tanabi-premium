@@ -2,6 +2,7 @@
 // de qualquer combinação ("minha dupla ainda está atrasada?"). Tudo calculado do histórico oficial.
 import { B, pc, toMask, toNums } from '../engine/bits.ts';
 import type { Resultado } from '../results/types.ts';
+import { cicloInverso } from './painel.ts';
 
 const PRIMOS = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23]);
 const MOLDURA = new Set([1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 20, 21, 22, 23, 24, 25]);
@@ -55,6 +56,7 @@ export interface Geral {
   /** perfil mais comum no histórico, para comparar com o último */
   comum: { pares: number; soma: [number, number]; primos: number; moldura: number; repetidas: number };
   ciclo: { numero: number; concursos: number; fechouAgora: boolean; faltam: { dezena: number; atraso: number }[]; media: number; ultimos: number[] };
+  inverso: { inicio: number; concursos: number; faltam: number[] };
   dezenasAtrasadas: Atrasada[];
   duplasAtrasadas: Atrasada[];
   triosAtrasados: Atrasada[];
@@ -122,6 +124,7 @@ export function geral(resultados: Resultado[], hist: Uint32Array): Geral {
       media: duracoes.length ? duracoes.reduce((a, b) => a + b, 0) / duracoes.length : 0,
       ultimos: duracoes.slice(-8),
     },
+    inverso: cicloInverso(hist),
     dezenasAtrasadas: atrasos(hist, 1, 5),
     duplasAtrasadas: atrasos(hist, 2, 5),
     triosAtrasados: atrasos(hist, 3, 5),

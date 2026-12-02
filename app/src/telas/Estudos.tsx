@@ -30,6 +30,11 @@ export function Estudos() {
         <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das dezenas nº {p.ciclo.numero}</small><div>{p.ciclo.fechouAgora ? <b>Fechou neste concurso</b> : <>Faltam <Mini nums={p.ciclo.faltam} on={p.ciclo.faltam} /></>}</div><small className="aviso">{p.ciclo.concursos} concursos no ciclo</small></div>
         <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das ausentes nº {p.cicloAusentes.numero}</small><div>{p.cicloAusentes.fechouAgora ? <b>Fechou neste concurso</b> : <>Faltam <Mini nums={p.cicloAusentes.faltam} on={p.cicloAusentes.faltam} /></>}</div><small className="aviso">{p.cicloAusentes.concursos} concursos no ciclo</small></div>
         <div className="card" style={{ margin: 0 }}><small className="aviso">Repetidas do anterior</small><div className="big">{p.repetidas ?? '—'}</div></div>
+        <div className="card inverso" style={{ margin: 0 }}>
+          <small className="aviso">Ciclo inverso</small>
+          <div>Faltam <Mini nums={p.cicloInverso.faltam} on={p.cicloInverso.faltam} /></div>
+          <small className="aviso">Se {p.cicloInverso.faltam.length === 1 ? 'esta dezena sair' : 'estas dezenas saírem'}, fecha um ciclo iniciado no concurso {p.cicloInverso.inicio}, hoje com {p.cicloInverso.concursos} {p.cicloInverso.concursos === 1 ? 'concurso' : 'concursos'}.</small>
+        </div>
       </div>
       <div className="row" style={{ marginBottom: 10 }}>
         <span className="aviso">Presença nos últimos</span>
@@ -97,7 +102,7 @@ export function Estudos() {
           </aside>
         )}
       </div>
-      <p className="aviso">Verde: saiu em 80% ou mais dos concursos escolhidos · amarelo: 50% a 79% · vermelho: 40% ou menos. Toque nas dezenas para comparar. C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso.</p>
+      <p className="aviso">Verde: saiu em 80% ou mais dos concursos escolhidos · amarelo: 50% a 79% · vermelho: 40% ou menos. Toque nas dezenas para comparar. C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso. Ciclo inverso: contando do último concurso para trás, as dezenas que ainda faltam para completar as 25.</p>
     </>
   );
 }
