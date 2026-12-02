@@ -17,8 +17,8 @@ export interface LayoutVolante {
   ordem: 'linhas' | 'colunas';
   /** tamanho da marca */
   marcaL: number; marcaA: number;
-  /** marca extra opcional, uma por volante (ex.: quadrinho "15" de quantos números), posição no volante */
-  extra: boolean; extraX: number; extraY: number;
+  /** marca "quantos números" (uma por volante): posição do quadrinho [15] e distância até o [16] */
+  extra: boolean; extraX: number; extraY: number; extraPasso: number;
   /** ajuste fino da impressora: + empurra para a direita / para baixo */
   ajusteX: number; ajusteY: number;
   /** o volante entra na impressora pela parte de baixo (rodapé CAIXA primeiro): a página sai girada 180° */
@@ -32,7 +32,7 @@ export interface LayoutVolante {
 export const PADRAO: LayoutVolante = {
   largura: 82, altura: 188, jogosPorVolante: 3,
   x01: 64.4, y01: 45.8, passoX: -12.8, passoY: 4.53, jogoX: 0, jogoY: 25.45, ordem: 'colunas',
-  marcaL: 3.6, marcaA: 2.4, extra: false, extraX: 12.7, extraY: 122.4, ajusteX: 0, ajusteY: 0, girar: false, escala: 100,
+  marcaL: 3.6, marcaA: 2.4, extra: true, extraX: 10.7, extraY: 123.5, extraPasso: 6.6, ajusteX: 0, ajusteY: 0, girar: false, escala: 100,
 };
 
 const CHAVE = 'ntp-volante-v2'; // v2: medidas do volante atual (ajustes antigos eram estimativa)
@@ -59,7 +59,9 @@ export function marcasDoVolante(L: LayoutVolante, jogos: number[][]): Marca[] {
   jogos.forEach((jogo, j) => {
     for (const d of jogo) { const p = posicao(L, j, d); m.push({ x: p.x - L.marcaL / 2, y: p.y - L.marcaA / 2, l: L.marcaL, a: L.marcaA }); }
   });
-  if (L.extra && jogos.length) m.push({ x: L.extraX + L.ajusteX - L.marcaL / 2, y: L.extraY + L.ajusteY - L.marcaA / 2, l: L.marcaL, a: L.marcaA });
+  // quantos números o jogo tem (15 a 20): marca o quadrinho certo da linha "Assinale quantos números"
+  const qtd = Math.min(20, Math.max(15, jogos[0]?.length ?? 15));
+  if (L.extra && jogos.length) m.push({ x: L.extraX + (qtd - 15) * L.extraPasso + L.ajusteX - L.marcaL / 2, y: L.extraY + L.ajusteY - L.marcaA / 2, l: L.marcaL, a: L.marcaA });
   return m;
 }
 

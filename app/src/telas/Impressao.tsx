@@ -117,10 +117,11 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
                     onChange={(e) => { const v = parseFloat(e.target.value.replace(',', '.')); if (Number.isFinite(v)) muda(c.k, v); }} />
                 </label>
               ))}
-              <label className="check"><input type="checkbox" checked={L.extra} onChange={(e) => muda('extra', e.target.checked)} /> Marcar também o quadrinho "15" (quantos números)</label>
+              <label className="check"><input type="checkbox" checked={L.extra} onChange={(e) => muda('extra', e.target.checked)} /> Marcar também "quantos números" (o app marca 15, 16... conforme o tamanho do jogo)</label>
               {L.extra && <>
                 <label>Quadrinho 15: distância da esquerda (mm)<input type="number" step={0.1} value={L.extraX} onChange={(e) => muda('extraX', parseFloat(e.target.value) || 0)} /></label>
                 <label>Quadrinho 15: distância do topo (mm)<input type="number" step={0.1} value={L.extraY} onChange={(e) => muda('extraY', parseFloat(e.target.value) || 0)} /></label>
+                <label>Do quadrinho 15 até o 16 (mm)<input type="number" step={0.1} value={L.extraPasso} onChange={(e) => muda('extraPasso', parseFloat(e.target.value) || 0)} /></label>
               </>}
             </div>
             <Previa L={L} jogos={(volantes[0] ?? [])} />
