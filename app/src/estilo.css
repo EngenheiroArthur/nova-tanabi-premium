@@ -158,3 +158,5 @@ button.dz{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .janela.alta{background:#0f3d2a;border-color:var(--ok)}.janela.alta b{color:var(--ok)}
 .janela.baixa{background:#4a1426;border-color:var(--bad)}.janela.baixa b{color:#ff9aaa}
 .janela.atual{outline:2px solid var(--g)}
+.dz.media{background:#4a3a0c;border-color:var(--g)}.dz.media .pct{color:#ffe27a}
+.janela.media{background:#4a3a0c;border-color:var(--g)}.janela.media b{color:#ffe27a}

@@ -3,8 +3,8 @@ import { api, type Consulta, type Painel } from '../api';
 import { Mini, p2 } from '../comum';
 
 const NOMES: Record<number, string> = { 1: 'Dezena', 2: 'Dupla (duque)', 3: 'Trio', 4: 'Quadra', 5: 'Quina', 6: 'Sena' };
-/** Verde: saiu em 80% ou mais da janela · vermelho: 40% ou menos */
-const faixa = (pct: number) => (pct >= 80 ? 'alta' : pct <= 40 ? 'baixa' : '');
+/** Verde: saiu em 80% ou mais da janela · amarelo: 50% a 79% · vermelho: 40% ou menos */
+const faixa = (pct: number) => (pct >= 80 ? 'alta' : pct >= 50 ? 'media' : pct <= 40 ? 'baixa' : '');
 
 export function Estudos() {
   const [p, setP] = useState<Painel | null>(null);
@@ -38,7 +38,7 @@ export function Estudos() {
       <div className="comparar card">
         {!sel.length ? (
           <p className="aviso" style={{ margin: 0 }}><b>Comparar:</b> toque em 2 ou mais dezenas abaixo (por exemplo 02 e 10) para ver quantas vezes saíram juntas nos últimos 5, 10, 15 concursos e mais.
-            Verde: 80% ou mais · vermelho: 40% ou menos.</p>
+            Verde: 80% ou mais · amarelo: 50% a 79% · vermelho: 40% ou menos.</p>
         ) : (
           <>
             <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -97,7 +97,7 @@ export function Estudos() {
           </aside>
         )}
       </div>
-      <p className="aviso">Verde: saiu em 80% ou mais dos concursos escolhidos · vermelho: 40% ou menos. Toque nas dezenas para comparar. C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso.</p>
+      <p className="aviso">Verde: saiu em 80% ou mais dos concursos escolhidos · amarelo: 50% a 79% · vermelho: 40% ou menos. Toque nas dezenas para comparar. C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso.</p>
     </>
   );
 }
