@@ -1,0 +1,29 @@
+# Baixa a versão nova do GitHub, monta o app e reinicia só o servidor (o link público continua o mesmo).
+# Uso: powershell -ExecutionPolicy Bypass -File C:\NovaTanabiPremium\atualizar-codigo.ps1
+$ErrorActionPreference = 'Stop'
+$R = 'C:\NovaTanabiPremium'
+$git = 'C:\Program Files\Git\cmd\git.exe'
+$env:GIT_SSH_COMMAND = "ssh -i $($R -replace '\\','/')/deploy_key -o IdentitiesOnly=yes"
+Set-Location "$R\codigo"
+& $git fetch -q origin versao-teste
+& $git reset -q --hard origin/versao-teste   # a pasta codigo é só cópia de implantação
+Write-Output "Código: $(& $git log --oneline -1)"
+
+Set-Location "$R\codigo\app"
+& npm.cmd install --no-audit --no-fund *> "$R\logs\npm-app.log"
+& npm.cmd run build *>> "$R\logs\npm-app.log"
+if ($LASTEXITCODE -ne 0) { throw "falha ao montar o app; veja $R\logs\npm-app.log" }
+
+Remove-Item "$R\app\*" -Recurse -Force
+Copy-Item "$R\codigo\app\dist\*" "$R\app" -Recurse
+Copy-Item "$R\codigo\server\src\*" "$R\servidor\src" -Recurse -Force
+Copy-Item "$R\codigo\implantacao\windows\*.ps1" $R -Exclude 'instalar.ps1' -Force
+
+# reinicia só o node; o cloudflared segue com o mesmo link
+Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'NovaTanabiPremium\\servidor' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+$cfg = Get-Content "$R\config.json" -Raw | ConvertFrom-Json
+$env:SEGREDO_TOKEN = $cfg.segredoToken; $env:SEGREDO_WEBHOOK = $cfg.segredoWebhook
+$env:DADOS = "$R\dados"; $env:PASTA_APP = "$R\app"; $env:PORT = "$($cfg.porta)"
+Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\api\main.ts`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\servidor.log" -RedirectStandardError "$R\logs\servidor-erros.log"
+Start-Sleep -Seconds 3
+Write-Output (Invoke-WebRequest -UseBasicParsing "http://localhost:$($cfg.porta)/v1/saude").Content
