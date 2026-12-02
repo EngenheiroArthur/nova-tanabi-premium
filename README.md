@@ -1,4 +1,4 @@
-# Nova Tanabi App (nome provisório)
+# Lotofácil Premium · Lotérica Nova Tanabi (nome em avaliação)
 
 App de estudos e geração de jogos da Lotofácil da Lotérica Nova Tanabi, para Android, iOS e computador, vendido por assinatura mensal.
 
