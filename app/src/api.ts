@@ -1,0 +1,34 @@
+// Cliente da API do servidor. O app nunca recebe a lógica dos filtros.
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080';
+
+export interface Resultado { concurso: number; data: string; dezenas: number[] }
+export interface Dezena { dezena: number; total: number; recentes: number; atraso: number; seguidas: number; saiuNoUltimo: boolean; faltaNoCiclo: boolean; faltaNoCicloAusentes: boolean }
+export interface Ciclo { numero: number; concursos: number; fechouAgora: boolean; faltam: number[] }
+export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; ciclo: Ciclo; cicloAusentes: Ciclo; repetidas: number | null }
+export interface Filtro { id: string; nome: string; cobertura: number | null; janela: number; ultimoPassou: boolean | null; liberado: boolean }
+export interface RespostaJogos { total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean }
+export interface PedidoJogos { fixas: number[]; fora: number[]; tolerancia: number; matriz: '15' | '14' | 'colo'; desligados: string[] }
+
+let token: string | null = (import.meta.env.VITE_DEV_TOKEN as string | undefined) ?? null;
+export const definirToken = (t: string | null) => { token = t; };
+export const temLogin = () => !!token;
+
+async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
+  const r = await fetch(BASE + caminho, {
+    method: metodo,
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro ?? `erro ${r.status}`);
+  return j as T;
+}
+
+export const api = {
+  ultimo: () => req<Resultado>('GET', '/v1/resultados/ultimo'),
+  estudos: (janela = 15) => req<Painel>('GET', `/v1/estudos?janela=${janela}`),
+  filtros: () => req<Filtro[]>('GET', '/v1/filtros'),
+  conta: () => req<{ id: string; premium: boolean }>('GET', '/v1/conta'),
+  jogos: (p: PedidoJogos) => req<RespostaJogos>('POST', '/v1/jogos', p),
+  conferir: (jogos: number[][], concurso?: number) => req<{ concurso: number; resultado: number[]; acertos: number[] }>('POST', '/v1/conferir', { jogos, concurso }),
+};
