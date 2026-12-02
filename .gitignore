@@ -4,3 +4,4 @@ node_modules/
 data/assinaturas.json
 data/*.tmp
 server/data/convites.json
+app/dist/
