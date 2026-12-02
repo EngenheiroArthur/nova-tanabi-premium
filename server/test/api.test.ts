@@ -1,0 +1,122 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, cp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
+import { carregarContexto } from '../src/api/contexto.ts';
+import { Assinaturas } from '../src/auth/assinaturas.ts';
+import { criarApi } from '../src/api/server.ts';
+import { assinarToken, verificarToken } from '../src/auth/token.ts';
+import { painel } from '../src/studies/painel.ts';
+
+const SEG = 'segredo-de-teste', HOOK = 'Bearer webhook-teste';
+let srv: Server, base = '', ctx: Awaited<ReturnType<typeof carregarContexto>>;
+const tok = (sub: string, exp = Date.now() / 1000 + 3600) => assinarToken({ sub, exp }, SEG);
+const call = async (method: string, path: string, body?: unknown, auth?: string) => {
+  const r = await fetch(base + path, { method, headers: { 'content-type': 'application/json', ...(auth ? { authorization: auth } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  return { status: r.status, json: await r.json() as any };
+};
+
+before(async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ntp-'));
+  await cp(new URL('../data/', import.meta.url), dir, { recursive: true });
+  const url = pathToFileURL(dir + '/');
+  ctx = await carregarContexto(url);
+  const a = new Assinaturas(join(dir, 'assinaturas.json'));
+  srv = criarApi(() => ctx, a, { segredoToken: SEG, segredoWebhook: HOOK });
+  await new Promise<void>((ok) => srv.listen(0, ok));
+  base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+});
+after(() => srv.close());
+
+test('painel bate com a Planilha Nova Tanabi no concurso 3843', () => {
+  const p = painel(ctx.hist, 15);
+  assert.equal(p.concurso, 3843);
+  assert.deepEqual(
+    p.dezenas.slice(0, 5).map((d) => [d.total, d.recentes, d.atraso, d.seguidas]),
+    [[2327, 6, 3, 0], [2294, 9, 0, 1], [2320, 11, 0, 3], [2323, 11, 0, 3], [2318, 10, 0, 1]],
+  );
+  assert.equal(p.ciclo.numero, 813);
+  assert.equal(p.ciclo.fechouAgora, true);
+  assert.deepEqual(p.cicloAusentes.faltam, [8, 13]);
+});
+
+test('token: aceita válido, recusa expirado e adulterado', () => {
+  assert.equal(verificarToken(tok('u1'), SEG).id, 'u1');
+  assert.throws(() => verificarToken(tok('u1', 1), SEG), /expirado/);
+  const t = tok('u1'); const [h, , s] = t.split('.');
+  const falso = Buffer.from(JSON.stringify({ sub: 'outro' })).toString('base64url');
+  assert.throws(() => verificarToken(`${h}.${falso}.${s}`, SEG), /assinatura/);
+});
+
+test('rotas públicas', async () => {
+  assert.equal((await call('GET', '/v1/saude')).json.ultimoConcurso, 3843);
+  assert.equal((await call('GET', '/v1/resultados/ultimo')).json.concurso, 3843);
+  const est = await call('GET', '/v1/estudos?janela=15');
+  assert.equal(est.json.dezenas.length, 25);
+  assert.equal((await call('GET', '/v1/rota-que-nao-existe')).status, 404);
+});
+
+test('filtros: só codinome e cobertura; grátis libera 16', async () => {
+  const r = await call('GET', '/v1/filtros');
+  const txt = JSON.stringify(r.json);
+  for (const f of ctx.filtros) assert.ok(!txt.includes(f.name), `vazou ${f.name}`);
+  assert.equal(r.json.length, 52);
+  assert.equal(r.json.filter((f: any) => f.liberado).length, 16);
+});
+
+test('gerar jogos exige login', async () => {
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [1, 2, 3, 4, 5] })).status, 401);
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [1, 2, 3, 4, 5] }, 'Bearer lixo')).status, 401);
+});
+
+test('plano grátis: até 15 jogos, sem fechamento', async () => {
+  const t = 'Bearer ' + tok('gratis');
+  const r = await call('POST', '/v1/jogos', { fixas: [1, 2, 3, 4], fora: [21, 22, 23, 24, 25], tolerancia: 1 }, t);
+  assert.equal(r.status, 200);
+  assert.ok(r.json.jogos.length <= 15);
+  assert.equal(r.json.premium, false);
+  for (const j of r.json.jogos) { assert.equal(j.length, 15); for (const d of [1, 2, 3, 4]) assert.ok(j.includes(d)); for (const d of [21, 22, 23, 24, 25]) assert.ok(!j.includes(d)); }
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [1, 2, 3, 4], matriz: '14' }, t)).status, 400);
+});
+
+test('webhook do RevenueCat ativa e desativa o Premium', async () => {
+  const t = 'Bearer ' + tok('assinante');
+  assert.equal((await call('GET', '/v1/conta', undefined, t)).json.premium, false);
+  assert.equal((await call('POST', '/v1/webhooks/revenuecat', { event: { type: 'INITIAL_PURCHASE', app_user_id: 'assinante' } }, 'Bearer errado')).status, 401);
+  const fim = Date.now() + 30 * 864e5;
+  assert.equal((await call('POST', '/v1/webhooks/revenuecat', { event: { type: 'INITIAL_PURCHASE', app_user_id: 'assinante', expiration_at_ms: fim, product_id: 'premium_mensal' } }, HOOK)).status, 200);
+  assert.equal((await call('GET', '/v1/conta', undefined, t)).json.premium, true);
+
+  // Premium: fechamento 14 e filtros completos; desligar um filtro pelo id público
+  const pedido = { fixas: [1, 2, 3, 4, 5], fora: [21, 22, 23, 24, 25], tolerancia: 3, matriz: '14' };
+  const r = await call('POST', '/v1/jogos', pedido, t);
+  assert.equal(r.status, 200);
+  assert.equal(r.json.premium, true);
+  const ids = (await call('GET', '/v1/filtros', undefined, t)).json.map((f: any) => f.id);
+  const r2 = await call('POST', '/v1/jogos', { ...pedido, matriz: '15', desligados: ids }, t);
+  assert.equal(r2.json.total, 3003); // sem nenhum filtro: C(15,10)
+  assert.equal((await call('POST', '/v1/jogos', { ...pedido, desligados: ['nao-existe'] }, t)).status, 400);
+
+  await call('POST', '/v1/webhooks/revenuecat', { event: { type: 'EXPIRATION', app_user_id: 'assinante' } }, HOOK);
+  assert.equal((await call('GET', '/v1/conta', undefined, t)).json.premium, false);
+});
+
+test('conferir jogos', async () => {
+  const r = await call('POST', '/v1/conferir', { jogos: [[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 16, 21, 24, 25], [1, 12, 14, 15, 17, 18, 19, 20, 22, 23, 2, 3, 4, 5, 6]] });
+  assert.deepEqual(r.json.acertos, [15, 5]);
+  const muitos = Array.from({ length: 11 }, () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  assert.equal((await call('POST', '/v1/conferir', { jogos: muitos })).status, 403);
+  assert.equal((await call('POST', '/v1/conferir', { jogos: [[1, 2, 3]] })).status, 400);
+});
+
+test('pedidos inválidos', async () => {
+  const t = 'Bearer ' + tok('x');
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [1, 1, 30] }, t)).status, 400);
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [1], fora: [1] }, t)).status, 400);
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [], fora: Array.from({ length: 11 }, (_, i) => i + 1) }, t)).status, 400);
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [1], tolerancia: 9 }, t)).status, 400);
+});
