@@ -15,10 +15,10 @@ const comb = (n: number, k: number) => { if (k < 0 || k > n) return 0; let r = 1
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 // tolerância = quantos filtros Pedras Preciosas um jogo pode reprovar e continuar
 const NIVEIS = [
-  { tol: 0, rei: 'Leônidas', nome: 'Nervoso', texto: 'Corte máximo: o jogo só fica se passar em todas as pedras. Sobram poucos jogos, às vezes nenhum.' },
-  { tol: 1, rei: 'Artur', nome: 'Forte', texto: 'O jogo pode reprovar em 1 pedra e continuar. Corta bastante.' },
-  { tol: 2, rei: 'Davi', nome: 'Moderado', texto: 'O jogo pode reprovar em até 2 pedras. Equilíbrio entre cortar e manter jogos.' },
-  { tol: 3, rei: 'Salomão', nome: 'Suave', texto: 'O jogo pode reprovar em até 3 pedras. Corte mais leve, sobram mais jogos.' },
+  { tol: 0, rei: 'Rei Arthur', nome: 'Nervoso', texto: 'Corte máximo: o jogo só fica se passar em todas as pedras. Sobram poucos jogos, às vezes nenhum.' },
+  { tol: 1, rei: 'Rei Antônio', nome: 'Forte', texto: 'O jogo pode reprovar em 1 pedra e continuar. Corta bastante.' },
+  { tol: 2, rei: 'Rainha Laura', nome: 'Moderado', texto: 'O jogo pode reprovar em até 2 pedras. Equilíbrio entre cortar e manter jogos.' },
+  { tol: 3, rei: 'Rainha Luana', nome: 'Suave', texto: 'O jogo pode reprovar em até 3 pedras. Corte mais leve, sobram mais jogos.' },
 ];
 
 export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
@@ -110,10 +110,10 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         {usarFiltros && (<>
           <p className="aviso">Com o corte você joga menos, mas o fechamento deixa de ser matematicamente completo: os 15 ou 14 pontos do passo 2 não ficam mais assegurados.</p>
           <div style={{ marginTop: 10 }}>
-            <span>Força do corte: escolha o Rei que comanda as pedras</span>
-            <div className="seg niveis" role="group" aria-label="Força do corte">{[...NIVEIS].reverse().map((n) => <button key={n.tol} aria-pressed={tol === n.tol} onClick={() => setTol(n.tol)}><b>Rei {n.rei}</b><small>{n.nome}</small></button>)}</div>
+            <span>Força do corte: escolha quem comanda as pedras</span>
+            <div className="seg niveis" role="group" aria-label="Força do corte">{[...NIVEIS].reverse().map((n) => <button key={n.tol} aria-pressed={tol === n.tol} onClick={() => setTol(n.tol)}><b>{n.rei}</b><small>{n.nome}</small></button>)}</div>
           </div>
-          <p className="nivel-texto" aria-live="polite"><b>Rei {NIVEIS[tol].rei} ({NIVEIS[tol].nome.toLowerCase()}):</b> {NIVEIS[tol].texto}</p>
+          <p className="nivel-texto" aria-live="polite"><b>{NIVEIS[tol].rei} ({NIVEIS[tol].nome.toLowerCase()}):</b> {NIVEIS[tol].texto}</p>
         </>)}
         <div className="row" style={{ marginTop: 14 }}>
           {temLogin() ? <button className="btn" onClick={gerar} disabled={carregando || !!problema}>{carregando ? 'Calculando…' : 'Gerar jogos'}</button>
@@ -132,7 +132,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           {res.cortes && res.cortes.length > 0 && (
             <details className="cortes">
               <summary>O que cada filtro cortou</summary>
-              <p className="aviso">{res.cortesAmostra ? `Estimativa sobre ${fmt(res.cortes[0].base)} jogos sorteados do fechamento.` : `Sobre os ${fmt(res.cortes[0].base)} jogos do fechamento.`} Cada filtro conta sozinho; com o Rei {NIVEIS[tol].rei}, {tol === 0 ? 'sai o jogo que reprovar em qualquer pedra' : `só sai o jogo que reprovar em mais de ${tol} ${tol === 1 ? 'pedra' : 'pedras'}`}.</p>
+              <p className="aviso">{res.cortesAmostra ? `Estimativa sobre ${fmt(res.cortes[0].base)} jogos sorteados do fechamento.` : `Sobre os ${fmt(res.cortes[0].base)} jogos do fechamento.`} Cada filtro conta sozinho; com {NIVEIS[tol].rei.startsWith('Rainha') ? 'a' : 'o'} {NIVEIS[tol].rei}, {tol === 0 ? 'sai o jogo que reprovar em qualquer pedra' : `só sai o jogo que reprovar em mais de ${tol} ${tol === 1 ? 'pedra' : 'pedras'}`}.</p>
               <ul>
                 {[...res.cortes].sort((a, b) => b.reprovados - a.reprovados).map((x) => (
                   <li key={x.id}>
