@@ -1,0 +1,36 @@
+// Estado carregado do disco: histórico, filtros, codinomes e plano grátis.
+import { readFile, writeFile } from 'node:fs/promises';
+import { carregar, mascaras } from '../results/store.ts';
+import type { Resultado } from '../results/types.ts';
+import { parseClg, autoUpdate, type Filter, type AcertosBase } from '../filters/clg.ts';
+import { assignCodenames, publicView, type Codenames, type PublicFilter } from '../filters/public.ts';
+
+export interface Contexto {
+  resultados: Resultado[];
+  hist: Uint32Array;
+  filtros: Filter[];
+  codinomes: Codenames;
+  /** nomes reais dos filtros liberados no plano grátis */
+  gratis: Set<string>;
+  /** id público -> nome real (nunca enviado ao app) */
+  porId: Map<string, string>;
+  publicos: PublicFilter[];
+}
+
+export async function carregarContexto(dir: URL): Promise<Contexto> {
+  const ler = async (f: string) => readFile(new URL(f, dir), 'utf8');
+  const resultados = await carregar(new URL('resultados.json', dir).pathname);
+  const hist = mascaras(resultados);
+  const filtros = parseClg(await ler('filtros.clg'));
+  const base = JSON.parse(await ler('acertos-base.json')) as AcertosBase;
+  autoUpdate(filtros, hist, base);
+  let atuais: Codenames = {};
+  try { atuais = JSON.parse(await ler('codinomes.json')); } catch { /* primeiro uso */ }
+  const codinomes = assignCodenames(filtros, atuais);
+  if (JSON.stringify(codinomes) !== JSON.stringify(atuais)) await writeFile(new URL('codinomes.json', dir), JSON.stringify(codinomes, null, 2) + '\n');
+  const gratis = new Set<string>(JSON.parse(await ler('plano-gratis.json')));
+  const publicos = publicView(filtros, hist, codinomes);
+  const porId = new Map<string, string>();
+  filtros.filter((f) => f.kind !== 'other').forEach((f, i) => porId.set(publicos[i].id, f.name));
+  return { resultados, hist, filtros, codinomes, gratis, porId, publicos };
+}

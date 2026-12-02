@@ -1,0 +1,125 @@
+// API do app. Sem dependências: node:http.
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { Worker } from 'node:worker_threads';
+import { timingSafeEqual } from 'node:crypto';
+import { toMask } from '../engine/bits.ts';
+import { painel, conferir } from '../studies/painel.ts';
+import { verificarToken, type Usuario } from '../auth/token.ts';
+import { Assinaturas } from '../auth/assinaturas.ts';
+import { preparar, gerar, ErroPedido, type PedidoJogos, type RespostaJogos, type Plano } from './jogos.ts';
+import type { Contexto } from './contexto.ts';
+
+export interface Config {
+  /** segredo HS256 dos tokens de login (JWT secret do Supabase) */
+  segredoToken: string;
+  /** valor esperado no cabeçalho Authorization do webhook do RevenueCat */
+  segredoWebhook: string;
+  /** gerar jogos numa thread separada (desligado nos testes) */
+  usarWorker?: boolean;
+}
+
+class ErroHttp extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status; } }
+
+const LIMITE_CORPO = 64 * 1024;
+
+async function lerJson(req: IncomingMessage): Promise<any> {
+  let tam = 0; const partes: Buffer[] = [];
+  for await (const p of req) { tam += p.length; if (tam > LIMITE_CORPO) throw new ErroHttp(413, 'corpo grande demais'); partes.push(p); }
+  try { return JSON.parse(Buffer.concat(partes).toString('utf8') || '{}'); } catch { throw new ErroHttp(400, 'JSON inválido'); }
+}
+
+function responder(res: ServerResponse, status: number, corpo: unknown) {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
+  res.end(JSON.stringify(corpo));
+}
+
+const igualSeguro = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
+
+export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Config) {
+  const usuario = (req: IncomingMessage, obrigatorio: boolean): Usuario | null => {
+    const h = req.headers.authorization ?? '';
+    if (!h.startsWith('Bearer ')) { if (obrigatorio) throw new ErroHttp(401, 'faça login'); return null; }
+    try { return verificarToken(h.slice(7), cfg.segredoToken); } catch { throw new ErroHttp(401, 'login inválido ou expirado'); }
+  };
+  const plano = (u: Usuario | null): Plano => ({ premium: !!u && assinaturas.ehPremium(u.id) });
+
+  const gerarAsync = (args: Parameters<typeof gerar>): Promise<RespostaJogos> => {
+    if (!cfg.usarWorker) return Promise.resolve(gerar(...args));
+    const [pr, filtros, hist, pl] = args;
+    return new Promise((ok, falha) => {
+      const w = new Worker(new URL('./worker.ts', import.meta.url), { workerData: { pr, filtros, hist, plano: pl } });
+      w.once('message', ok); w.once('error', falha);
+    });
+  };
+
+  async function rota(req: IncomingMessage, res: ServerResponse) {
+    const url = new URL(req.url ?? '/', 'http://local');
+    const c = ctx();
+    const ultimo = c.resultados[c.resultados.length - 1];
+    const chave = `${req.method} ${url.pathname}`;
+    switch (chave) {
+      case 'OPTIONS ' + url.pathname:
+        res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST' });
+        return res.end();
+      case 'GET /v1/saude':
+        return responder(res, 200, { ok: true, ultimoConcurso: ultimo.concurso });
+      case 'GET /v1/resultados/ultimo':
+        return responder(res, 200, ultimo);
+      case 'GET /v1/resultados': {
+        const desde = Math.max(1, Number(url.searchParams.get('desde') ?? ultimo.concurso - 99) || 1);
+        return responder(res, 200, c.resultados.slice(desde - 1, desde - 1 + 500));
+      }
+      case 'GET /v1/estudos': {
+        const janela = Math.min(100, Math.max(5, Number(url.searchParams.get('janela') ?? 15) || 15));
+        return responder(res, 200, painel(c.hist, janela));
+      }
+      case 'GET /v1/filtros': {
+        const pl = plano(usuario(req, false));
+        const nomes = [...c.porId.entries()];
+        return responder(res, 200, c.publicos.map((p, i) => ({ ...p, liberado: pl.premium || c.gratis.has(nomes[i][1]) })));
+      }
+      case 'GET /v1/conta': {
+        const u = usuario(req, true)!;
+        return responder(res, 200, { id: u.id, premium: plano(u).premium });
+      }
+      case 'POST /v1/jogos': {
+        const u = usuario(req, true)!;
+        const pl = plano(u);
+        const pedido = (await lerJson(req)) as PedidoJogos;
+        const pr = preparar(pedido, pl, c.filtros, c.gratis, c.porId);
+        return responder(res, 200, await gerarAsync([pr, c.filtros, c.hist, pl]));
+      }
+      case 'POST /v1/conferir': {
+        const pl = plano(usuario(req, false));
+        const corpo = await lerJson(req);
+        const jogos: number[][] = corpo.jogos;
+        const n = Number(corpo.concurso ?? ultimo.concurso);
+        if (!Array.isArray(jogos) || !jogos.length) throw new ErroHttp(400, 'envie a lista de jogos');
+        if (!pl.premium && jogos.length > 10) throw new ErroHttp(403, 'no plano grátis, confira até 10 jogos por vez');
+        if (jogos.length > 5000) throw new ErroHttp(400, 'no máximo 5000 jogos');
+        if (jogos.some((j) => !Array.isArray(j) || j.length < 15 || j.length > 20 || j.some((d) => !Number.isInteger(d) || d < 1 || d > 25))) throw new ErroHttp(400, 'cada jogo deve ter de 15 a 20 dezenas de 1 a 25');
+        const r = c.resultados[n - 1];
+        if (!r) throw new ErroHttp(404, `concurso ${n} ainda não está no histórico`);
+        return responder(res, 200, { concurso: n, resultado: r.dezenas, acertos: conferir(jogos.map(toMask), toMask(r.dezenas)) });
+      }
+      case 'POST /v1/webhooks/revenuecat': {
+        if (!igualSeguro(req.headers.authorization ?? '', cfg.segredoWebhook)) throw new ErroHttp(401, 'não autorizado');
+        const corpo = await lerJson(req);
+        if (!corpo.event?.app_user_id || !corpo.event?.type) throw new ErroHttp(400, 'evento inválido');
+        await assinaturas.aplicarEvento(corpo.event);
+        return responder(res, 200, { ok: true });
+      }
+      default:
+        throw new ErroHttp(404, 'rota não encontrada');
+    }
+  }
+
+  return createServer((req, res) => {
+    rota(req, res).catch((e) => {
+      if (e instanceof ErroHttp) return responder(res, e.status, { erro: e.message });
+      if (e instanceof ErroPedido) return responder(res, 400, { erro: e.message });
+      console.error(e);
+      responder(res, 500, { erro: 'erro interno' });
+    });
+  });
+}

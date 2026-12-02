@@ -2,11 +2,14 @@
   "name": "nova-tanabi-premium-server",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "update": "node src/jobs/update.ts"
+    "update": "node src/jobs/update.ts",
+    "start": "node src/api/main.ts"
   },
   "devDependencies": {
     "typescript": "5.9.3",

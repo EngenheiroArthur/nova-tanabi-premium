@@ -1,0 +1,83 @@
+// Pedido de geração de jogos vindo do app. Só recebe ids públicos dos filtros.
+import { B, toMask, toNums, Cnk } from '../engine/bits.ts';
+import { run, reduce14, coloStyle } from '../engine/generate.ts';
+import { compile, type Filter } from '../filters/clg.ts';
+
+export interface PedidoJogos {
+  fixas: number[];
+  fora?: number[];
+  /** quantos filtros podem falhar (0 a 3) */
+  tolerancia?: number;
+  /** '15': todos os aprovados; '14': fechamento 14 pontos dos aprovados; 'colo': fecha a matriz e depois filtra */
+  matriz?: '15' | '14' | 'colo';
+  /** ids públicos dos filtros que o assinante desligou */
+  desligados?: string[];
+}
+
+export interface Plano { premium: boolean }
+
+export const LIMITE_GRATIS = 15;
+export const LIMITE_RESPOSTA = 20000;
+/** maior espaço de combinações aceito numa geração (fixas + variáveis) */
+export const MAX_COMBINACOES = 3268760;
+
+export class ErroPedido extends Error {}
+
+function lista(v: unknown, nome: string): number[] {
+  if (v == null) return [];
+  if (!Array.isArray(v) || v.some((n) => !Number.isInteger(n) || n < 1 || n > 25)) throw new ErroPedido(`${nome}: use dezenas de 1 a 25`);
+  return [...new Set(v as number[])].sort((a, b) => a - b);
+}
+
+export interface Preparado {
+  fx: number; vb: number[]; tol: number; matriz: '15' | '14' | 'colo'; off: string[]; totalCombinacoes: number;
+}
+
+/** Valida o pedido e aplica as regras do plano. */
+export function preparar(p: PedidoJogos, plano: Plano, filtros: Filter[], gratis: Set<string>, porId: Map<string, string>): Preparado {
+  const fixas = lista(p.fixas, 'fixas'), fora = lista(p.fora, 'fora');
+  if (fixas.some((n) => fora.includes(n))) throw new ErroPedido('uma dezena não pode ser fixa e fora ao mesmo tempo');
+  if (fixas.length > 15) throw new ErroPedido('no máximo 15 fixas');
+  const variaveis = Array.from({ length: 25 }, (_, i) => i + 1).filter((n) => !fixas.includes(n) && !fora.includes(n));
+  const k = 15 - fixas.length;
+  if (variaveis.length < k) throw new ErroPedido('dezenas insuficientes: tire algumas da lista "fora"');
+  const tol = p.tolerancia ?? 0;
+  if (!Number.isInteger(tol) || tol < 0 || tol > 3) throw new ErroPedido('tolerância de 0 a 3');
+  const matriz = p.matriz ?? '15';
+  if (!['15', '14', 'colo'].includes(matriz)) throw new ErroPedido('matriz inválida');
+  if (!plano.premium && matriz !== '15') throw new ErroPedido('matrizes de fechamento são do plano Premium');
+  const totalCombinacoes = Cnk(variaveis.length, k);
+  if (totalCombinacoes > MAX_COMBINACOES) throw new ErroPedido('combinações demais');
+  const off = new Set<string>();
+  for (const id of p.desligados ?? []) {
+    const nome = porId.get(id);
+    if (!nome) throw new ErroPedido(`filtro desconhecido: ${id}`);
+    off.add(nome);
+  }
+  if (!plano.premium) for (const f of filtros) if (!gratis.has(f.name)) off.add(f.name);
+  return { fx: toMask(fixas), vb: variaveis.map(B), tol, matriz, off: [...off], totalCombinacoes };
+}
+
+export interface RespostaJogos { total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean }
+
+/** Embaralhamento simples (Fisher-Yates) para a amostra do plano grátis. */
+function amostra<T>(a: T[], n: number, aleatorio: () => number): T[] {
+  const c = a.slice();
+  for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(aleatorio() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+  return c.slice(0, n);
+}
+
+export function gerar(pr: Preparado, filtros: Filter[], hist: Uint32Array, plano: Plano, aleatorio = Math.random): RespostaJogos {
+  const C = compile(filtros, hist, { off: pr.off });
+  let mascaras: number[];
+  if (pr.matriz === 'colo') mascaras = [...coloStyle(C, pr.tol, pr.fx, pr.vb).out].filter((_, i) => i % 2 === 0);
+  else {
+    const o = run(C, pr.tol, 0, 1, pr.fx, pr.vb);
+    mascaras = o.filter((_, i) => i % 2 === 0);
+    if (pr.matriz === '14') { const A = Uint32Array.from(mascaras); mascaras = [...reduce14(A, pr.vb)].map((i) => A[i]); }
+  }
+  const total = mascaras.length;
+  const limite = plano.premium ? LIMITE_RESPOSTA : LIMITE_GRATIS;
+  const escolhidos = total > limite ? (plano.premium ? mascaras.slice(0, limite) : amostra(mascaras, limite, aleatorio)) : mascaras;
+  return { total, jogos: escolhidos.map(toNums), truncado: total > limite, matriz: pr.matriz, premium: plano.premium };
+}
