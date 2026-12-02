@@ -34,6 +34,8 @@ function ListaAtraso({ titulo, itens }: { titulo: string; itens: Atrasada[] }) {
   );
 }
 
+const ult = (c: Consulta, j: number) => c.ultimos.find((u) => u.janela === j)?.vezes ?? 0;
+
 function CartaoConsulta({ c, remover, acompanhar, acompanhando }: { c: Consulta; remover?: () => void; acompanhar?: () => void; acompanhando?: boolean }) {
   const pct = c.esperado ? (c.vezes / c.esperado - 1) * 100 : 0;
   const status = c.atraso === 0 ? <span className="tag ok">SAIU NO ÚLTIMO</span>
@@ -52,7 +54,7 @@ function CartaoConsulta({ c, remover, acompanhar, acompanhando }: { c: Consulta;
         <div><b>{c.intervaloMedio ? n1(c.intervaloMedio) : '–'}</b><small>costuma sair a cada (concursos)</small></div>
         <div><b>{c.vezes.toLocaleString('pt-BR')}</b><small>vezes juntas em {c.concursos.toLocaleString('pt-BR')} ({pct >= 0 ? '+' : ''}{n1(pct)}% do esperado)</small></div>
       </div>
-      <small className="aviso">Nos últimos 10: {c.ultimos[0].vezes}× · 30: {c.ultimos[1].vezes}× · 100: {c.ultimos[2].vezes}×{c.ultimoConcurso && c.atraso > 0 ? ` · última vez no concurso ${c.ultimoConcurso}` : ''}</small>
+      <small className="aviso">Nos últimos 10: {ult(c, 10)}× · 30: {ult(c, 30)}× · 100: {ult(c, 100)}×{c.ultimoConcurso && c.atraso > 0 ? ` · última vez no concurso ${c.ultimoConcurso}` : ''}</small>
     </div>
   );
 }

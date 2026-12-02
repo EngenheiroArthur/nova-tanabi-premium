@@ -39,7 +39,7 @@ export function consultar(hist: Uint32Array, dezenas: number[]): Consulta {
   for (let i = 0; i < n; i++) if ((hist[i] & m) === m) { maior = Math.max(maior, i - ultimo - 1); ultimo = i; vezes++; }
   const atraso = n - 1 - ultimo;
   maior = Math.max(maior, atraso);
-  const ultimos = [10, 30, 100].map((j) => { let v = 0; for (let i = Math.max(0, n - j); i < n; i++) if ((hist[i] & m) === m) v++; return { janela: j, vezes: v }; });
+  const ultimos = [5, 10, 15, 20, 30, 60, 100].map((j) => { let v = 0; for (let i = Math.max(0, n - j); i < n; i++) if ((hist[i] & m) === m) v++; return { janela: j, vezes: v }; });
   const k = dezenas.length;
   return {
     dezenas: toNums(m), concursos: n, vezes, esperado: (n * comb(25 - k, 15 - k)) / comb(25, 15), ultimos, atraso, maiorAtraso: maior,

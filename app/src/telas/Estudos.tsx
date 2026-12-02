@@ -1,12 +1,25 @@
 import { useEffect, useState } from 'react';
-import { api, type Painel } from '../api';
+import { api, type Consulta, type Painel } from '../api';
 import { Mini, p2 } from '../comum';
+
+const NOMES: Record<number, string> = { 1: 'Dezena', 2: 'Dupla (duque)', 3: 'Trio', 4: 'Quadra', 5: 'Quina', 6: 'Sena' };
+/** Verde: saiu em 80% ou mais da janela · vermelho: 40% ou menos */
+const faixa = (pct: number) => (pct >= 80 ? 'alta' : pct <= 40 ? 'baixa' : '');
 
 export function Estudos() {
   const [p, setP] = useState<Painel | null>(null);
   const [janela, setJanela] = useState<number | 'todos'>(15);
   const [erro, setErro] = useState('');
+  const [sel, setSel] = useState<number[]>([]);
+  const [comp, setComp] = useState<Consulta | null>(null);
   useEffect(() => { api.estudos(janela).then(setP).catch((e) => setErro(e.message)); }, [janela]);
+  useEffect(() => {
+    if (!sel.length) { setComp(null); return; }
+    let vivo = true;
+    api.consulta(sel).then((c) => { if (vivo) setComp(c); }).catch((e) => setErro(e.message));
+    return () => { vivo = false; };
+  }, [sel]);
+  const alternar = (d: number) => setSel((s) => (s.includes(d) ? s.filter((x) => x !== d) : s.length >= 15 ? s : [...s, d].sort((a, b) => a - b)));
   if (erro) return <p className="erro">{erro}</p>;
   if (!p) return <p className="sub">Carregando…</p>;
   return (
@@ -22,17 +35,47 @@ export function Estudos() {
         <span className="aviso">Presença nos últimos</span>
         <div className="seg">{([5, 10, 15, 20, 30, 60, 'todos'] as const).map((j) => <button key={j} aria-pressed={janela === j} onClick={() => setJanela(j)}>{j === 'todos' ? 'Todos' : j}</button>)}</div>
       </div>
+      <div className="comparar card">
+        {!sel.length ? (
+          <p className="aviso" style={{ margin: 0 }}><b>Comparar:</b> toque em 2 ou mais dezenas abaixo (por exemplo 02 e 10) para ver quantas vezes saíram juntas nos últimos 5, 10, 15 concursos e mais.
+            Verde: 80% ou mais · vermelho: 40% ou menos.</p>
+        ) : (
+          <>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <span className="row" style={{ gap: 6 }}><b>{NOMES[sel.length] ?? `${sel.length} dezenas`}</b><Mini nums={sel} on={sel} /></span>
+              <button className="btn alt peq" onClick={() => setSel([])}>Limpar</button>
+            </div>
+            {comp && comp.dezenas.join() === sel.join() && (
+              <>
+                <div className="comparar-janelas">
+                  {[...comp.ultimos.filter((u) => u.janela <= 60).map((u) => ({ j: u.janela as number | 'todos', n: Math.min(u.janela, comp.concursos), v: u.vezes })), { j: 'todos' as const, n: comp.concursos, v: comp.vezes }].map((u) => {
+                    const pct = (100 * u.v) / u.n;
+                    return (
+                      <button key={u.j} className={`janela ${faixa(pct)} ${janela === u.j ? 'atual' : ''}`} onClick={() => setJanela(u.j)}>
+                        <small>{u.j === 'todos' ? 'Todos' : `Últimos ${u.j}`}</small>
+                        <b>{pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</b>
+                        <small>saiu {u.v.toLocaleString('pt-BR')} de {u.n.toLocaleString('pt-BR')}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+                <small className="aviso">{comp.atraso === 0 ? `Saíram juntas no último concurso (${comp.ultimoConcurso}).` : `Estão há ${comp.atraso} ${comp.atraso === 1 ? 'concurso' : 'concursos'} sem sair juntas · maior atraso da história: ${comp.maiorAtraso}.`}</small>
+              </>
+            )}
+          </>
+        )}
+      </div>
       <div className="estudos-lado">
         <div className="grid">
         {p.dezenas.map((d) => (
-          <div key={d.dezena} className="dz">
+          <button key={d.dezena} className={`dz ${faixa((100 * d.recentes) / p.janela)} ${sel.includes(d.dezena) ? 'sel' : ''}`} aria-pressed={sel.includes(d.dezena)} onClick={() => alternar(d.dezena)}>
             <strong>{p2(d.dezena)}</strong>
             {d.faltaNoCiclo && !p.ciclo.fechouAgora && <span className="tag c">C</span>}
             {d.faltaNoCicloAusentes && !p.cicloAusentes.fechouAgora && <span className="tag a">A</span>}
             {d.saiuNoUltimo && <span className="tag r">R</span>}
             <small>saiu {d.recentes} de {p.janela} · <b className="pct">{Math.round((100 * d.recentes) / p.janela)}%</b></small>
             <small>{d.atraso ? `atraso ${d.atraso}` : `saindo há ${d.seguidas}`}</small>
-          </div>
+          </button>
         ))}
       </div>
         {p.juntas && (
@@ -54,7 +97,7 @@ export function Estudos() {
           </aside>
         )}
       </div>
-      <p className="aviso">C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso.</p>
+      <p className="aviso">Verde: saiu em 80% ou mais dos concursos escolhidos · vermelho: 40% ou menos. Toque nas dezenas para comparar. C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso.</p>
     </>
   );
 }

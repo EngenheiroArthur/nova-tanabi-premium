@@ -144,3 +144,17 @@ label.check input{width:22px;height:22px;accent-color:var(--g)}
 .consulta-nums div{display:grid}.consulta-nums b{font-size:24px;color:var(--g)}.consulta-nums small{color:var(--mut);font-size:12.5px}
 .btn.peq{padding:6px 12px;min-height:36px;font-size:14px}
 .atraso-item .mini{flex-wrap:nowrap;flex-shrink:0}.atraso-item>span:last-child{text-align:right}
+
+/* Estudos: cores por presença e comparação */
+button.dz{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.dz.alta{background:#0f3d2a;border-color:var(--ok)}.dz.alta .pct{color:var(--ok)}
+.dz.baixa{background:#4a1426;border-color:var(--bad)}.dz.baixa .pct{color:#ff9aaa}
+.dz.sel{outline:3px solid var(--g);outline-offset:1px}
+.dz.sel strong::after{content:' ✓';color:var(--g);font-size:16px}
+.comparar{margin-bottom:14px}
+.comparar-janelas{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:12px 0 8px}
+.janela{display:grid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink);font:inherit;text-align:left}
+.janela b{font-size:22px}.janela small{color:var(--mut);font-size:12px}
+.janela.alta{background:#0f3d2a;border-color:var(--ok)}.janela.alta b{color:var(--ok)}
+.janela.baixa{background:#4a1426;border-color:var(--bad)}.janela.baixa b{color:#ff9aaa}
+.janela.atual{outline:2px solid var(--g)}
