@@ -12,6 +12,7 @@ import { juntas } from '../studies/juntas.ts';
 import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { preparar, gerar, ErroPedido, type PedidoJogos, type RespostaJogos, type Plano } from './jogos.ts';
+import { perguntar, EXEMPLOS } from '../studies/pergunta.ts';
 import { consultar, geral } from '../studies/geral.ts';
 import { venceu, type Contexto } from './contexto.ts';
 
@@ -102,6 +103,11 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         if (!Array.isArray(dezenas) || dezenas.length < 1 || dezenas.length > 15 || new Set(dezenas).size !== dezenas.length || !dezenas.every((d) => Number.isInteger(d) && d >= 1 && d <= 25))
           throw new ErroHttp(400, 'escolha de 1 a 15 dezenas diferentes, de 1 a 25');
         return responder(res, 200, consultar(c.hist, dezenas));
+      }
+      case 'POST /v1/pergunta': {
+        const { texto } = await lerJson(req);
+        if (typeof texto !== 'string' || !texto.trim() || texto.length > 300) throw new ErroHttp(400, 'escreva o que você quer saber (até 300 letras)');
+        return responder(res, 200, { ...perguntar(c.hist, texto), exemplos: EXEMPLOS });
       }
       case 'GET /v1/estudos': {
         const jp = url.searchParams.get('janela');

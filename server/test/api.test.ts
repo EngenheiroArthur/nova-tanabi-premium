@@ -255,3 +255,15 @@ test('ciclo inverso confere com o exemplo do NumeroMania (até o concurso 3842)'
   assert.equal(r.inicio, 3839);
   assert.deepEqual(r.faltam, [11]);
 });
+
+test('pergunta: interpreta frases e responde só com contas', async () => {
+  const { interpretar, responder } = await import('../src/studies/pergunta.ts');
+  const p = interpretar('quero 2 dezenas fracas dos últimos 25 concursos');
+  assert.deepEqual([p.quantidade, p.tamanho, p.criterio, p.janela], [2, 1, 'menos', 25]);
+  const q = interpretar('cinco duplas atrasadas sem o 13 e 25');
+  assert.deepEqual([q.quantidade, q.tamanho, q.criterio, q.sem], [5, 2, 'atraso', [13, 25]]);
+  const r = responder(ctx.hist, interpretar('4 dezenas ímpares fortes'));
+  assert.equal(r.itens.length, 4);
+  assert.ok(r.dezenas.every((d) => d % 2 === 1));
+  for (let i = 1; i < r.itens.length; i++) assert.ok(r.itens[i - 1].vezes >= r.itens[i].vezes);
+});

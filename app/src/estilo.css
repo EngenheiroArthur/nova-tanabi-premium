@@ -168,3 +168,10 @@ button.dz{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .termo-rolagem{overflow:auto;flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:12px;background:var(--card)}
 .termo-texto{font-size:14.5px}.termo-texto li{margin-bottom:8px}
 details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
+.pergunta{display:flex;gap:10px;flex-wrap:wrap}
+.pergunta input{flex:1;min-width:200px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit}
+.exemplos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.exemplos .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;min-height:36px;font-size:13.5px}
+.resposta .voce{margin-top:0;color:var(--g);font-weight:700}
+.itens{padding-left:22px;margin:8px 0}.itens li{margin-bottom:6px}.itens small{color:var(--mut)}
+.nav button{font-size:11.5px}

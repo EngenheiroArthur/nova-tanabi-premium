@@ -20,6 +20,7 @@ export interface Geral {
   dezenasAtrasadas: Atrasada[]; duplasAtrasadas: Atrasada[]; triosAtrasados: Atrasada[];
   quentes: { dezena: number; vezes: number }[]; frias: { dezena: number; vezes: number }[]; seguidas: { dezena: number; seguidas: number }[];
 }
+export interface RespostaPergunta { entendi: string; janela: number; itens: { dezenas: number[]; vezes: number; atraso: number; texto: string }[]; dezenas: number[]; avisos: string[]; exemplos: string[] }
 export interface Consulta { dezenas: number[]; concursos: number; vezes: number; esperado: number; ultimos: { janela: number; vezes: number }[]; atraso: number; maiorAtraso: number; intervaloMedio: number | null; ultimoConcurso: number | null }
 export interface Filtro { id: string; nome: string; cobertura: number | null; janela: number; ultimoPassou: boolean | null; liberado: boolean }
 export interface CorteFiltro { id: string; nome: string; descricao: string; reprovados: number; base: number }
@@ -52,6 +53,7 @@ export const api = {
   analise: (fixas: number[], variaveis: number[]) => req<Analise>('POST', '/v1/analise', { fixas, variaveis }),
   ultimo: () => req<Resultado>('GET', '/v1/resultados/ultimo'),
   painel: () => req<Geral>('GET', '/v1/painel'),
+  pergunta: (texto: string) => req<RespostaPergunta>('POST', '/v1/pergunta', { texto }),
   consulta: (dezenas: number[]) => req<Consulta>('POST', '/v1/consulta', { dezenas }),
   estudos: (janela: number | 'todos' = 15) => req<Painel>('GET', `/v1/estudos?janela=${janela}`),
   filtros: () => req<Filtro[]>('GET', '/v1/filtros'),
