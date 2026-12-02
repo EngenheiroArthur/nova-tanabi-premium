@@ -12,7 +12,7 @@ import { juntas } from '../studies/juntas.ts';
 import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { preparar, gerar, ErroPedido, type PedidoJogos, type RespostaJogos, type Plano } from './jogos.ts';
-import type { Contexto } from './contexto.ts';
+import { venceu, type Contexto } from './contexto.ts';
 
 export interface Config {
   /** segredo HS256 dos tokens de login (JWT secret do Supabase) */
@@ -65,7 +65,7 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
     if (!u) return { premium: false };
     const conv = u.id.startsWith('convite:') ? ctx().convites.get(u.id.slice(8)) : undefined;
     if (u.id.startsWith('convite:') && !conv) throw new ErroHttp(401, 'convite cancelado');
-    return { premium: conv ? conv.premium : assinaturas.ehPremium(u.id) };
+    return { premium: conv ? conv.premium && !venceu(conv) : assinaturas.ehPremium(u.id) };
   };
 
   const gerarAsync = (args: Parameters<typeof gerar>): Promise<RespostaJogos> => {
@@ -108,12 +108,14 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         const { codigo } = await lerJson(req);
         const conv = typeof codigo === 'string' ? c.convites.get(codigo.trim().toUpperCase()) : undefined;
         if (!conv) throw new ErroHttp(401, 'código de convite inválido');
+        if (venceu(conv)) throw new ErroHttp(401, 'este código de teste já expirou');
         const token = assinarToken({ sub: `convite:${conv.codigo.trim().toUpperCase()}`, nome: conv.nome, exp: Math.floor(Date.now() / 1000) + 30 * 86400 }, cfg.segredoToken);
-        return responder(res, 200, { token, nome: conv.nome, premium: conv.premium });
+        return responder(res, 200, { token, nome: conv.nome, premium: conv.premium, validoAte: conv.validoAte });
       }
       case 'GET /v1/conta': {
         const u = usuario(req, true)!;
-        return responder(res, 200, { id: u.id, premium: plano(u).premium });
+        const conv = u.id.startsWith('convite:') ? c.convites.get(u.id.slice(8)) : undefined;
+        return responder(res, 200, { id: u.id, premium: plano(u).premium, validoAte: conv?.premium ? conv.validoAte : undefined, expirou: conv ? venceu(conv) : false });
       }
       case 'POST /v1/jogos': {
         const u = usuario(req, true)!;

@@ -218,3 +218,20 @@ test('versão de teste: entrar com código de convite', async () => {
   ctx.convites.delete('TESTE-PREMIUM');
   assert.equal((await call('GET', '/v1/conta', undefined, 'Bearer ' + p.json.token)).status, 401);
 });
+
+test('versão de teste: convite premium com prazo vira grátis quando vence', async () => {
+  const conv = { codigo: 'TESTE-5DIAS', nome: 'Jogador', premium: true, validoAte: new Date(Date.now() + 5 * 86400e3).toISOString() };
+  ctx.convites.set('TESTE-5DIAS', conv);
+  const e = await call('POST', '/v1/entrar', { codigo: 'teste-5dias' });
+  assert.equal(e.status, 200);
+  const t = 'Bearer ' + e.json.token;
+  const ok = (await call('GET', '/v1/conta', undefined, t)).json;
+  assert.equal(ok.premium, true);
+  assert.equal(ok.validoAte, conv.validoAte);
+  conv.validoAte = new Date(Date.now() - 1000).toISOString();
+  const fim = (await call('GET', '/v1/conta', undefined, t)).json;
+  assert.equal(fim.premium, false);
+  assert.equal(fim.expirou, true);
+  assert.equal((await call('POST', '/v1/entrar', { codigo: 'TESTE-5DIAS' })).status, 401);
+  ctx.convites.delete('TESTE-5DIAS');
+});

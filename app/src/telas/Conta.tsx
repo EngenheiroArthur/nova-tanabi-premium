@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, definirToken, temLogin } from '../api';
 import { Aviso } from '../comum';
 
@@ -10,14 +10,18 @@ export function Conta({ premium }: { premium: boolean }) {
   const entrar = async () => {
     try { const r = await api.entrar(codigo); definirToken(r.token); location.reload(); } catch (e) { setErro((e as Error).message); }
   };
+  const [prazo, setPrazo] = useState<{ validoAte?: string; expirou?: boolean }>({});
+  useEffect(() => { if (temLogin()) api.conta().then(setPrazo).catch(() => {}); }, []);
+  const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const sair = () => { definirToken(null); location.reload(); };
   return (
     <>
       <h1>Conta</h1>
       <div className="card">
-        {temLogin() ? (
+        {temLogin() ? (<>
           <div className="row"><span>Você está conectado. Plano: <b>{premium ? 'Premium' : 'Grátis'}</b></span><button className="btn alt" onClick={sair}>Sair</button></div>
-        ) : (
+          {prazo.validoAte && <p className="aviso" style={{ marginBottom: 0 }}>{prazo.expirou ? `Seu teste Premium terminou em ${dataHora(prazo.validoAte)}. Agora você está no plano Grátis.` : `Teste Premium válido até ${dataHora(prazo.validoAte)}.`}</p>}
+        </>) : (
           <>
             <p style={{ marginTop: 0 }}>Versão de teste: entre com o código de convite que você recebeu da Lotérica Nova Tanabi.</p>
             <div className="row">

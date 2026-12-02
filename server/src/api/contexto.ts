@@ -20,7 +20,14 @@ export interface Contexto {
   convites: Map<string, Convite>;
 }
 
-export interface Convite { codigo: string; nome: string; premium: boolean }
+export interface Convite {
+  codigo: string; nome: string; premium: boolean;
+  /** teste com prazo: data/hora ISO; depois dela o código não entra mais e o Premium vira Grátis */
+  validoAte?: string;
+}
+
+/** Convite com prazo vencido? */
+export const venceu = (c: Convite, agora = Date.now()) => !!c.validoAte && Date.parse(c.validoAte) <= agora;
 
 export async function carregarContexto(dir: URL): Promise<Contexto> {
   const ler = async (f: string) => readFile(new URL(f, dir), 'utf8');

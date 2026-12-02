@@ -42,7 +42,7 @@ export const api = {
   estudos: (janela: number | 'todos' = 15) => req<Painel>('GET', `/v1/estudos?janela=${janela}`),
   filtros: () => req<Filtro[]>('GET', '/v1/filtros'),
   entrar: (codigo: string) => req<{ token: string; nome: string; premium: boolean }>('POST', '/v1/entrar', { codigo }),
-  conta: () => req<{ id: string; premium: boolean }>('GET', '/v1/conta'),
+  conta: () => req<{ id: string; premium: boolean; validoAte?: string; expirou?: boolean }>('GET', '/v1/conta'),
   jogos: (p: PedidoJogos) => req<RespostaJogos>('POST', '/v1/jogos', p),
   conferir: (jogos: number[][], concurso?: number) => req<{ concurso: number; resultado: number[]; acertos: number[] }>('POST', '/v1/conferir', { jogos, concurso }),
 };
