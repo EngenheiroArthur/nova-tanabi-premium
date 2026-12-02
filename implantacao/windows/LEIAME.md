@@ -6,7 +6,7 @@ Roda o servidor num computador no Brasil (a API da Caixa só responde daqui) e c
 2. Crie `C:\NovaTanabiPremium\dados\convites.json` com os códigos: `[{"codigo":"NT-XXXX","nome":"Fulano","premium":false}]`.
 3. Rode `C:\NovaTanabiPremium\iniciar.ps1`. O link aparece na tela e em `link.txt`.
 
-- O servidor reinicia sozinho quando o usuário entra no Windows, e o link muda a cada reinício.
+- O servidor reinicia sozinho quando o usuário entra no Windows, e o link muda a cada reinício. Se o link cair, o script tenta abrir outro sozinho (o endereço novo fica em `link.txt`).
 - Os resultados são atualizados de segunda a sábado às 21h30, 22h30 e 23h30, e todo dia às 9h.
 - O computador precisa ficar ligado e conectado para o link funcionar.
 - Registros em `C:\NovaTanabiPremium\logs`.
