@@ -1,12 +1,12 @@
-// Combinações que mais saíram juntas: duplas, trios, quadras, quinas e senas (2 a 6 dezenas).
+// Combinações que mais saíram juntas: de duplas até grupos de 10 dezenas.
 // Conta, em cada sorteio da janela, todos os subconjuntos das 15 dezenas sorteadas.
 import { Cnk } from '../engine/bits.ts';
 
 export interface Junta { dezenas: number[]; vezes: number; total: number }
 export interface Juntas { janela: number; tamanhos: { k: number; nome: string; top: Junta[]; empatadas: number }[] }
 
-const NOMES: Record<number, string> = { 2: 'Duplas', 3: 'Trios', 4: 'Quadras', 5: 'Quinas', 6: 'Senas' };
-const TAMANHOS = [2, 3, 4, 5, 6];
+const NOMES: Record<number, string> = { 2: 'Duplas', 3: 'Trios', 4: 'Quadras', 5: 'Quinas', 6: 'Senas', 7: '7 dezenas', 8: '8 dezenas', 9: '9 dezenas', 10: '10 dezenas' };
+const TAMANHOS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // posições (0..14) de todos os subconjuntos de tamanho k das 15 sorteadas
 const POS = new Map<number, Int8Array[]>();
@@ -53,7 +53,19 @@ function totalDe(hist: Uint32Array, k: number) {
   return c;
 }
 
+const cacheJanela = new Map<string, Juntas>();
+
 export function juntas(hist: Uint32Array, janela: number): Juntas {
+  const chave = `${hist.length}-${janela}`;
+  const pronto = cacheJanela.get(chave);
+  if (pronto) return pronto;
+  if (cacheJanela.size > 20) cacheJanela.clear();
+  const r = calcular(hist, janela);
+  cacheJanela.set(chave, r);
+  return r;
+}
+
+function calcular(hist: Uint32Array, janela: number): Juntas {
   const de = Math.max(0, hist.length - janela);
   return {
     janela: hist.length - de,

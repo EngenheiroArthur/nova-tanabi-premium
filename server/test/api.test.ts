@@ -57,7 +57,7 @@ test('rotas públicas', async () => {
   assert.equal((await call('GET', '/v1/estudos?janela=60')).json.janela, 60);
   // dezenas que mais saíram juntas (conferido à parte em Python: 11-20 saiu 1463 vezes; 10-20-25, 866)
   const jt = (await call('GET', '/v1/estudos?janela=todos')).json.juntas.tamanhos;
-  assert.deepEqual(jt.map((x: any) => x.k), [2, 3, 4, 5, 6]);
+  assert.deepEqual(jt.map((x: any) => x.k), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
   assert.deepEqual(jt[0].top[0], { dezenas: [11, 20], vezes: 1463, total: 1463 });
   assert.deepEqual(jt[1].top[0].dezenas, [10, 20, 25]);
   assert.equal(jt[1].top[0].vezes, 866);
