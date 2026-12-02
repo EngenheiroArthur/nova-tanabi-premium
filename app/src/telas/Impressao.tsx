@@ -77,6 +77,15 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
     const a = document.createElement('a'); a.href = url; a.download = nome; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
+  const baixarTxt = () => {
+    const p2 = (d: number) => String(d).padStart(2, '0');
+    const linhas = [`Nova Tanabi Premium - Estudos para Lotofacil`, `${parte.flat().length} jogos em ${parte.length} volantes (volantes ${ini} a ${fimV}) - ${new Date().toLocaleString('pt-BR')}`, ''];
+    parte.forEach((v, i) => v.forEach((j, k) => linhas.push(`Volante ${ini + i} - Jogo ${k + 1}: ${j.map(p2).join(' ')}`)));
+    linhas.push('', 'App independente, nao oficial da CAIXA. Confira sempre o bilhete impresso pelo terminal.');
+    const url = URL.createObjectURL(new Blob([linhas.join('\r\n')], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = `jogos-volantes-${ini}-a-${fimV}.txt`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
   const teste = () => setImprimir({ volantes: [Array.from({ length: Math.max(1, Math.floor(L.jogosPorVolante)) }, () => TODAS)], contorno: true });
 
   return (
@@ -90,6 +99,7 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
       </div>
       <div className="row" style={{ marginTop: 10 }}>
         <button className="btn" disabled={!parte.length} onClick={() => setImprimir({ volantes: parte, contorno: false })}>Imprimir {parte.length === volantes.length ? 'nos volantes' : `volantes ${ini} a ${fimV}`}</button>
+        <button className="btn alt" disabled={!parte.length} onClick={baixarTxt}>Baixar jogos (.txt)</button>
         <button className="btn alt" disabled={!parte.length} onClick={() => baixarPdf(parte, `volantes-${ini}-a-${fimV}.pdf`)}>Baixar PDF para imprimir</button>
         <button className="btn alt" onClick={() => setAjustar((a) => !a)} aria-expanded={ajustar}>Ajustar volante</button>
       </div>
