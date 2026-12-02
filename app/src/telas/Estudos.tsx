@@ -29,7 +29,7 @@ export function Estudos() {
             {d.faltaNoCiclo && !p.ciclo.fechouAgora && <span className="tag c">C</span>}
             {d.faltaNoCicloAusentes && !p.cicloAusentes.fechouAgora && <span className="tag a">A</span>}
             {d.saiuNoUltimo && <span className="tag r">R</span>}
-            <small>saiu {d.recentes} de {p.janela}</small>
+            <small>saiu {d.recentes} de {p.janela} · <b className="pct">{Math.round((100 * d.recentes) / p.janela)}%</b></small>
             <small>{d.atraso ? `atraso ${d.atraso}` : `saindo há ${d.seguidas}`}</small>
           </div>
         ))}
