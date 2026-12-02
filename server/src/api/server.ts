@@ -175,12 +175,12 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         return responder(res, 200, { ok: true });
       }
       default:
-        if (req.method === 'GET' && cfg.pastaApp && !url.pathname.startsWith('/v1/')) return servirApp(url.pathname, res);
+        if ((req.method === 'GET' || req.method === 'HEAD') && cfg.pastaApp && !url.pathname.startsWith('/v1/')) return servirApp(url.pathname, res);
         throw new ErroHttp(404, 'rota não encontrada');
     }
   }
 
-  const TIPOS: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon' };
+  const TIPOS: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon', '.pdf': 'application/pdf' };
   async function servirApp(caminho: string, res: ServerResponse) {
     const raiz = resolve(cfg.pastaApp!);
     let alvo = resolve(raiz, '.' + decodeURIComponent(caminho));

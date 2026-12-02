@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api, definirToken, temLogin } from '../api';
 import { Aviso } from '../comum';
 
+const SUPORTE = 'lotericatanabi@gmail.com';
 const VANTAGENS = ['Os 52 filtros exclusivos', 'Fechamento 14 pontos e matriz fechada', 'Até 20 mil jogos por geração', 'Conferência sem limite', 'Sincronização entre celular, tablet e computador'];
 
 export function Conta({ premium }: { premium: boolean }) {
@@ -14,6 +15,11 @@ export function Conta({ premium }: { premium: boolean }) {
   const [prazo, setPrazo] = useState<{ validoAte?: string; expirou?: boolean }>({});
   useEffect(() => { if (temLogin()) api.conta().then(setPrazo).catch(() => {}); }, []);
   const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  // o manual em PDF fica em app/public/manual.pdf; enquanto não existir, o botão mostra "em breve"
+  const [temManual, setTemManual] = useState(false);
+  useEffect(() => { fetch('/manual.pdf', { method: 'HEAD' }).then((r) => setTemManual(r.ok && (r.headers.get('content-type') ?? '').includes('pdf'))).catch(() => {}); }, []);
+  const assunto = encodeURIComponent('Suporte - Nova Tanabi Premium');
+  const corpo = encodeURIComponent(`Olá! Preciso de ajuda com o app.\n\nDescreva aqui sua dúvida ou problema:\n\n\n---\nAparelho: ${navigator.userAgent}`);
   const sair = () => { definirToken(null); location.reload(); };
   return (
     <>
@@ -33,6 +39,16 @@ export function Conta({ premium }: { premium: boolean }) {
             {erro && <p className="erro">{erro}</p>}
           </>
         )}
+      </div>
+      <div className="card ajuda">
+        <h3 style={{ marginTop: 0 }}>Ajuda</h3>
+        <div className="row">
+          {temManual
+            ? <a className="btn" href="/manual.pdf" target="_blank" rel="noopener">📘 Manual do app (PDF)</a>
+            : <button className="btn" disabled>📘 Manual do app (em breve)</button>}
+          <a className="btn alt" href={`mailto:${SUPORTE}?subject=${assunto}&body=${corpo}`}>✉️ Falar com o suporte</a>
+        </div>
+        <p className="aviso" style={{ marginBottom: 0 }}>Suporte pela Lotérica Nova Tanabi: <a href={`mailto:${SUPORTE}`}>{SUPORTE}</a></p>
       </div>
       {!premium && (
         <div className="card" style={{ borderColor: 'var(--g)' }}>

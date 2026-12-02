@@ -175,3 +175,4 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .resposta .voce{margin-top:0;color:var(--g);font-weight:700}
 .itens{padding-left:22px;margin:8px 0}.itens li{margin-bottom:6px}.itens small{color:var(--mut)}
 .nav button{font-size:11.5px}
+.ajuda a.btn{text-decoration:none;display:inline-flex;align-items:center}.ajuda .aviso a{color:var(--g)}

@@ -19,7 +19,7 @@ export function TermoTexto() {
         <li><b>Conta e códigos.</b> Os códigos de acesso são pessoais. Os filtros exclusivos são propriedade da Lotérica Nova Tanabi e não podem ser copiados ou revendidos.</li>
         <li><b>Mudanças.</b> Este termo pode ser atualizado. Quando isso acontecer, o app pedirá um novo aceite.</li>
       </ol>
-      <p className="aviso">Versão de {VERSAO.split('-').reverse().join('/')}. Dúvidas: fale com a Lotérica Nova Tanabi.</p>
+      <p className="aviso">Versão de {VERSAO.split('-').reverse().join('/')}. Dúvidas: fale com a Lotérica Nova Tanabi pelo e-mail lotericatanabi@gmail.com.</p>
     </div>
   );
 }
