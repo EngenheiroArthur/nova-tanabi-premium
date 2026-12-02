@@ -7,11 +7,11 @@ $env:GIT_SSH_COMMAND = "ssh -i $($R -replace '\\','/')/deploy_key -o IdentitiesO
 Set-Location "$R\codigo"
 & $git fetch -q origin versao-teste
 & $git reset -q --hard origin/versao-teste   # a pasta codigo é só cópia de implantação
-Write-Output "Código: $(& $git log --oneline -1)"
+Write-Output "Codigo: $(& $git log --oneline -1)"
 
 Set-Location "$R\codigo\app"
-& npm.cmd install --no-audit --no-fund *> "$R\logs\npm-app.log"
-& npm.cmd run build *>> "$R\logs\npm-app.log"
+# via cmd /c: o PowerShell 5 trata avisos do npm (stderr) como erro
+cmd /c "npm install --no-audit --no-fund > `"$R\logs\npm-app.log`" 2>&1 && npm run build >> `"$R\logs\npm-app.log`" 2>&1"
 if ($LASTEXITCODE -ne 0) { throw "falha ao montar o app; veja $R\logs\npm-app.log" }
 
 Remove-Item "$R\app\*" -Recurse -Force
