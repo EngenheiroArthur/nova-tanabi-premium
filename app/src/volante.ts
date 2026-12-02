@@ -32,8 +32,12 @@ export interface LayoutVolante {
 export const PADRAO: LayoutVolante = {
   largura: 82, altura: 188, jogosPorVolante: 3,
   x01: 64.4, y01: 45.8, passoX: -12.8, passoY: 4.53, jogoX: 0, jogoY: 25.45, ordem: 'colunas',
-  marcaL: 3.6, marcaA: 2.4, extra: true, extraX: 10.7, extraY: 123.5, extraPasso: 6.6, ajusteX: 0, ajusteY: 0, girar: false, escala: 100,
+  marcaL: 3.6, marcaA: 2.4, extra: true, extraX: 12.9, extraY: 122.7, extraPasso: 6.6, ajusteX: 0, ajusteY: 0, girar: false, escala: 100,
 };
+
+/** Ajuste testado na Epson L3250 da lotérica (02/12/2026): volante entra de cabeça para baixo e o
+ *  PDF é impresso no Foxit com papel "Volante Fácil", margens 0 e dimensão personalizada 93,5%. */
+export const L3250: LayoutVolante = { ...PADRAO, girar: true, escala: 93.5, ajusteX: 0.5, ajusteY: 3.7 };
 
 const CHAVE = 'ntp-volante-v2'; // v2: medidas do volante atual (ajustes antigos eram estimativa)
 export function lerLayout(): LayoutVolante {
@@ -60,7 +64,7 @@ export function marcasDoVolante(L: LayoutVolante, jogos: number[][]): Marca[] {
     for (const d of jogo) { const p = posicao(L, j, d); m.push({ x: p.x - L.marcaL / 2, y: p.y - L.marcaA / 2, l: L.marcaL, a: L.marcaA }); }
   });
   // quantos números o jogo tem (15 a 20): marca o quadrinho certo da linha "Assinale quantos números"
-  const qtd = Math.min(20, Math.max(15, jogos[0]?.length ?? 15));
+  const tam = jogos[0]?.length ?? 15, qtd = tam > 20 ? 15 : Math.max(15, tam); // > 20 = folha de teste
   if (L.extra && jogos.length) m.push({ x: L.extraX + (qtd - 15) * L.extraPasso + L.ajusteX - L.marcaL / 2, y: L.extraY + L.ajusteY - L.marcaA / 2, l: L.marcaL, a: L.marcaA });
   return m;
 }

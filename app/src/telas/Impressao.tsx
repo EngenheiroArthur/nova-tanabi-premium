@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { emVolantes, lerLayout, marcasDoVolante, paraImpressora, PADRAO, salvarLayout, type LayoutVolante } from '../volante';
+import { pdfVolantes } from '../pdf';
+import { emVolantes, L3250, lerLayout, marcasDoVolante, paraImpressora, PADRAO, salvarLayout, type LayoutVolante } from '../volante';
 
 const TODAS = Array.from({ length: 25 }, (_, i) => i + 1);
 
@@ -71,6 +72,11 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
     return () => { clearTimeout(t); removeEventListener('afterprint', fim); };
   }, [imprimir]);
 
+  const baixarPdf = (vs: number[][][], nome: string) => {
+    const url = URL.createObjectURL(pdfVolantes(L.largura, L.altura, vs.map((v) => paraImpressora(L, marcasDoVolante(L, v)))));
+    const a = document.createElement('a'); a.href = url; a.download = nome; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
   const teste = () => setImprimir({ volantes: [Array.from({ length: Math.max(1, Math.floor(L.jogosPorVolante)) }, () => TODAS)], contorno: true });
 
   return (
@@ -84,9 +90,10 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
       </div>
       <div className="row" style={{ marginTop: 10 }}>
         <button className="btn" disabled={!parte.length} onClick={() => setImprimir({ volantes: parte, contorno: false })}>Imprimir {parte.length === volantes.length ? 'nos volantes' : `volantes ${ini} a ${fimV}`}</button>
+        <button className="btn alt" disabled={!parte.length} onClick={() => baixarPdf(parte, `volantes-${ini}-a-${fimV}.pdf`)}>Baixar PDF para imprimir</button>
         <button className="btn alt" onClick={() => setAjustar((a) => !a)} aria-expanded={ajustar}>Ajustar volante</button>
       </div>
-      <p className="aviso">Coloque os volantes oficiais na bandeja na mesma posição sempre. Na janela de impressão escolha a impressora, escala 100% e o tamanho de papel do volante ({L.largura} × {L.altura} mm).</p>
+      <p className="aviso">Dica: "Baixar PDF" gera o arquivo já ajustado; abra no leitor de PDF e imprima sempre com as mesmas configurações que deram certo no teste. Coloque os volantes oficiais na bandeja na mesma posição sempre. Na janela de impressão escolha a impressora, escala 100% e o tamanho de papel do volante ({L.largura} × {L.altura} mm).</p>
       {ajustar && (
         <div className="ajuste">
           <ol className="aviso">
@@ -96,7 +103,9 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
           </ol>
           <div className="row" style={{ marginBottom: 10 }}>
             <button className="btn alt" onClick={teste}>Imprimir teste</button>
+            <button className="btn alt" onClick={() => baixarPdf([Array.from({ length: Math.max(1, Math.floor(L.jogosPorVolante)) }, () => TODAS)], 'teste-volante.pdf')}>Baixar PDF de teste</button>
             <button className="btn alt" onClick={() => { setL({ ...PADRAO }); salvarLayout(PADRAO); }}>Voltar ao padrão</button>
+            <button className="btn alt" onClick={() => { setL({ ...L3250 }); salvarLayout(L3250); }}>Usar ajuste da Epson L3250 (loja)</button>
           </div>
           <div className="ajuste-grade">
             <div className="campos">
