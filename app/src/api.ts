@@ -9,6 +9,17 @@ export interface Ciclo { numero: number; concursos: number; fechouAgora: boolean
 export interface Junta { dezenas: number[]; vezes: number; total: number }
 export interface Juntas { janela: number; tamanhos: { k: number; nome: string; top: Junta[]; empatadas: number }[] }
 export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; ciclo: Ciclo; cicloAusentes: Ciclo; repetidas: number | null; juntas?: Juntas }
+export interface Perfil { pares: number; impares: number; soma: number; primos: number; moldura: number; centro: number }
+export interface Atrasada { dezenas: number[]; atraso: number; recorde: number; vezes: number }
+export interface Geral {
+  concurso: number; data: string;
+  ultimo: { dezenas: number[]; perfil: Perfil; repetidas: number | null; voltaram: number[] };
+  comum: { pares: number; soma: [number, number]; primos: number; moldura: number; repetidas: number };
+  ciclo: { numero: number; concursos: number; fechouAgora: boolean; faltam: { dezena: number; atraso: number }[]; media: number; ultimos: number[] };
+  dezenasAtrasadas: Atrasada[]; duplasAtrasadas: Atrasada[]; triosAtrasados: Atrasada[];
+  quentes: { dezena: number; vezes: number }[]; frias: { dezena: number; vezes: number }[]; seguidas: { dezena: number; seguidas: number }[];
+}
+export interface Consulta { dezenas: number[]; concursos: number; vezes: number; esperado: number; ultimos: { janela: number; vezes: number }[]; atraso: number; maiorAtraso: number; intervaloMedio: number | null; ultimoConcurso: number | null }
 export interface Filtro { id: string; nome: string; cobertura: number | null; janela: number; ultimoPassou: boolean | null; liberado: boolean }
 export interface CorteFiltro { id: string; nome: string; descricao: string; reprovados: number; base: number }
 export interface RespostaJogos { matrizPura: number; filtrado: boolean; cortes?: CorteFiltro[]; cortesAmostra?: boolean; total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados?: boolean }
@@ -39,6 +50,8 @@ export interface Analise { concurso: number; dezenas: number; total: number; gru
 export const api = {
   analise: (fixas: number[], variaveis: number[]) => req<Analise>('POST', '/v1/analise', { fixas, variaveis }),
   ultimo: () => req<Resultado>('GET', '/v1/resultados/ultimo'),
+  painel: () => req<Geral>('GET', '/v1/painel'),
+  consulta: (dezenas: number[]) => req<Consulta>('POST', '/v1/consulta', { dezenas }),
   estudos: (janela: number | 'todos' = 15) => req<Painel>('GET', `/v1/estudos?janela=${janela}`),
   filtros: () => req<Filtro[]>('GET', '/v1/filtros'),
   entrar: (codigo: string) => req<{ token: string; nome: string; premium: boolean }>('POST', '/v1/entrar', { codigo }),

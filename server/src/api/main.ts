@@ -3,6 +3,7 @@ import { carregarContexto, type Contexto } from './contexto.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { criarApi } from './server.ts';
 import { juntas } from '../studies/juntas.ts';
+import { geral } from '../studies/geral.ts';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -12,7 +13,7 @@ const dir = process.env.DADOS ? pathToFileURL(join(process.env.DADOS, '/')) : ne
 
 let ctx: Contexto = await carregarContexto(dir);
 // aquece a contagem de dezenas que saem juntas no histórico todo (leva ~1 s)
-setTimeout(() => juntas(ctx.hist, ctx.hist.length), 100);
+setTimeout(() => { juntas(ctx.hist, ctx.hist.length); geral(ctx.resultados, ctx.hist); }, 100);
 const assinaturas = new Assinaturas(fileURLToPath(new URL('assinaturas.json', dir)));
 await assinaturas.carregar();
 

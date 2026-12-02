@@ -235,3 +235,16 @@ test('versão de teste: convite premium com prazo vira grátis quando vence', as
   assert.equal((await call('POST', '/v1/entrar', { codigo: 'TESTE-5DIAS' })).status, 401);
   ctx.convites.delete('TESTE-5DIAS');
 });
+
+test('painel estatístico e consulta de combinação', async () => {
+  const g = (await call('GET', '/v1/painel')).json;
+  assert.equal(g.concurso, ctx.resultados.length);
+  assert.equal(g.ultimo.dezenas.length, 15);
+  assert.equal(g.duplasAtrasadas.length, 5);
+  assert.ok(g.duplasAtrasadas.every((a: { atraso: number; recorde: number }) => a.recorde >= a.atraso));
+  const c = (await call('POST', '/v1/consulta', { dezenas: [20, 11] })).json;
+  assert.deepEqual(c.dezenas, [11, 20]);
+  assert.equal(c.vezes, 1463);
+  assert.equal((await call('POST', '/v1/consulta', { dezenas: [1, 1] })).status, 400);
+  assert.equal((await call('POST', '/v1/consulta', { dezenas: [] })).status, 400);
+});

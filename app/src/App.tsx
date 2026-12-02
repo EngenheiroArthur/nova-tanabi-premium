@@ -1,23 +1,25 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
+import { Painel } from './telas/Painel';
 import { Resultado } from './telas/Resultado';
 import { Estudos } from './telas/Estudos';
 import { Filtros } from './telas/Filtros';
 import { Jogos } from './telas/Jogos';
 import { Conta } from './telas/Conta';
 
-type Aba = 'resultado' | 'estudos' | 'filtros' | 'jogos' | 'conta';
+type Aba = 'painel' | 'resultado' | 'estudos' | 'filtros' | 'jogos' | 'conta';
 const ICONES: Record<Aba, string> = {
+  painel: 'M3 13h4v8H3z M10 8h4v13h-4z M17 3h4v18h-4z',
   resultado: 'M4 4h16v16H4z M8 8h2v2H8z M14 8h2v2h-2z M8 14h2v2H8z M14 14h2v2h-2z',
   estudos: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
   filtros: 'M6 3h12l4 6-10 12L2 9z',
   jogos: 'M12 3v18 M3 12h18 M5 5l14 14 M19 5L5 19',
   conta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c1-4 4-6 8-6s7 2 8 6',
 };
-const NOMES: Record<Aba, string> = { resultado: 'Resultado', estudos: 'Estudos', filtros: 'Filtros', jogos: 'Jogos', conta: 'Conta' };
+const NOMES: Record<Aba, string> = { painel: 'Painel', resultado: 'Conferir', estudos: 'Estudos', filtros: 'Filtros', jogos: 'Jogos', conta: 'Conta' };
 
 export function App() {
-  const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) as Aba) || 'resultado');
+  const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) as Aba) || 'painel');
   const [premium, setPremium] = useState(false);
   useEffect(() => { if (location.hash.slice(1) !== aba) location.hash = aba; window.scrollTo(0, 0); }, [aba]);
   useEffect(() => {
@@ -39,6 +41,7 @@ export function App() {
         ))}
       </nav>
       <main>
+        {aba === 'painel' && <Painel irJogos={() => setAba('jogos')} />}
         {aba === 'resultado' && <Resultado premium={premium} />}
         {aba === 'estudos' && <Estudos />}
         {aba === 'filtros' && <Filtros premium={premium} irConta={() => setAba('conta')} />}
