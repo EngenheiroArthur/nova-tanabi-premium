@@ -1,0 +1,15 @@
+# Decisões
+
+| Data | Decisão |
+| --- | --- |
+| 02/12/2026 | Vender pelo CNPJ da Lotérica Nova Tanabi. |
+| 02/12/2026 | Análises da matriz Tribo da Sorte reescritas do zero (Planilha Nova Tanabi), sem copiar fórmulas ou layout. |
+| 02/12/2026 | Motor no servidor; app recebe só nomes codificados, margens e jogos prontos. |
+| 02/12/2026 | Stack proposta: Capacitor + React/TypeScript, PWA/Tauri, Supabase ou Firebase, RevenueCat. |
+
+## Pendente
+
+- Nome do app e família de nomes dos filtros (bicho desaconselhado; sugestão pedras ou constelações).
+- Conta Apple Developer (confirmar) e Google Play Console (criar, US$ 25).
+- Impressora de volantes e consulta formal à Caixa sobre bolão e registro pelo app.
+- A API oficial da Caixa responde de IP brasileiro e bloqueia nuvem estrangeira: hospedar o atualizador no Brasil.
