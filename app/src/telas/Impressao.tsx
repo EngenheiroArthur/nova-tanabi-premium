@@ -51,7 +51,7 @@ const CAMPOS: { k: keyof LayoutVolante; nome: string; passo?: number }[] = [
   { k: 'marcaA', nome: 'Marca: altura (mm)' },
 ];
 
-export function Impressao({ jogos }: { jogos: number[][] }) {
+export function Impressao({ jogos, info = [] }: { jogos: number[][]; info?: string[] }) {
   const [L, setL] = useState<LayoutVolante>(lerLayout);
   const [ajustar, setAjustar] = useState(false);
   const [imprimir, setImprimir] = useState<{ volantes: number[][][]; contorno: boolean } | null>(null);
@@ -79,7 +79,7 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
   };
   const baixarTxt = () => {
     const p2 = (d: number) => String(d).padStart(2, '0');
-    const linhas = [`Nova Tanabi Premium - Estudos para Lotofacil`, `${parte.flat().length} jogos em ${parte.length} volantes (volantes ${ini} a ${fimV}) - ${new Date().toLocaleString('pt-BR')}`, ''];
+    const linhas = [`// Nova Tanabi Premium - Estudos para Lotofacil`, ...info, `// ${parte.flat().length} jogos em ${parte.length} volantes (volantes ${ini} a ${fimV}) - ${new Date().toLocaleString('pt-BR')}`, ''];
     parte.forEach((v, i) => v.forEach((j, k) => linhas.push(`Volante ${ini + i} - Jogo ${k + 1}: ${j.map(p2).join(' ')}`)));
     linhas.push('', 'App independente, nao oficial da CAIXA. Confira sempre o bilhete impresso pelo terminal.');
     const url = URL.createObjectURL(new Blob([linhas.join('\r\n')], { type: 'text/plain;charset=utf-8' }));

@@ -36,6 +36,8 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [sel, setSel] = useState<number[][] | null>(null);
   const [qtd, setQtd] = useState('');
   const [sorteando, setSorteando] = useState(false);
+  // retrato das escolhas no momento em que o fechamento foi gerado (vai no cabeçalho do .txt)
+  const [escolha, setEscolha] = useState<{ fixas: number[]; variaveis: number[]; fora: number[]; coroa: number[]; tol: number; matriz: '15' | 'colo'; filtros: boolean } | null>(null);
   const fixas = cartao.flatMap((e, i) => (e === 1 ? [i + 1] : []));
   const variaveis = cartao.flatMap((e, i) => (e === 2 ? [i + 1] : []));
   const fora = cartao.flatMap((e, i) => (e === 0 ? [i + 1] : []));
@@ -47,6 +49,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const pedido = (extra: { quantidade?: number } = {}) => ({ fixas, fora, tolerancia: tol, matriz, desligados: [], usarFiltros, ...extra });
   const gerarCom = async (filtros: boolean) => {
     setCarregando(true); setErro(''); setRes(null); setSel(null); setQtd('');
+    setEscolha({ fixas, variaveis, fora, coroa, tol, matriz, filtros });
     try { const r = await api.jogos({ ...pedido(), usarFiltros: filtros }); setRes(r); setSel(r.jogos); } catch (e) { setErro((e as Error).message); }
     setCarregando(false);
   };
@@ -65,6 +68,31 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   };
   const lista = sel ?? res?.jogos ?? [];
   const parcial = !!res && lista.length < res.total;
+  const info = (() => {
+    if (!res || !escolha) return [];
+    const L = (r: string, v: string | number) => `// ${(r + ' ').padEnd(22, '.')}: ${v}`;
+    const lst = (ds: number[]) => (ds.length ? ds.map(p2).join(' ') : '-');
+    const e = escolha, reduzido = e.matriz === 'colo', cortou = res.filtrado;
+    const nv = NIVEIS[e.tol];
+    return [
+      L('Modalidade', 'Lotofacil'),
+      L('Numeros', e.fixas.length + e.variaveis.length),
+      L('Marcados', 15),
+      L('Fixos', e.fixas.length),
+      L('Variaveis', e.variaveis.length),
+      L('Fechamento', reduzido ? 'Reduzido' : 'Completo'),
+      L('Garantia', cortou ? 'sem garantia (fechamento cortado pelos filtros)' : reduzido ? '14 pontos' : '15 pontos'),
+      L('Condicao', '15 sorteadas entre os numeros escolhidos'),
+      L('Numeros Variaveis', lst(e.variaveis)),
+      L('Numeros Fixos', lst(e.fixas)),
+      L('Numeros Retirados', lst(e.fora)),
+      ...(e.coroa.length ? [L('Tirados pela Coroa', lst(e.coroa))] : []),
+      L('Filtro Pedras Preciosas', cortou ? `Sim - ${nv.rei} (${nv.nome})` : 'Nao'),
+      L('Jogos do fechamento', res.matrizPura.toLocaleString('pt-BR')),
+      ...(cortou ? [L('Depois do corte', res.total.toLocaleString('pt-BR'))] : []),
+      ...(lista.length < res.total ? [L('Sorteados para jogar', lista.length.toLocaleString('pt-BR'))] : []),
+    ];
+  })();
   const copiar = () => navigator.clipboard.writeText(lista.map((j) => j.map(p2).join(' ')).join('\n'));
   return (
     <>
@@ -169,7 +197,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           {lista.length > 500 && <p className="aviso">Mostrando os 500 primeiros na tela; copiar e imprimir usam todos.</p>}
         </div>
       )}
-      {res && lista.length > 0 && <Impressao jogos={lista} />}
+      {res && lista.length > 0 && <Impressao jogos={lista} info={info} />}
       </>}
       <Aviso />
     </>
