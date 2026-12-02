@@ -3,3 +3,4 @@ node_modules/
 *.log
 data/assinaturas.json
 data/*.tmp
+server/data/convites.json

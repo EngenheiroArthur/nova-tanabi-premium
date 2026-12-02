@@ -1,0 +1,30 @@
+# Instala a versão de teste em C:\NovaTanabiPremium (rodar uma vez, a partir da pasta extraída).
+$ErrorActionPreference = 'Stop'
+$origem = Split-Path -Parent $MyInvocation.MyCommand.Path
+$raiz = 'C:\NovaTanabiPremium'
+New-Item -ItemType Directory -Force -Path $raiz, "$raiz\logs", "$raiz\dados" | Out-Null
+Copy-Item "$origem\servidor" $raiz -Recurse -Force
+Copy-Item "$origem\app" $raiz -Recurse -Force
+Copy-Item "$origem\iniciar.ps1", "$origem\atualizar.ps1" $raiz -Force
+# dados: só copia se ainda não existem (não apaga o histórico já atualizado nem os convites)
+Get-ChildItem "$origem\servidor\data" | ForEach-Object { if (-not (Test-Path "$raiz\dados\$($_.Name)")) { Copy-Item $_.FullName "$raiz\dados\" } }
+
+if (-not (Test-Path "$raiz\config.json")) {
+  $seg = { -join ((48..57) + (97..122) | Get-Random -Count 48 | ForEach-Object { [char]$_ }) }
+  @{ segredoToken = (& $seg); segredoWebhook = (& $seg); porta = 8787 } | ConvertTo-Json | Set-Content "$raiz\config.json"
+}
+
+if (-not (Get-Command cloudflared -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\cloudflared\cloudflared.exe")) {
+  winget install --id Cloudflare.cloudflared -e --silent --accept-source-agreements --accept-package-agreements | Out-Null
+}
+
+$ps = "powershell.exe"
+$a1 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$raiz\iniciar.ps1`""
+Register-ScheduledTask -TaskName 'NovaTanabiPremium - Servidor' -Action $a1 -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0) -Force | Out-Null
+
+$a2 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$raiz\atualizar.ps1`""
+$dias = 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'
+$gatilhos = @('21:30','22:30','23:30') | ForEach-Object { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $dias -At $_ }
+$gatilhos += New-ScheduledTaskTrigger -Daily -At '09:00'
+Register-ScheduledTask -TaskName 'NovaTanabiPremium - Atualizar resultados' -Action $a2 -Trigger $gatilhos -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable) -Force | Out-Null
+Write-Output 'Instalado em C:\NovaTanabiPremium'

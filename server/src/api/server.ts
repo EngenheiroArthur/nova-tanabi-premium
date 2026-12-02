@@ -2,9 +2,11 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { Worker } from 'node:worker_threads';
 import { timingSafeEqual } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
 import { toMask } from '../engine/bits.ts';
 import { painel, conferir } from '../studies/painel.ts';
-import { verificarToken, type Usuario } from '../auth/token.ts';
+import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { preparar, gerar, ErroPedido, type PedidoJogos, type RespostaJogos, type Plano } from './jogos.ts';
 import type { Contexto } from './contexto.ts';
@@ -16,6 +18,8 @@ export interface Config {
   segredoWebhook: string;
   /** gerar jogos numa thread separada (desligado nos testes) */
   usarWorker?: boolean;
+  /** pasta com o app compilado (app/dist) para servir no mesmo endereço */
+  pastaApp?: string;
 }
 
 class ErroHttp extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status; } }
@@ -41,7 +45,12 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
     if (!h.startsWith('Bearer ')) { if (obrigatorio) throw new ErroHttp(401, 'faça login'); return null; }
     try { return verificarToken(h.slice(7), cfg.segredoToken); } catch { throw new ErroHttp(401, 'login inválido ou expirado'); }
   };
-  const plano = (u: Usuario | null): Plano => ({ premium: !!u && assinaturas.ehPremium(u.id) });
+  const plano = (u: Usuario | null): Plano => {
+    if (!u) return { premium: false };
+    const conv = u.id.startsWith('convite:') ? ctx().convites.get(u.id.slice(8)) : undefined;
+    if (u.id.startsWith('convite:') && !conv) throw new ErroHttp(401, 'convite cancelado');
+    return { premium: conv ? conv.premium : assinaturas.ehPremium(u.id) };
+  };
 
   const gerarAsync = (args: Parameters<typeof gerar>): Promise<RespostaJogos> => {
     if (!cfg.usarWorker) return Promise.resolve(gerar(...args));
@@ -78,6 +87,13 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         const nomes = [...c.porId.entries()];
         return responder(res, 200, c.publicos.map((p, i) => ({ ...p, liberado: pl.premium || c.gratis.has(nomes[i][1]) })));
       }
+      case 'POST /v1/entrar': {
+        const { codigo } = await lerJson(req);
+        const conv = typeof codigo === 'string' ? c.convites.get(codigo.trim().toUpperCase()) : undefined;
+        if (!conv) throw new ErroHttp(401, 'código de convite inválido');
+        const token = assinarToken({ sub: `convite:${conv.codigo.trim().toUpperCase()}`, nome: conv.nome, exp: Math.floor(Date.now() / 1000) + 30 * 86400 }, cfg.segredoToken);
+        return responder(res, 200, { token, nome: conv.nome, premium: conv.premium });
+      }
       case 'GET /v1/conta': {
         const u = usuario(req, true)!;
         return responder(res, 200, { id: u.id, premium: plano(u).premium });
@@ -110,8 +126,21 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         return responder(res, 200, { ok: true });
       }
       default:
+        if (req.method === 'GET' && cfg.pastaApp && !url.pathname.startsWith('/v1/')) return servirApp(url.pathname, res);
         throw new ErroHttp(404, 'rota não encontrada');
     }
+  }
+
+  const TIPOS: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon' };
+  async function servirApp(caminho: string, res: ServerResponse) {
+    const raiz = resolve(cfg.pastaApp!);
+    let alvo = resolve(raiz, '.' + decodeURIComponent(caminho));
+    if (alvo !== raiz && !alvo.startsWith(raiz + sep)) throw new ErroHttp(404, 'não encontrado');
+    let dados: Buffer;
+    try { dados = await readFile(alvo); } catch { alvo = resolve(raiz, 'index.html'); dados = await readFile(alvo); }
+    const ext = extname(alvo);
+    res.writeHead(200, { 'content-type': TIPOS[ext] ?? 'application/octet-stream', 'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=3600' });
+    res.end(dados);
   }
 
   return createServer((req, res) => {

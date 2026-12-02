@@ -120,3 +120,16 @@ test('pedidos inválidos', async () => {
   assert.equal((await call('POST', '/v1/jogos', { fixas: [], fora: Array.from({ length: 11 }, (_, i) => i + 1) }, t)).status, 400);
   assert.equal((await call('POST', '/v1/jogos', { fixas: [1], tolerancia: 9 }, t)).status, 400);
 });
+
+test('versão de teste: entrar com código de convite', async () => {
+  ctx.convites.set('TESTE-PREMIUM', { codigo: 'TESTE-PREMIUM', nome: 'Antonio', premium: true });
+  ctx.convites.set('TESTE-GRATIS', { codigo: 'TESTE-GRATIS', nome: 'Visitante', premium: false });
+  assert.equal((await call('POST', '/v1/entrar', { codigo: 'errado' })).status, 401);
+  const p = await call('POST', '/v1/entrar', { codigo: ' teste-premium ' });
+  assert.equal(p.status, 200);
+  assert.equal((await call('GET', '/v1/conta', undefined, 'Bearer ' + p.json.token)).json.premium, true);
+  const g = await call('POST', '/v1/entrar', { codigo: 'TESTE-GRATIS' });
+  assert.equal((await call('GET', '/v1/conta', undefined, 'Bearer ' + g.json.token)).json.premium, false);
+  ctx.convites.delete('TESTE-PREMIUM');
+  assert.equal((await call('GET', '/v1/conta', undefined, 'Bearer ' + p.json.token)).status, 401);
+});

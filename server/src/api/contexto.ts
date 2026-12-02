@@ -15,7 +15,11 @@ export interface Contexto {
   /** id público -> nome real (nunca enviado ao app) */
   porId: Map<string, string>;
   publicos: PublicFilter[];
+  /** códigos de convite da versão de teste: código -> dados */
+  convites: Map<string, Convite>;
 }
+
+export interface Convite { codigo: string; nome: string; premium: boolean }
 
 export async function carregarContexto(dir: URL): Promise<Contexto> {
   const ler = async (f: string) => readFile(new URL(f, dir), 'utf8');
@@ -32,5 +36,8 @@ export async function carregarContexto(dir: URL): Promise<Contexto> {
   const publicos = publicView(filtros, hist, codinomes);
   const porId = new Map<string, string>();
   filtros.filter((f) => f.kind !== 'other').forEach((f, i) => porId.set(publicos[i].id, f.name));
-  return { resultados, hist, filtros, codinomes, gratis, porId, publicos };
+  let lista: Convite[] = [];
+  try { lista = JSON.parse(await ler('convites.json')); } catch { /* sem convites */ }
+  const convites = new Map(lista.map((c) => [c.codigo.trim().toUpperCase(), c]));
+  return { resultados, hist, filtros, codinomes, gratis, porId, publicos, convites };
 }
