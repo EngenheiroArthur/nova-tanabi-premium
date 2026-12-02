@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { emVolantes, lerLayout, marcasDoVolante, PADRAO, salvarLayout, type LayoutVolante } from '../volante';
+import { emVolantes, lerLayout, marcasDoVolante, paraImpressora, PADRAO, salvarLayout, type LayoutVolante } from '../volante';
 
 const TODAS = Array.from({ length: 25 }, (_, i) => i + 1);
 
@@ -11,7 +11,7 @@ function Folhas({ L, volantes, contorno }: { L: LayoutVolante; volantes: number[
       <style>{`@page{size:${L.largura}mm ${L.altura}mm;margin:0}`}</style>
       {volantes.map((v, i) => (
         <div key={i} className="folha" style={{ width: `${L.largura}mm`, height: `${L.altura}mm`, outline: contorno ? '0.2mm solid #000' : 'none' }}>
-          {marcasDoVolante(L, v).map((m, k) => <i key={k} style={{ left: `${m.x}mm`, top: `${m.y}mm`, width: `${m.l}mm`, height: `${m.a}mm` }} />)}
+          {paraImpressora(L, marcasDoVolante(L, v)).map((m, k) => <i key={k} style={{ left: `${m.x}mm`, top: `${m.y}mm`, width: `${m.l}mm`, height: `${m.a}mm` }} />)}
         </div>
       ))}
     </div>,
@@ -105,6 +105,11 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
                   <option value="linhas">01 a 05 na primeira linha</option>
                   <option value="colunas">Em colunas, 01 a 05 descendo (volante atual)</option>
                 </select>
+              </label>
+              <label className="check"><input type="checkbox" checked={L.girar} onChange={(e) => muda('girar', e.target.checked)} /> O volante entra na impressora de cabeça para baixo (rodapé "loterias CAIXA" entra primeiro)</label>
+              <label>Escala que a impressora usa (%): 100 = tamanho real; se as marcas saem menores, ponha o valor medido (ex.: 93,5)
+                <input type="number" inputMode="decimal" step={0.1} value={L.escala}
+                  onChange={(e) => { const v = parseFloat(e.target.value.replace(',', '.')); if (Number.isFinite(v) && v > 50 && v <= 150) muda('escala', v); }} />
               </label>
               {CAMPOS.map((c) => (
                 <label key={c.k}>{c.nome}

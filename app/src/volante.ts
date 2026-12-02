@@ -21,6 +21,10 @@ export interface LayoutVolante {
   extra: boolean; extraX: number; extraY: number;
   /** ajuste fino da impressora: + empurra para a direita / para baixo */
   ajusteX: number; ajusteY: number;
+  /** o volante entra na impressora pela parte de baixo (rodapé CAIXA primeiro): a página sai girada 180° */
+  girar: boolean;
+  /** quanto a impressora encolhe a página, em % (100 = tamanho real); o app compensa */
+  escala: number;
 }
 
 // Medido na foto do volante atual da Lotofácil (3 jogos; colunas 21-25, 16-20, 11-15, 06-10, 01-05
@@ -28,7 +32,7 @@ export interface LayoutVolante {
 export const PADRAO: LayoutVolante = {
   largura: 82, altura: 188, jogosPorVolante: 3,
   x01: 64.4, y01: 45.8, passoX: -12.8, passoY: 4.53, jogoX: 0, jogoY: 25.45, ordem: 'colunas',
-  marcaL: 3.6, marcaA: 2.4, extra: false, extraX: 12.7, extraY: 122.4, ajusteX: 0, ajusteY: 0,
+  marcaL: 3.6, marcaA: 2.4, extra: false, extraX: 12.7, extraY: 122.4, ajusteX: 0, ajusteY: 0, girar: false, escala: 100,
 };
 
 const CHAVE = 'ntp-volante-v2'; // v2: medidas do volante atual (ajustes antigos eram estimativa)
@@ -57,6 +61,18 @@ export function marcasDoVolante(L: LayoutVolante, jogos: number[][]): Marca[] {
   });
   if (L.extra && jogos.length) m.push({ x: L.extraX + L.ajusteX - L.marcaL / 2, y: L.extraY + L.ajusteY - L.marcaA / 2, l: L.marcaL, a: L.marcaA });
   return m;
+}
+
+/** Leva as marcas (medidas no volante) para a página que vai à impressora: compensa a escala
+ *  da impressora (encolhe em volta do centro) e gira 180° quando o volante entra de cabeça para baixo. */
+export function paraImpressora(L: LayoutVolante, marcas: Marca[]): Marca[] {
+  const cx = L.largura / 2, cy = L.altura / 2, k = 100 / (L.escala > 0 ? L.escala : 100);
+  return marcas.map((m) => {
+    let x = cx + (m.x - cx) * k, y = cy + (m.y - cy) * k;
+    const l = m.l * k, a = m.a * k;
+    if (L.girar) { x = L.largura - x - l; y = L.altura - y - a; }
+    return { x, y, l, a };
+  });
 }
 
 /** Separa os jogos em volantes. */
