@@ -81,6 +81,7 @@ test('plano grátis: até 15 jogos, sem fechamento', async () => {
   assert.equal(r.json.premium, false);
   for (const j of r.json.jogos) { assert.equal(j.length, 15); for (const d of [1, 2, 3, 4]) assert.ok(j.includes(d)); for (const d of [21, 22, 23, 24, 25]) assert.ok(!j.includes(d)); }
   assert.equal((await call('POST', '/v1/jogos', { fixas: [1, 2, 3, 4], matriz: '14' }, t)).status, 400);
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [1, 2, 3, 4], quantidade: 5 }, t)).status, 400);
 });
 
 test('webhook do RevenueCat ativa e desativa o Premium', async () => {
@@ -100,6 +101,20 @@ test('webhook do RevenueCat ativa e desativa o Premium', async () => {
   const r2 = await call('POST', '/v1/jogos', { ...pedido, matriz: '15', desligados: ids }, t);
   assert.equal(r2.json.total, 3003); // sem nenhum filtro: C(15,10)
   assert.equal((await call('POST', '/v1/jogos', { ...pedido, desligados: ['nao-existe'] }, t)).status, 400);
+
+  // sortear só parte dos jogos aprovados (ex.: 350 de 425)
+  const todos = await call('POST', '/v1/jogos', { ...pedido, matriz: '15', desligados: ids }, t);
+  const s = await call('POST', '/v1/jogos', { ...pedido, matriz: '15', desligados: ids, quantidade: 350 }, t);
+  assert.equal(s.json.total, 3003);
+  assert.equal(s.json.jogos.length, 350);
+  assert.equal(s.json.sorteados, true);
+  const chave = (j: number[]) => j.join(',');
+  const conjunto = new Set(todos.json.jogos.map(chave));
+  assert.equal(new Set(s.json.jogos.map(chave)).size, 350);
+  for (const j of s.json.jogos) assert.ok(conjunto.has(chave(j)));
+  const ordem = s.json.jogos.map((j: number[]) => todos.json.jogos.findIndex((x: number[]) => chave(x) === chave(j)));
+  assert.deepEqual(ordem, [...ordem].sort((a: number, b: number) => a - b));
+  assert.equal((await call('POST', '/v1/jogos', { ...pedido, quantidade: 0 }, t)).status, 400);
 
   await call('POST', '/v1/webhooks/revenuecat', { event: { type: 'EXPIRATION', app_user_id: 'assinante' } }, HOOK);
   assert.equal((await call('GET', '/v1/conta', undefined, t)).json.premium, false);

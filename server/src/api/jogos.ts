@@ -12,6 +12,8 @@ export interface PedidoJogos {
   matriz?: '15' | '14' | 'colo';
   /** ids públicos dos filtros que o assinante desligou */
   desligados?: string[];
+  /** Premium: sorteia só esta quantidade entre todos os aprovados (sem: fechamento completo) */
+  quantidade?: number;
 }
 
 export interface Plano { premium: boolean }
@@ -30,7 +32,7 @@ function lista(v: unknown, nome: string): number[] {
 }
 
 export interface Preparado {
-  fx: number; vb: number[]; tol: number; matriz: '15' | '14' | 'colo'; off: string[]; totalCombinacoes: number;
+  fx: number; vb: number[]; tol: number; matriz: '15' | '14' | 'colo'; off: string[]; totalCombinacoes: number; quantidade?: number;
 }
 
 /** Valida o pedido e aplica as regras do plano. */
@@ -55,10 +57,13 @@ export function preparar(p: PedidoJogos, plano: Plano, filtros: Filter[], gratis
     off.add(nome);
   }
   if (!plano.premium) for (const f of filtros) if (!gratis.has(f.name)) off.add(f.name);
-  return { fx: toMask(fixas), vb: variaveis.map(B), tol, matriz, off: [...off], totalCombinacoes };
+  const q = p.quantidade;
+  if (q != null && (!Number.isInteger(q) || q < 1 || q > LIMITE_RESPOSTA)) throw new ErroPedido(`quantidade de 1 a ${LIMITE_RESPOSTA}`);
+  if (q != null && !plano.premium) throw new ErroPedido('escolher a quantidade é do plano Premium');
+  return { fx: toMask(fixas), vb: variaveis.map(B), tol, matriz, off: [...off], totalCombinacoes, quantidade: q ?? undefined };
 }
 
-export interface RespostaJogos { total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean }
+export interface RespostaJogos { total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados: boolean }
 
 /** Embaralhamento simples (Fisher-Yates) para a amostra do plano grátis. */
 function amostra<T>(a: T[], n: number, aleatorio: () => number): T[] {
@@ -77,7 +82,10 @@ export function gerar(pr: Preparado, filtros: Filter[], hist: Uint32Array, plano
     if (pr.matriz === '14') { const A = Uint32Array.from(mascaras); mascaras = [...reduce14(A, pr.vb)].map((i) => A[i]); }
   }
   const total = mascaras.length;
-  const limite = plano.premium ? LIMITE_RESPOSTA : LIMITE_GRATIS;
-  const escolhidos = total > limite ? (plano.premium ? mascaras.slice(0, limite) : amostra(mascaras, limite, aleatorio)) : mascaras;
-  return { total, jogos: escolhidos.map(toNums), truncado: total > limite, matriz: pr.matriz, premium: plano.premium };
+  const limite = plano.premium ? Math.min(pr.quantidade ?? LIMITE_RESPOSTA, LIMITE_RESPOSTA) : LIMITE_GRATIS;
+  const sortear = total > limite && (!plano.premium || pr.quantidade != null);
+  let escolhidos = total > limite ? (sortear ? amostra(mascaras, limite, aleatorio) : mascaras.slice(0, limite)) : mascaras;
+  // o sorteio mantém a ordem original dos jogos, para facilitar a conferência
+  if (sortear) { const pos = new Map(mascaras.map((m, i) => [m, i])); escolhidos = escolhidos.sort((a, b) => pos.get(a)! - pos.get(b)!); }
+  return { total, jogos: escolhidos.map(toNums), truncado: total > limite, matriz: pr.matriz, premium: plano.premium, sorteados: sortear };
 }

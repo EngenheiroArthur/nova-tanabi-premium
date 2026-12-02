@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { api, temLogin, type RespostaJogos } from '../api';
 import { Aviso, Mini, p2 } from '../comum';
+import { sortear } from '../volante';
+import { Impressao } from './Impressao';
 
 type Estado = 0 | 1 | 2; // variável, fixa, fora
 const MATRIZES = [
@@ -17,15 +19,33 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [res, setRes] = useState<RespostaJogos | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
+  // jogos escolhidos para copiar/imprimir: todos (fechamento completo) ou só uma parte sorteada
+  const [sel, setSel] = useState<number[][] | null>(null);
+  const [qtd, setQtd] = useState('');
+  const [sorteando, setSorteando] = useState(false);
   const fixas = cartao.flatMap((e, i) => (e === 1 ? [i + 1] : []));
   const fora = cartao.flatMap((e, i) => (e === 2 ? [i + 1] : []));
   const toque = (i: number) => setCartao((c) => c.map((e, j) => (j === i ? (e === modo ? 0 : modo) : e)));
   const gerar = async () => {
-    setCarregando(true); setErro(''); setRes(null);
-    try { setRes(await api.jogos({ fixas, fora, tolerancia: tol, matriz, desligados: [] })); } catch (e) { setErro((e as Error).message); }
+    setCarregando(true); setErro(''); setRes(null); setSel(null); setQtd('');
+    try { const r = await api.jogos({ fixas, fora, tolerancia: tol, matriz, desligados: [] }); setRes(r); setSel(r.jogos); } catch (e) { setErro((e as Error).message); }
     setCarregando(false);
   };
-  const copiar = () => res && navigator.clipboard.writeText(res.jogos.map((j) => j.map(p2).join(' ')).join('\n'));
+  const n = parseInt(qtd, 10);
+  const maxQ = res ? Math.min(res.total - 1, 20000) : 0;
+  const qtdOk = !!res && Number.isInteger(n) && n >= 1 && n <= maxQ;
+  const cortar = async () => {
+    if (!res || !qtdOk) return;
+    setErro('');
+    // lista completa no aparelho: sorteia aqui mesmo; lista grande demais: o servidor sorteia entre todos os aprovados
+    if (!res.truncado) { setSel(sortear(res.jogos, n)); return; }
+    setSorteando(true);
+    try { setSel((await api.jogos({ fixas, fora, tolerancia: tol, matriz, desligados: [], quantidade: n })).jogos); } catch (e) { setErro((e as Error).message); }
+    setSorteando(false);
+  };
+  const lista = sel ?? res?.jogos ?? [];
+  const parcial = !!res && lista.length < res.total;
+  const copiar = () => navigator.clipboard.writeText(lista.map((j) => j.map(p2).join(' ')).join('\n'));
   return (
     <>
       <h1>Gerar jogos</h1>
@@ -59,12 +79,27 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
       </div>
       {res && (
         <div className="card">
-          <div className="row"><span className="big">{res.total.toLocaleString('pt-BR')}</span><span className="aviso">jogos aprovados{res.truncado ? `, mostrando ${res.jogos.length}` : ''}</span>{res.total > 0 && <button className="btn alt" onClick={copiar}>Copiar</button>}</div>
+          <div className="row"><span className="big">{res.total.toLocaleString('pt-BR')}</span><span className="aviso">jogos aprovados{res.truncado && !parcial ? `, mostrando ${res.jogos.length.toLocaleString('pt-BR')}` : ''}</span></div>
           {res.total === 0 && <p className="aviso">Nenhum jogo passou em todos os filtros. Aumente os filtros que podem falhar ou mude as fixas e as que ficam fora.</p>}
           {!res.premium && res.truncado && <p className="aviso">No plano grátis você recebe 15 jogos sorteados entre os aprovados. <button className="btn alt" onClick={irConta}>Ver o Premium</button></p>}
-          <div className="jogos">{res.jogos.map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div>
+          {res.premium && res.total > 1 && (
+            <div className="cortar">
+              <b>Quantos jogos vai apostar?</b>
+              <div className="row">
+                <input type="number" inputMode="numeric" min={1} max={maxQ} placeholder={`ex.: ${Math.max(1, Math.min(maxQ, Math.round(res.total * 0.8)))}`} value={qtd} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade de jogos para sortear" />
+                <button className="btn" disabled={!qtdOk || sorteando} onClick={cortar}>{sorteando ? 'Sorteando…' : 'Sortear'}</button>
+                <button className="btn alt" disabled={!parcial} onClick={() => { setSel(res.jogos); setQtd(''); }}>Fechamento completo</button>
+              </div>
+              {Number.isInteger(n) && n > maxQ && <p className="erro">Escolha de 1 a {maxQ.toLocaleString('pt-BR')} jogos.</p>}
+              <p className="aviso">{parcial ? `Ficaram ${lista.length.toLocaleString('pt-BR')} jogos sorteados ao acaso entre os ${res.total.toLocaleString('pt-BR')} aprovados. Toque em Sortear de novo para outro sorteio.` : res.truncado ? `Para imprimir tudo, o limite é ${res.jogos.length.toLocaleString('pt-BR')} jogos por vez.` : 'Usando o fechamento completo.'}</p>
+            </div>
+          )}
+          {lista.length > 0 && <div className="row" style={{ marginTop: 8 }}><span className="aviso">{lista.length.toLocaleString('pt-BR')} jogos escolhidos</span><button className="btn alt" onClick={copiar}>Copiar</button></div>}
+          <div className="jogos">{lista.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div>
+          {lista.length > 500 && <p className="aviso">Mostrando os 500 primeiros na tela; copiar e imprimir usam todos.</p>}
         </div>
       )}
+      {res && lista.length > 0 && <Impressao jogos={lista} />}
       <Aviso />
     </>
   );

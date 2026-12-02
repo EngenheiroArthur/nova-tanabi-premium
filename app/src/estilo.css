@@ -42,3 +42,24 @@ h1{font-size:24px;margin:4px 0 4px}.sub{color:var(--mut);margin:0 0 16px;font-si
 .nav svg{width:22px;height:22px}
 textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 inherit}
 @media(min-width:900px){.nav{position:sticky;top:57px;bottom:auto;max-width:980px;margin:0 auto;border:0;background:none}.nav button{flex-direction:row;font-size:15px}main{padding-bottom:40px}}
+.cortar{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.cortar input,.campos input,.campos select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
+.cortar input{width:9em}
+.ajuste{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.ajuste ol{padding-left:18px;margin:0 0 10px}
+.ajuste-grade{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:640px){.ajuste-grade{grid-template-columns:1fr 220px}}
+.campos{display:grid;gap:8px}
+.campos label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.campos label.check{display:flex;align-items:center;gap:8px}
+.previa{width:100%;max-width:220px;height:auto;border-radius:6px;justify-self:center}
+.imprimir-area{display:none}
+@media print{
+  body>*:not(.imprimir-area){display:none!important}
+  html,body{background:#fff!important;margin:0;padding:0}
+  .imprimir-area{display:block}
+  .folha{position:relative;overflow:hidden;page-break-after:always;break-after:page}
+  .folha:last-child{page-break-after:auto;break-after:auto}
+  .folha i{position:absolute;background:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.num{width:5.5em;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:40px;font-size:16px;margin-left:4px}

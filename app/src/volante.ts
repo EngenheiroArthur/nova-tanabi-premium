@@ -1,0 +1,79 @@
+// Posições das marcas no volante oficial, em milímetros, medidas a partir do canto de cima à esquerda.
+// Os valores padrão são um ponto de partida: cada impressora puxa o volante de um jeito,
+// então o lotérico ajusta uma vez (tela "Ajustar volante") e o app guarda neste aparelho.
+
+export interface LayoutVolante {
+  /** tamanho do volante */
+  largura: number; altura: number;
+  /** quantos jogos (cartelas) cabem em um volante */
+  jogosPorVolante: number;
+  /** centro da dezena 01 do primeiro jogo */
+  x01: number; y01: number;
+  /** distância entre os centros de duas dezenas vizinhas */
+  passoX: number; passoY: number;
+  /** quanto o próximo jogo do mesmo volante anda (para baixo e/ou para o lado) */
+  jogoX: number; jogoY: number;
+  /** 'linhas': 01 02 03 04 05 na primeira linha · 'colunas': 01 a 05 descendo na primeira coluna */
+  ordem: 'linhas' | 'colunas';
+  /** tamanho da marca */
+  marcaL: number; marcaA: number;
+  /** marca extra opcional por jogo (ex.: quadrinho "15 números"), relativa à dezena 01 do jogo */
+  extra: boolean; extraX: number; extraY: number;
+  /** ajuste fino da impressora: + empurra para a direita / para baixo */
+  ajusteX: number; ajusteY: number;
+}
+
+export const PADRAO: LayoutVolante = {
+  largura: 82, altura: 190, jogosPorVolante: 3,
+  x01: 18, y01: 52, passoX: 11, passoY: 6.5, jogoX: 0, jogoY: 44, ordem: 'linhas',
+  marcaL: 4, marcaA: 2.4, extra: false, extraX: 0, extraY: -8, ajusteX: 0, ajusteY: 0,
+};
+
+const CHAVE = 'ntp-volante';
+export function lerLayout(): LayoutVolante {
+  try { const s = localStorage.getItem(CHAVE); if (s) return { ...PADRAO, ...JSON.parse(s) }; } catch { /* sem armazenamento */ }
+  return { ...PADRAO };
+}
+export function salvarLayout(l: LayoutVolante) {
+  try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch { /* sem armazenamento */ }
+}
+
+export interface Marca { x: number; y: number; l: number; a: number }
+
+/** Centro de uma dezena (1 a 25) no jogo de posição `j` do volante. */
+export function posicao(L: LayoutVolante, j: number, dezena: number) {
+  const i = dezena - 1, a = Math.floor(i / 5), b = i % 5;
+  const [col, lin] = L.ordem === 'linhas' ? [b, a] : [a, b];
+  return { x: L.x01 + col * L.passoX + j * L.jogoX + L.ajusteX, y: L.y01 + lin * L.passoY + j * L.jogoY + L.ajusteY };
+}
+
+/** Marcas de um volante (até `jogosPorVolante` jogos). */
+export function marcasDoVolante(L: LayoutVolante, jogos: number[][]): Marca[] {
+  const m: Marca[] = [];
+  jogos.forEach((jogo, j) => {
+    for (const d of jogo) { const p = posicao(L, j, d); m.push({ x: p.x - L.marcaL / 2, y: p.y - L.marcaA / 2, l: L.marcaL, a: L.marcaA }); }
+    if (L.extra) { const p = posicao(L, j, 1); m.push({ x: p.x + L.extraX - L.marcaL / 2, y: p.y + L.extraY - L.marcaA / 2, l: L.marcaL, a: L.marcaA }); }
+  });
+  return m;
+}
+
+/** Separa os jogos em volantes. */
+export function emVolantes(L: LayoutVolante, jogos: number[][]): number[][][] {
+  const n = Math.max(1, Math.floor(L.jogosPorVolante));
+  const v: number[][][] = [];
+  for (let i = 0; i < jogos.length; i += n) v.push(jogos.slice(i, i + n));
+  return v;
+}
+
+/** Sorteio sem repetição, mantendo a ordem original. */
+export function sortear<T>(lista: T[], n: number): T[] {
+  if (n >= lista.length) return lista.slice();
+  const idx = lista.map((_, i) => i);
+  const r = new Uint32Array(1);
+  for (let i = idx.length - 1; i > 0; i--) {
+    crypto.getRandomValues(r);
+    const j = r[0] % (i + 1);
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return idx.slice(0, n).sort((a, b) => a - b).map((i) => lista[i]);
+}
