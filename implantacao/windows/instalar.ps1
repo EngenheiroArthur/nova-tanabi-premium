@@ -10,7 +10,8 @@ Copy-Item "$origem\iniciar.ps1", "$origem\atualizar.ps1" $raiz -Force
 Get-ChildItem "$origem\servidor\data" | ForEach-Object { if (-not (Test-Path "$raiz\dados\$($_.Name)")) { Copy-Item $_.FullName "$raiz\dados\" } }
 
 if (-not (Test-Path "$raiz\config.json")) {
-  $seg = { -join ((48..57) + (97..122) | Get-Random -Count 48 | ForEach-Object { [char]$_ }) }
+  # segredo com gerador criptográfico (Get-Random não serve para senhas)
+  $seg = { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') }) }
   @{ segredoToken = (& $seg); segredoWebhook = (& $seg); porta = 8787 } | ConvertTo-Json | Set-Content "$raiz\config.json"
 }
 

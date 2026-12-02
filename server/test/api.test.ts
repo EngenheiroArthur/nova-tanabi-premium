@@ -26,7 +26,7 @@ before(async () => {
   const url = pathToFileURL(dir + '/');
   ctx = await carregarContexto(url);
   const a = new Assinaturas(join(dir, 'assinaturas.json'));
-  srv = criarApi(() => ctx, a, { segredoToken: SEG, segredoWebhook: HOOK });
+  srv = criarApi(() => ctx, a, { segredoToken: SEG, segredoWebhook: HOOK, limites: { porMinuto: 1e6, pesadosPorMinuto: 1e6, errosLogin: 1e6, errosLoginGeral: 1e6 } });
   await new Promise<void>((ok) => srv.listen(0, ok));
   base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
 });
@@ -266,4 +266,40 @@ test('pergunta: interpreta frases e responde só com contas', async () => {
   assert.equal(r.itens.length, 4);
   assert.ok(r.dezenas.every((d) => d % 2 === 1));
   for (let i = 1; i < r.itens.length; i++) assert.ok(r.itens[i - 1].vezes >= r.itens[i].vezes);
+});
+
+test('proteção: limites por aparelho, tentativas de código e cabeçalhos', async () => {
+  const a = new Assinaturas();
+  const s2 = criarApi(() => ctx, a, { segredoToken: SEG, segredoWebhook: HOOK, limites: { porMinuto: 5, pesadosPorMinuto: 2, errosLogin: 3, errosLoginGeral: 5 } });
+  await new Promise<void>((ok) => s2.listen(0, '127.0.0.1', ok));
+  const b2 = `http://127.0.0.1:${(s2.address() as AddressInfo).port}`;
+  const ir = (method: string, path: string, ip: string, body?: unknown) =>
+    fetch(b2 + path, { method, headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: body ? JSON.stringify(body) : undefined });
+  try {
+    // cabeçalhos de proteção
+    const h = await ir('GET', '/v1/saude', '1.1.1.1');
+    assert.equal(h.headers.get('x-frame-options'), 'DENY');
+    assert.equal(h.headers.get('x-content-type-options'), 'nosniff');
+    // rotas pesadas: 2 por minuto
+    assert.equal((await ir('GET', '/v1/estudos', '1.1.1.1')).status, 200);
+    assert.equal((await ir('GET', '/v1/estudos', '1.1.1.1')).status, 200);
+    const r = await ir('GET', '/v1/estudos', '1.1.1.1');
+    assert.equal(r.status, 429);
+    assert.equal(r.headers.get('retry-after'), '60');
+    // outro aparelho não é afetado
+    assert.equal((await ir('GET', '/v1/estudos', '2.2.2.2')).status, 200);
+    // limite geral por aparelho: 5 por minuto (1.1.1.1 já fez 4)
+    assert.equal((await ir('GET', '/v1/saude', '1.1.1.1')).status, 200);
+    assert.equal((await ir('GET', '/v1/saude', '1.1.1.1')).status, 429);
+    // códigos errados: 3 por aparelho; depois bloqueia até o código certo
+    ctx.convites.set('TESTE-LIMITE', { codigo: 'TESTE-LIMITE', nome: 'X', premium: false });
+    for (let i = 0; i < 3; i++) assert.equal((await ir('POST', '/v1/entrar', '3.3.3.3', { codigo: 'chute' + i })).status, 401);
+    assert.equal((await ir('POST', '/v1/entrar', '3.3.3.3', { codigo: 'TESTE-LIMITE' })).status, 429);
+    assert.equal((await ir('POST', '/v1/entrar', '4.4.4.4', { codigo: 'TESTE-LIMITE' })).status, 200);
+    // total de erros somando todos os aparelhos: 5
+    for (let i = 0; i < 2; i++) assert.equal((await ir('POST', '/v1/entrar', `5.5.5.${i}`, { codigo: 'chute' })).status, 401);
+    assert.equal((await ir('POST', '/v1/entrar', '6.6.6.6', { codigo: 'TESTE-LIMITE' })).status, 429);
+    // caminho mal formado no app não derruba o servidor
+    assert.notEqual((await ir('GET', '/%E0%A4%A', '7.7.7.7')).status, 500);
+  } finally { ctx.convites.delete('TESTE-LIMITE'); s2.close(); }
 });
