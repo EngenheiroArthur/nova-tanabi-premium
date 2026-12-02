@@ -92,3 +92,10 @@ label.check input{width:22px;height:22px;accent-color:var(--g)}
 .niveis{display:flex;margin-top:6px}.niveis button{flex:1}.nivel-texto{margin:8px 0 0;font-size:14px;background:var(--card);border-radius:10px;padding:10px 12px}
 .niveis{display:grid!important;grid-template-columns:repeat(2,1fr)}@media (min-width:480px){.niveis{grid-template-columns:repeat(4,1fr)}}.niveis button{padding:10px 6px}
 .niveis button{display:grid;gap:2px;line-height:1.15}.niveis button small{font-size:12px;opacity:.8}
+.coroa{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:4px 14px 12px}
+.coroa summary{cursor:pointer;font-weight:700;color:var(--g);min-height:44px;display:flex;align-items:center}
+.coroa-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.coroa-linha select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;font-size:16px}
+.coroa-res{display:grid;gap:8px;margin-top:12px}
+.coroa-res .btn{justify-self:start}
+.link{background:none;border:0;color:var(--g);text-decoration:underline;padding:0 4px;min-height:32px;font:inherit}

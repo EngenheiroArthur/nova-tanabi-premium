@@ -3,6 +3,7 @@ import { api, temLogin, type RespostaJogos } from '../api';
 import { Aviso, Mini, p2 } from '../comum';
 import { sortear } from '../volante';
 import { Impressao } from './Impressao';
+import { FiltroCoroa } from './FiltroCoroa';
 
 type Estado = 0 | 1 | 2; // não usada, fixa, variável
 const MATRIZES = [
@@ -25,6 +26,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [tol, setTol] = useState(1);
   const [matriz, setMatriz] = useState<'15' | 'colo'>('15');
   const [usarFiltros, setUsarFiltros] = useState(true);
+  const [coroa, setCoroa] = useState<number[]>([]);
   const [res, setRes] = useState<RespostaJogos | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
@@ -80,6 +82,8 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         <div className="balls">{cartao.map((e, i) => <button key={i} className={`ball ${e === 1 ? 'fixa' : e === 2 ? 'var' : 'fora'}`} aria-pressed={e !== 0} aria-label={`${p2(i + 1)}: ${e === 1 ? 'fixa' : e === 2 ? 'variável' : 'fora'}`} onClick={() => toque(i)}>{p2(i + 1)}</button>)}</div>
         <p className="resumo"><b>{fixas.length}</b> fixas + <b>{variaveis.length}</b> variáveis = <b>{fixas.length + variaveis.length}</b> dezenas</p>
         {problema ? <p className="erro">{problema}</p> : <p className="aviso">{fixas.length + variaveis.length === 15 ? 'Uma aposta simples com estas 15 dezenas.' : `Cada jogo leva as ${fixas.length} fixas e mais ${k} das ${variaveis.length} variáveis.`}</p>}
+        {coroa.length > 0 && <p className="aviso">Filtro Coroa tirou {coroa.map(p2).join(' ')}. <button className="link" onClick={() => { setCartao((c) => c.map((e, i) => (coroa.includes(i + 1) && e === 0 ? 2 : e))); setCoroa([]); }}>Desfazer</button></p>}
+        <FiltroCoroa variaveis={variaveis} tirar={(ds) => { setCartao((c) => c.map((e, i) => (ds.includes(i + 1) && e === 2 ? 0 : e))); setCoroa((o) => [...new Set([...o, ...ds])].sort((a, b) => a - b)); }} />
       </div>
       <div className="card">
         <h2 className="passo">2. Fechamento</h2>
