@@ -34,11 +34,12 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     : fixas.length + variaveis.length < 15 ? `Faltam ${15 - fixas.length - variaveis.length} dezenas: escolha pelo menos 15 no total.` : '';
   const toque = (i: number) => setCartao((c) => c.map((e, j) => (j === i ? (e === modo ? 0 : modo) : e)));
   const pedido = (extra: { quantidade?: number } = {}) => ({ fixas, fora, tolerancia: tol, matriz, desligados: [], usarFiltros, ...extra });
-  const gerar = async () => {
+  const gerarCom = async (filtros: boolean) => {
     setCarregando(true); setErro(''); setRes(null); setSel(null); setQtd('');
-    try { const r = await api.jogos(pedido()); setRes(r); setSel(r.jogos); } catch (e) { setErro((e as Error).message); }
+    try { const r = await api.jogos({ ...pedido(), usarFiltros: filtros }); setRes(r); setSel(r.jogos); } catch (e) { setErro((e as Error).message); }
     setCarregando(false);
   };
+  const gerar = () => gerarCom(usarFiltros);
   const n = parseInt(qtd, 10);
   const maxQ = res ? Math.min(res.total - 1, 20000) : 0;
   const qtdOk = !!res && Number.isInteger(n) && n >= 1 && n <= maxQ;
@@ -71,7 +72,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         </div>
         <div className="balls">{cartao.map((e, i) => <button key={i} className={`ball ${e === 1 ? 'fixa' : e === 2 ? 'var' : 'fora'}`} aria-pressed={e !== 0} aria-label={`${p2(i + 1)}: ${e === 1 ? 'fixa' : e === 2 ? 'variável' : 'fora'}`} onClick={() => toque(i)}>{p2(i + 1)}</button>)}</div>
         <p className="resumo"><b>{fixas.length}</b> fixas + <b>{variaveis.length}</b> variáveis = <b>{fixas.length + variaveis.length}</b> dezenas</p>
-        {problema ? <p className="erro">{problema}</p> : <p className="aviso">Cada jogo leva as {fixas.length} fixas e mais {k} das {variaveis.length} variáveis.</p>}
+        {problema ? <p className="erro">{problema}</p> : <p className="aviso">{fixas.length + variaveis.length === 15 ? 'Uma aposta simples com estas 15 dezenas.' : `Cada jogo leva as ${fixas.length} fixas e mais ${k} das ${variaveis.length} variáveis.`}</p>}
       </div>
       <div className="card">
         <h2 className="passo">2. Fechamento</h2>
@@ -109,7 +110,13 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             {res.filtrado && <><span aria-hidden="true">→</span><div><small>Depois do corte</small><b className="big">{fmt(res.total)}</b></div></>}
           </div>
           {res.truncado && !parcial && <p className="aviso">Mostrando {fmt(res.jogos.length)} jogos.</p>}
-          {res.total === 0 && <p className="aviso">Nenhum jogo passou em todos os filtros. Aumente os filtros que podem falhar ou mude as fixas e as que ficam fora.</p>}
+          {res.total === 0 && res.filtrado && res.matrizPura > 0 && (
+            <div className="alerta" role="alert">
+              <b>Não utilizar filtro neste fechamento</b>
+              <p>Poucas dezenas foram escolhidas: os filtros Pedras Preciosas cortaram todas as {fmt(res.matrizPura)} apostas. Gere sem filtro ou escolha mais dezenas variáveis.</p>
+              <button className="btn" onClick={() => { setUsarFiltros(false); gerarCom(false); }}>Gerar sem filtro</button>
+            </div>
+          )}
           {!res.premium && res.truncado && <p className="aviso">No plano grátis você recebe 15 jogos sorteados entre os aprovados. <button className="btn alt" onClick={irConta}>Ver o Premium</button></p>}
           {res.premium && res.total > 1 && (
             <div className="cortar">

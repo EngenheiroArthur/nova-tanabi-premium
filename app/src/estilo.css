@@ -81,3 +81,4 @@ label.check input{width:22px;height:22px;accent-color:var(--g)}
 .funil small{color:var(--mut);font-size:12.5px}
 .funil b{font-size:22px}
 .funil span{color:var(--mut);font-size:22px}
+.alerta{margin-top:12px;border:2px solid var(--g);border-radius:14px;padding:12px 14px;background:rgba(245,196,61,.08)}.alerta p{margin:6px 0 10px;font-size:14px}

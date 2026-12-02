@@ -146,6 +146,15 @@ test('webhook do RevenueCat ativa e desativa o Premium', async () => {
     const r = v12.filter((_, i) => i !== a && i !== b);
     assert.ok(cfj.some((g: Set<number>) => r.filter((d) => g.has(d)).length >= 9));
   }
+  // aposta simples: 15 fixas, ou 15 variáveis sem fixas, nos dois fechamentos
+  const quinze = Array.from({ length: 15 }, (_, i) => i + 1), resto = Array.from({ length: 10 }, (_, i) => i + 16);
+  for (const ped of [{ fixas: quinze, fora: resto }, { fixas: [], fora: resto }]) for (const matriz of ['15', 'colo']) {
+    const r = await call('POST', '/v1/jogos', { ...ped, matriz, usarFiltros: false }, t);
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    assert.deepEqual(r.json.jogos, [quinze]);
+  }
+  // 25 variáveis, garantia 14 sem matriz pré-calculada: avisa em vez de travar
+  assert.equal((await call('POST', '/v1/jogos', { fixas: [], fora: [], matriz: 'colo' }, t)).status, 409);
   // completa sem filtros: C(18,15) = 816
   assert.equal((await call('POST', '/v1/jogos', { ...dezoito, matriz: '15', usarFiltros: false }, t)).json.total, 816);
 
