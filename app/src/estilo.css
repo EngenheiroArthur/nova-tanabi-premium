@@ -162,3 +162,9 @@ button.dz{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .janela.media{background:#4a3a0c;border-color:var(--g)}.janela.media b{color:#ffe27a}
 .inverso-linha{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .card.inverso{border-color:var(--g)}
+.termo-fundo{position:fixed;inset:0;z-index:50;background:rgba(10,0,20,.85);display:grid;place-items:center;padding:16px}
+.termo-caixa{background:var(--sf);border:1px solid var(--g);border-radius:16px;padding:16px;width:100%;max-width:620px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.termo-caixa h2{margin:0 0 8px;color:var(--g)}
+.termo-rolagem{overflow:auto;flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:12px;background:var(--card)}
+.termo-texto{font-size:14.5px}.termo-texto li{margin-bottom:8px}
+details.termo summary{cursor:pointer;font-weight:700;min-height:32px}

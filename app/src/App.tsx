@@ -6,6 +6,7 @@ import { Estudos } from './telas/Estudos';
 import { Filtros } from './telas/Filtros';
 import { Jogos } from './telas/Jogos';
 import { Conta } from './telas/Conta';
+import { TermoAceite } from './telas/Termo';
 
 type Aba = 'painel' | 'resultado' | 'estudos' | 'filtros' | 'jogos' | 'conta';
 const ICONES: Record<Aba, string> = {
@@ -48,6 +49,7 @@ export function App() {
         {aba === 'jogos' && <Jogos premium={premium} irConta={() => setAba('conta')} />}
         {aba === 'conta' && <Conta premium={premium} />}
       </main>
+      <TermoAceite />
     </>
   );
 }

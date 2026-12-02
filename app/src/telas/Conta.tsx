@@ -1,3 +1,4 @@
+import { TermoTexto } from './Termo';
 import { useEffect, useState } from 'react';
 import { api, definirToken, temLogin } from '../api';
 import { Aviso } from '../comum';
@@ -42,6 +43,7 @@ export function Conta({ premium }: { premium: boolean }) {
           <p className="aviso">Na versão de teste a assinatura ainda não está ativa. Preço provisório.</p>
         </div>
       )}
+      <div className="card"><details className="termo"><summary>Termo de Uso</summary><TermoTexto /></details></div>
       <Aviso />
     </>
   );
