@@ -137,6 +137,15 @@ test('webhook do RevenueCat ativa e desativa o Premium', async () => {
   assert.ok(filtrada.json.total <= pura.json.total);
   const doPuro = new Set(pura.json.jogos.map((j: number[]) => j.join(',')));
   for (const j of filtrada.json.jogos) assert.ok(doPuro.has(j.join(',')));
+  // com fixas: 5 fixas + 12 variáveis, cada jogo leva as 5 e mais 10 (garantia 14 vale para as variáveis)
+  const cf = await call('POST', '/v1/jogos', { fixas: [1, 2, 3, 4, 5], fora: [18, 19, 20, 21, 22, 23, 24, 25], matriz: 'colo', usarFiltros: false }, t);
+  assert.ok(cf.json.matrizPura > 1 && cf.json.matrizPura < 66);
+  for (const j of cf.json.jogos) { assert.equal(j.length, 15); for (const d of [1, 2, 3, 4, 5]) assert.ok(j.includes(d)); }
+  const v12 = Array.from({ length: 12 }, (_, i) => i + 6), cfj = cf.json.jogos.map((j: number[]) => new Set(j));
+  for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) {
+    const r = v12.filter((_, i) => i !== a && i !== b);
+    assert.ok(cfj.some((g: Set<number>) => r.filter((d) => g.has(d)).length >= 9));
+  }
   // completa sem filtros: C(18,15) = 816
   assert.equal((await call('POST', '/v1/jogos', { ...dezoito, matriz: '15', usarFiltros: false }, t)).json.total, 816);
 
