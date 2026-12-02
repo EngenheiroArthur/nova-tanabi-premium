@@ -42,7 +42,7 @@ const CAMPOS: { k: keyof LayoutVolante; nome: string; passo?: number }[] = [
   { k: 'jogosPorVolante', nome: 'Jogos por volante', passo: 1 },
   { k: 'x01', nome: 'Dezena 01: distância da esquerda (mm)' },
   { k: 'y01', nome: 'Dezena 01: distância do topo (mm)' },
-  { k: 'passoX', nome: 'Entre colunas (mm)' },
+  { k: 'passoX', nome: 'Entre colunas (mm, negativo = para a esquerda)' },
   { k: 'passoY', nome: 'Entre linhas (mm)' },
   { k: 'jogoX', nome: 'Próximo jogo: anda para o lado (mm)' },
   { k: 'jogoY', nome: 'Próximo jogo: anda para baixo (mm)' },
@@ -103,7 +103,7 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
               <label>Ordem das dezenas
                 <select value={L.ordem} onChange={(e) => muda('ordem', e.target.value)}>
                   <option value="linhas">01 a 05 na primeira linha</option>
-                  <option value="colunas">01 a 05 na primeira coluna</option>
+                  <option value="colunas">Em colunas, 01 a 05 descendo (volante atual)</option>
                 </select>
               </label>
               {CAMPOS.map((c) => (
@@ -112,10 +112,10 @@ export function Impressao({ jogos }: { jogos: number[][] }) {
                     onChange={(e) => { const v = parseFloat(e.target.value.replace(',', '.')); if (Number.isFinite(v)) muda(c.k, v); }} />
                 </label>
               ))}
-              <label className="check"><input type="checkbox" checked={L.extra} onChange={(e) => muda('extra', e.target.checked)} /> Marcar também o quadrinho de quantidade (15 números)</label>
+              <label className="check"><input type="checkbox" checked={L.extra} onChange={(e) => muda('extra', e.target.checked)} /> Marcar também o quadrinho "15" (quantos números)</label>
               {L.extra && <>
-                <label>Quadrinho 15: relativo à dezena 01 → (mm)<input type="number" step={0.1} value={L.extraX} onChange={(e) => muda('extraX', parseFloat(e.target.value) || 0)} /></label>
-                <label>Quadrinho 15: relativo à dezena 01 ↓ (mm)<input type="number" step={0.1} value={L.extraY} onChange={(e) => muda('extraY', parseFloat(e.target.value) || 0)} /></label>
+                <label>Quadrinho 15: distância da esquerda (mm)<input type="number" step={0.1} value={L.extraX} onChange={(e) => muda('extraX', parseFloat(e.target.value) || 0)} /></label>
+                <label>Quadrinho 15: distância do topo (mm)<input type="number" step={0.1} value={L.extraY} onChange={(e) => muda('extraY', parseFloat(e.target.value) || 0)} /></label>
               </>}
             </div>
             <Previa L={L} jogos={(volantes[0] ?? [])} />

@@ -17,19 +17,21 @@ export interface LayoutVolante {
   ordem: 'linhas' | 'colunas';
   /** tamanho da marca */
   marcaL: number; marcaA: number;
-  /** marca extra opcional por jogo (ex.: quadrinho "15 números"), relativa à dezena 01 do jogo */
+  /** marca extra opcional, uma por volante (ex.: quadrinho "15" de quantos números), posição no volante */
   extra: boolean; extraX: number; extraY: number;
   /** ajuste fino da impressora: + empurra para a direita / para baixo */
   ajusteX: number; ajusteY: number;
 }
 
+// Medido na foto do volante atual da Lotofácil (3 jogos; colunas 21-25, 16-20, 11-15, 06-10, 01-05
+// da esquerda para a direita, cada coluna descendo). Medidas a partir do canto de cima à esquerda.
 export const PADRAO: LayoutVolante = {
-  largura: 82, altura: 190, jogosPorVolante: 3,
-  x01: 18, y01: 52, passoX: 11, passoY: 6.5, jogoX: 0, jogoY: 44, ordem: 'linhas',
-  marcaL: 4, marcaA: 2.4, extra: false, extraX: 0, extraY: -8, ajusteX: 0, ajusteY: 0,
+  largura: 82, altura: 188, jogosPorVolante: 3,
+  x01: 64.4, y01: 45.8, passoX: -12.8, passoY: 4.53, jogoX: 0, jogoY: 25.45, ordem: 'colunas',
+  marcaL: 3.6, marcaA: 2.4, extra: false, extraX: 12.7, extraY: 122.4, ajusteX: 0, ajusteY: 0,
 };
 
-const CHAVE = 'ntp-volante';
+const CHAVE = 'ntp-volante-v2'; // v2: medidas do volante atual (ajustes antigos eram estimativa)
 export function lerLayout(): LayoutVolante {
   try { const s = localStorage.getItem(CHAVE); if (s) return { ...PADRAO, ...JSON.parse(s) }; } catch { /* sem armazenamento */ }
   return { ...PADRAO };
@@ -52,8 +54,8 @@ export function marcasDoVolante(L: LayoutVolante, jogos: number[][]): Marca[] {
   const m: Marca[] = [];
   jogos.forEach((jogo, j) => {
     for (const d of jogo) { const p = posicao(L, j, d); m.push({ x: p.x - L.marcaL / 2, y: p.y - L.marcaA / 2, l: L.marcaL, a: L.marcaA }); }
-    if (L.extra) { const p = posicao(L, j, 1); m.push({ x: p.x + L.extraX - L.marcaL / 2, y: p.y + L.extraY - L.marcaA / 2, l: L.marcaL, a: L.marcaA }); }
   });
+  if (L.extra && jogos.length) m.push({ x: L.extraX + L.ajusteX - L.marcaL / 2, y: L.extraY + L.ajusteY - L.marcaA / 2, l: L.marcaL, a: L.marcaA });
   return m;
 }
 
