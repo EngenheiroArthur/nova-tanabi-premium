@@ -36,8 +36,10 @@ export const PADRAO: LayoutVolante = {
 };
 
 /** Ajuste testado na Epson L3250 da lotérica (02/12/2026): volante entra de cabeça para baixo e o
- *  PDF é impresso no Foxit com papel "Volante Fácil", margens 0 e dimensão personalizada 93,5%. */
-export const L3250: LayoutVolante = { ...PADRAO, girar: true, escala: 93.5, ajusteX: 0.5, ajusteY: 3.7 };
+ *  PDF é impresso no Foxit com papel "Volante Fácil" (8 x 18 cm), margens 0, centralizar automaticamente
+ *  e dimensão 100%. (O teste que acertou usou 93,5% no app e 93,5% no Foxit: as duas escalas se anulam,
+ *  então 100% nos dois dá exatamente o mesmo resultado.) */
+export const L3250: LayoutVolante = { ...PADRAO, girar: true, escala: 100, ajusteX: 0.5, ajusteY: 3.7 };
 
 const CHAVE = 'ntp-volante-v2'; // v2: medidas do volante atual (ajustes antigos eram estimativa)
 export function lerLayout(): LayoutVolante {
