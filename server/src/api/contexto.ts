@@ -46,6 +46,8 @@ export async function carregarContexto(dir: URL): Promise<Contexto> {
   filtros.filter((f) => f.kind !== 'other').forEach((f, i) => porId.set(publicos[i].id, f.name));
   let lista: Convite[] = [];
   try { lista = JSON.parse(await ler('convites.json')); } catch { /* sem convites */ }
-  const convites = new Map(lista.map((c) => [c.codigo.trim().toUpperCase(), c]));
+  // ignora entradas mal formadas: um arquivo editado errado não pode derrubar o servidor
+  if (!Array.isArray(lista)) lista = [];
+  const convites = new Map(lista.filter((c) => c && typeof c.codigo === 'string').map((c) => [c.codigo.trim().toUpperCase(), c]));
   return { resultados, hist, filtros, codinomes, gratis, porId, publicos, convites };
 }
