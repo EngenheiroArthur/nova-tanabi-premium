@@ -11,6 +11,13 @@ const MATRIZES = [
 ] as const;
 const comb = (n: number, k: number) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return Math.round(r); };
 const fmt = (n: number) => n.toLocaleString('pt-BR');
+// tolerância = quantos filtros Pedras Preciosas um jogo pode reprovar e continuar
+const NIVEIS = [
+  { tol: 0, nome: 'Nervoso', texto: 'Corte máximo: o jogo só fica se passar em todas as pedras. Sobram poucos jogos, às vezes nenhum.' },
+  { tol: 1, nome: 'Forte', texto: 'O jogo pode reprovar em 1 pedra e continuar. Corta bastante.' },
+  { tol: 2, nome: 'Moderado', texto: 'O jogo pode reprovar em até 2 pedras. Equilíbrio entre cortar e manter jogos.' },
+  { tol: 3, nome: 'Suave', texto: 'O jogo pode reprovar em até 3 pedras. Corte mais leve, sobram mais jogos.' },
+];
 
 export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
   const [cartao, setCartao] = useState<Estado[]>(() => Array(25).fill(2));
@@ -91,11 +98,11 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         <label className="check"><input type="checkbox" checked={usarFiltros} onChange={(e) => setUsarFiltros(e.target.checked)} /> Cortar o fechamento com os filtros</label>
         {usarFiltros && (<>
           <p className="aviso">Com o corte você joga menos, mas o fechamento deixa de ser matematicamente completo: os 15 ou 14 pontos do passo 2 não ficam mais assegurados.</p>
-          <div className="row" style={{ marginTop: 10 }}>
-            <span>Tolerância do corte</span>
-            <div className="seg">{[0, 1, 2, 3].map((t) => <button key={t} aria-pressed={tol === t} onClick={() => setTol(t)}>{t}</button>)}</div>
+          <div style={{ marginTop: 10 }}>
+            <span>Força do corte</span>
+            <div className="seg niveis" role="group" aria-label="Força do corte">{[...NIVEIS].reverse().map((n) => <button key={n.tol} aria-pressed={tol === n.tol} onClick={() => setTol(n.tol)}>{n.nome}</button>)}</div>
           </div>
-          <p className="aviso">Quantos filtros um jogo pode reprovar e mesmo assim ficar. 0 corta mais; 3 corta menos.</p>
+          <p className="nivel-texto" aria-live="polite"><b>{NIVEIS[tol].nome}:</b> {NIVEIS[tol].texto}</p>
         </>)}
         <div className="row" style={{ marginTop: 14 }}>
           {temLogin() ? <button className="btn" onClick={gerar} disabled={carregando || !!problema}>{carregando ? 'Calculando…' : 'Gerar jogos'}</button>
@@ -114,7 +121,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           {res.cortes && res.cortes.length > 0 && (
             <details className="cortes">
               <summary>O que cada filtro cortou</summary>
-              <p className="aviso">{res.cortesAmostra ? `Estimativa sobre ${fmt(res.cortes[0].base)} jogos sorteados do fechamento.` : `Sobre os ${fmt(res.cortes[0].base)} jogos do fechamento.`} Cada filtro conta sozinho; com tolerância {tol}, só sai o jogo que reprovar em mais de {tol} {tol === 1 ? 'filtro' : 'filtros'}.</p>
+              <p className="aviso">{res.cortesAmostra ? `Estimativa sobre ${fmt(res.cortes[0].base)} jogos sorteados do fechamento.` : `Sobre os ${fmt(res.cortes[0].base)} jogos do fechamento.`} Cada filtro conta sozinho; no corte {NIVEIS[tol].nome}, {tol === 0 ? 'sai o jogo que reprovar em qualquer pedra' : `só sai o jogo que reprovar em mais de ${tol} ${tol === 1 ? 'pedra' : 'pedras'}`}.</p>
               <ul>
                 {[...res.cortes].sort((a, b) => b.reprovados - a.reprovados).map((x) => (
                   <li key={x.id}>

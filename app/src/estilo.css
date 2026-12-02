@@ -89,3 +89,5 @@ label.check input{width:22px;height:22px;accent-color:var(--g)}
 .cortes li .aviso{grid-column:1}
 .cortes li .corte{grid-column:2;grid-row:1/3;align-self:center;font-weight:700;color:var(--g);font-size:13px;text-align:right}
 .cortes li .corte.zero{color:var(--mut);font-weight:400}
+.niveis{display:flex;margin-top:6px}.niveis button{flex:1}.nivel-texto{margin:8px 0 0;font-size:14px;background:var(--card);border-radius:10px;padding:10px 12px}
+.niveis{display:grid!important;grid-template-columns:repeat(2,1fr)}@media (min-width:480px){.niveis{grid-template-columns:repeat(4,1fr)}}.niveis button{padding:10px 6px}
