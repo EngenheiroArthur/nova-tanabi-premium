@@ -133,6 +133,14 @@ test('webhook do RevenueCat ativa e desativa o Premium', async () => {
     assert.ok(jogos.some((g: Set<number>) => r.filter((d) => g.has(d)).length >= 14));
   }
   const filtrada = await call('POST', '/v1/jogos', dezoito, t);
+  // relatório por filtro: codinome + descrição, sem nome real; base = fechamento inteiro (24 jogos)
+  assert.equal(filtrada.json.cortesAmostra, false);
+  assert.equal(filtrada.json.cortes.length, 52);
+  for (const x of filtrada.json.cortes) { assert.equal(x.base, pura.json.matrizPura); assert.ok(x.reprovados >= 0 && x.reprovados <= x.base); assert.ok(x.id && x.nome && x.descricao); }
+  const texto = JSON.stringify(filtrada.json);
+  for (const real of ['PRIMOS', 'MOLDURA', 'IMPAR', 'SOMA GERAL']) assert.ok(!texto.includes(real), real);
+  // sem filtros: sem relatório
+  assert.equal(pura.json.cortes, undefined);
   assert.equal(filtrada.json.matrizPura, pura.json.matrizPura);
   assert.ok(filtrada.json.total <= pura.json.total);
   const doPuro = new Set(pura.json.jogos.map((j: number[]) => j.join(',')));

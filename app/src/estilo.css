@@ -82,3 +82,10 @@ label.check input{width:22px;height:22px;accent-color:var(--g)}
 .funil b{font-size:22px}
 .funil span{color:var(--mut);font-size:22px}
 .alerta{margin-top:12px;border:2px solid var(--g);border-radius:14px;padding:12px 14px;background:rgba(245,196,61,.08)}.alerta p{margin:6px 0 10px;font-size:14px}
+.cortes{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.cortes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--g)}
+.cortes ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.cortes li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;background:var(--card);border-radius:10px}
+.cortes li .aviso{grid-column:1}
+.cortes li .corte{grid-column:2;grid-row:1/3;align-self:center;font-weight:700;color:var(--g);font-size:13px;text-align:right}
+.cortes li .corte.zero{color:var(--mut);font-weight:400}

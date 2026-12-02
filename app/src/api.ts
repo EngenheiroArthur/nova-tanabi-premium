@@ -8,7 +8,8 @@ export interface Dezena { dezena: number; total: number; recentes: number; atras
 export interface Ciclo { numero: number; concursos: number; fechouAgora: boolean; faltam: number[] }
 export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; ciclo: Ciclo; cicloAusentes: Ciclo; repetidas: number | null }
 export interface Filtro { id: string; nome: string; cobertura: number | null; janela: number; ultimoPassou: boolean | null; liberado: boolean }
-export interface RespostaJogos { matrizPura: number; filtrado: boolean; total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados?: boolean }
+export interface CorteFiltro { id: string; nome: string; descricao: string; reprovados: number; base: number }
+export interface RespostaJogos { matrizPura: number; filtrado: boolean; cortes?: CorteFiltro[]; cortesAmostra?: boolean; total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados?: boolean }
 export interface PedidoJogos { fixas: number[]; fora: number[]; tolerancia: number; matriz: '15' | '14' | 'colo'; desligados: string[]; quantidade?: number; usarFiltros?: boolean }
 
 const lerToken = () => { try { return localStorage.getItem('ntp-token'); } catch { return null; } };

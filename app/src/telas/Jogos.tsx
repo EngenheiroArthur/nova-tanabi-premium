@@ -6,8 +6,8 @@ import { Impressao } from './Impressao';
 
 type Estado = 0 | 1 | 2; // não usada, fixa, variável
 const MATRIZES = [
-  { id: '15', nome: 'Garantia de 15 pontos', desc: 'Fechamento completo: se as 15 sorteadas estiverem nas suas dezenas, um jogo faz 15.', premium: false },
-  { id: 'colo', nome: 'Garantia de 14 pontos', desc: 'Bem menos jogos: se as 15 sorteadas estiverem nas suas dezenas, um jogo faz pelo menos 14.', premium: true },
+  { id: '15', nome: 'Fechamento completo', desc: 'Todas as combinações. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz 15 pontos.', premium: false },
+  { id: 'colo', nome: 'Fechamento reduzido', desc: 'Bem menos jogos. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz pelo menos 14 pontos.', premium: true },
 ] as const;
 const comb = (n: number, k: number) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return Math.round(r); };
 const fmt = (n: number) => n.toLocaleString('pt-BR');
@@ -58,7 +58,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   return (
     <>
       <h1>Gerar jogos</h1>
-      <p className="sub">Escolha as dezenas e a garantia. O app fecha a matriz 100% e só depois corta com os filtros exclusivos.</p>
+      <p className="sub">Escolha as dezenas e o fechamento. O app fecha a matriz 100% e só depois, se você quiser, corta com os filtros exclusivos.</p>
       <div className="card">
         <h2 className="passo">1. Dezenas</h2>
         <div className="row" style={{ marginBottom: 12 }}>
@@ -81,8 +81,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             <button key={m.id} className={`opcao ${matriz === m.id ? 'on' : ''}`} aria-pressed={matriz === m.id} disabled={m.premium && !premium} onClick={() => setMatriz(m.id)}>
               <b>{m.nome}{m.premium && !premium ? ' · Premium' : ''}</b>
               <span>{m.desc}</span>
-              {m.id === '15' && !problema && <span className="qtd">{fmt(completo)} jogos</span>}
-              {m.id === 'colo' && !problema && <span className="qtd">calculado ao gerar</span>}
+              {matriz === m.id && !problema && <span className="qtd">{m.id === '15' ? `${fmt(completo)} jogos` : 'quantidade calculada ao gerar'}</span>}
             </button>
           ))}
         </div>
@@ -90,12 +89,14 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
       <div className="card">
         <h2 className="passo">3. Filtros Pedras Preciosas</h2>
         <label className="check"><input type="checkbox" checked={usarFiltros} onChange={(e) => setUsarFiltros(e.target.checked)} /> Cortar o fechamento com os filtros</label>
-        {usarFiltros && (
+        {usarFiltros && (<>
+          <p className="aviso">Com o corte você joga menos, mas o fechamento deixa de ser matematicamente completo: os 15 ou 14 pontos do passo 2 não ficam mais assegurados.</p>
           <div className="row" style={{ marginTop: 10 }}>
-            <span>Filtros que podem falhar</span>
+            <span>Tolerância do corte</span>
             <div className="seg">{[0, 1, 2, 3].map((t) => <button key={t} aria-pressed={tol === t} onClick={() => setTol(t)}>{t}</button>)}</div>
           </div>
-        )}
+          <p className="aviso">Quantos filtros um jogo pode reprovar e mesmo assim ficar. 0 corta mais; 3 corta menos.</p>
+        </>)}
         <div className="row" style={{ marginTop: 14 }}>
           {temLogin() ? <button className="btn" onClick={gerar} disabled={carregando || !!problema}>{carregando ? 'Calculando…' : 'Gerar jogos'}</button>
             : <button className="btn" onClick={irConta}>Entre para gerar jogos</button>}
@@ -110,6 +111,21 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             {res.filtrado && <><span aria-hidden="true">→</span><div><small>Depois do corte</small><b className="big">{fmt(res.total)}</b></div></>}
           </div>
           {res.truncado && !parcial && <p className="aviso">Mostrando {fmt(res.jogos.length)} jogos.</p>}
+          {res.cortes && res.cortes.length > 0 && (
+            <details className="cortes">
+              <summary>O que cada filtro cortou</summary>
+              <p className="aviso">{res.cortesAmostra ? `Estimativa sobre ${fmt(res.cortes[0].base)} jogos sorteados do fechamento.` : `Sobre os ${fmt(res.cortes[0].base)} jogos do fechamento.`} Cada filtro conta sozinho; com tolerância {tol}, só sai o jogo que reprovar em mais de {tol} {tol === 1 ? 'filtro' : 'filtros'}.</p>
+              <ul>
+                {[...res.cortes].sort((a, b) => b.reprovados - a.reprovados).map((x) => (
+                  <li key={x.id}>
+                    <b>{x.nome}</b>
+                    <span className="aviso">{x.descricao}</span>
+                    <span className={x.reprovados ? 'corte' : 'corte zero'}>{x.reprovados === 0 ? 'não eliminou nenhum' : res.cortesAmostra ? `reprova ≈ ${Math.max(1, Math.round((100 * x.reprovados) / x.base))}%` : `reprovou ${fmt(x.reprovados)} de ${fmt(x.base)}`}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           {res.total === 0 && res.filtrado && res.matrizPura > 0 && (
             <div className="alerta" role="alert">
               <b>Não utilizar filtro neste fechamento</b>

@@ -67,7 +67,10 @@ export function preparar(p: PedidoJogos, plano: Plano, filtros: Filter[], gratis
   return { fx: toMask(fixas), vb: variaveis.map(B), tol, matriz, off: [...off], totalCombinacoes, quantidade: q ?? undefined, usarFiltros: p.usarFiltros !== false };
 }
 
-export interface RespostaJogos { /** jogos da matriz pura, antes dos filtros */ matrizPura: number; filtrado: boolean; total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados: boolean }
+/** Quanto cada filtro reprova do fechamento (nome real: o servidor troca pelo codinome antes de responder). */
+export interface CorteFiltro { nome: string; kind: string; reprovados: number; base: number }
+export interface RespostaJogos { /** jogos da matriz pura, antes dos filtros */ matrizPura: number; filtrado: boolean;
+  /** por filtro: em quantos jogos da base ele reprova (base = fechamento inteiro ou amostra) */ cortes?: CorteFiltro[]; cortesAmostra?: boolean; total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados: boolean }
 
 /** Embaralhamento simples (Fisher-Yates) para a amostra do plano grátis. */
 function amostra<T>(a: T[], n: number, aleatorio: () => number): T[] {
@@ -77,14 +80,45 @@ function amostra<T>(a: T[], n: number, aleatorio: () => number): T[] {
 }
 
 const SEM_FILTROS = { grp: [], ac: [], hist: new Uint32Array(0) };
+/** acima disso o relatório por filtro usa uma amostra do fechamento */
+export const AMOSTRA_CORTES = 5000;
+
+function amostraFechamento(pr: Preparado, pura: Uint32Array | null, aleatorio: () => number): { base: Uint32Array; amostra: boolean } {
+  const total = pura ? pura.length : pr.totalCombinacoes;
+  if (total <= AMOSTRA_CORTES) {
+    if (pura) return { base: pura, amostra: false };
+    const o = run(SEM_FILTROS, 0, 0, 1, pr.fx, pr.vb);
+    return { base: Uint32Array.from(o.filter((_, i) => i % 2 === 0)), amostra: false };
+  }
+  const base = new Uint32Array(AMOSTRA_CORTES), k = 15 - pc(pr.fx), idx = pr.vb.map((_, i) => i);
+  for (let j = 0; j < AMOSTRA_CORTES; j++) {
+    if (pura) { base[j] = pura[Math.floor(aleatorio() * pura.length)]; continue; }
+    for (let i = 0; i < k; i++) { const r = i + Math.floor(aleatorio() * (idx.length - i)); [idx[i], idx[r]] = [idx[r], idx[i]]; }
+    let m = pr.fx; for (let i = 0; i < k; i++) m |= pr.vb[idx[i]];
+    base[j] = m >>> 0;
+  }
+  return { base, amostra: true };
+}
+
+/** Em quantos jogos da base cada filtro ativo reprova, sozinho. */
+function cortesPorFiltro(base: Uint32Array, filtros: Filter[], hist: Uint32Array, off: string[]): CorteFiltro[] {
+  const desligados = new Set(off);
+  return filtros.filter((f) => f.kind !== 'other' && !desligados.has(f.name)).map((f) => {
+    const C = compile([f], hist);
+    let reprovados = 0;
+    for (const m of base) if (run(C, 0, 0, 1, m, []).length === 0) reprovados++;
+    return { nome: f.name, kind: f.kind, reprovados, base: base.length };
+  });
+}
 
 /** 1º monta a matriz pura (só matemática); 2º aplica os filtros da programação, se pedidos. */
 export function gerar(pr: Preparado, filtros: Filter[], hist: Uint32Array, plano: Plano, aleatorio = Math.random, pastaMatrizes?: string): RespostaJogos {
   const C = pr.usarFiltros ? compile(filtros, hist, { off: pr.off }) : SEM_FILTROS;
   let mascaras: number[];
   let matrizPura = pr.totalCombinacoes;
+  let pura: Uint32Array | null = null;
   if (pr.matriz === 'colo') {
-    const pura = aplicarDezenas(matrizReduzidaIdx(pr.vb.length, 15 - pc(pr.fx), pastaMatrizes), pr.fx, pr.vb);
+    pura = aplicarDezenas(matrizReduzidaIdx(pr.vb.length, 15 - pc(pr.fx), pastaMatrizes), pr.fx, pr.vb);
     matrizPura = pura.length;
     mascaras = pr.usarFiltros ? [...pura].filter((m) => run(C, pr.tol, 0, 1, m, []).length > 0) : [...pura];
   } else {
@@ -98,5 +132,7 @@ export function gerar(pr: Preparado, filtros: Filter[], hist: Uint32Array, plano
   let escolhidos = total > limite ? (sortear ? amostra(mascaras, limite, aleatorio) : mascaras.slice(0, limite)) : mascaras;
   // o sorteio mantém a ordem original dos jogos, para facilitar a conferência
   if (sortear) { const pos = new Map(mascaras.map((m, i) => [m, i])); escolhidos = escolhidos.sort((a, b) => pos.get(a)! - pos.get(b)!); }
-  return { matrizPura, filtrado: pr.usarFiltros, total, jogos: escolhidos.map(toNums), truncado: total > limite, matriz: pr.matriz, premium: plano.premium, sorteados: sortear };
+  let cortes: CorteFiltro[] | undefined, cortesAmostra: boolean | undefined;
+  if (pr.usarFiltros) { const a = amostraFechamento(pr, pura, aleatorio); cortes = cortesPorFiltro(a.base, filtros, hist, pr.off); cortesAmostra = a.amostra; }
+  return { matrizPura, filtrado: pr.usarFiltros, cortes, cortesAmostra, total, jogos: escolhidos.map(toNums), truncado: total > limite, matriz: pr.matriz, premium: plano.premium, sorteados: sortear };
 }

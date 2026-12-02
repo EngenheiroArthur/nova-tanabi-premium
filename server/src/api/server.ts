@@ -25,6 +25,17 @@ export interface Config {
   pastaMatrizes?: string;
 }
 
+/** O que cada tipo de filtro olha, em linguagem simples. Não revela faixas nem quais dezenas. */
+const DESCRICAO: Record<string, string> = {
+  grp: 'Quantas dezenas de um grupo exclusivo o jogo tem',
+  ult: 'Quantas dezenas repetem do último concurso',
+  soma: 'Soma das dezenas do jogo',
+  seq: 'Dezenas em sequência (vizinhas)',
+  amp: 'Distância entre a menor e a maior dezena',
+  csn: 'Posição do jogo na lista de todas as combinações',
+  ac: 'Parecença com os resultados já sorteados',
+};
+
 class ErroHttp extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status; } }
 
 const LIMITE_CORPO = 64 * 1024;
@@ -110,7 +121,11 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         const nv = pr.vb.length, k = 15 - pc(pr.fx);
         if (pr.matriz === 'colo' && Cnk(nv, k) > LIMITE_NA_HORA && !matrizPronta(nv, k, cfg.pastaMatrizes))
           throw new ErroHttp(409, 'Esta matriz de 14 pontos ainda está sendo preparada no servidor. Tente com menos dezenas variáveis ou daqui a pouco.');
-        return responder(res, 200, await gerarAsync([pr, c.filtros, c.hist, pl]));
+        const r = await gerarAsync([pr, c.filtros, c.hist, pl]);
+        // troca o nome real pelo codinome e uma descrição curta do que o filtro olha (sem limites nem grupos)
+        const pub = new Map([...c.porId.entries()].map(([id, nome]) => [nome, { id, nome: c.publicos.find((p) => p.id === id)!.nome }]));
+        const cortes = r.cortes?.map((x) => ({ ...pub.get(x.nome)!, descricao: DESCRICAO[x.kind] ?? 'Filtro exclusivo', reprovados: x.reprovados, base: x.base }));
+        return responder(res, 200, { ...r, cortes });
       }
       case 'POST /v1/conferir': {
         const pl = plano(usuario(req, false));
