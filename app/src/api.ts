@@ -31,7 +31,11 @@ async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise
   return j as T;
 }
 
+export interface Info { rotulo: string; valor: string; nota?: string; tom?: 'bom' | 'atencao' }
+export interface Analise { concurso: number; dezenas: number; total: number; grupos: { titulo: string; itens: Info[] }[] }
+
 export const api = {
+  analise: (fixas: number[], variaveis: number[]) => req<Analise>('POST', '/v1/analise', { fixas, variaveis }),
   ultimo: () => req<Resultado>('GET', '/v1/resultados/ultimo'),
   estudos: (janela: number | 'todos' = 15) => req<Painel>('GET', `/v1/estudos?janela=${janela}`),
   filtros: () => req<Filtro[]>('GET', '/v1/filtros'),

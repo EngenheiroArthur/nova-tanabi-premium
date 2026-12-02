@@ -4,6 +4,7 @@ import { Aviso, Mini, p2 } from '../comum';
 import { sortear } from '../volante';
 import { Impressao } from './Impressao';
 import { FiltroCoroa } from './FiltroCoroa';
+import { AnaliseEscolha } from './AnaliseEscolha';
 
 type Estado = 0 | 1 | 2; // não usada, fixa, variável
 const MATRIZES = [
@@ -27,6 +28,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [matriz, setMatriz] = useState<'15' | 'colo'>('15');
   const [usarFiltros, setUsarFiltros] = useState(true);
   const [coroa, setCoroa] = useState<number[]>([]);
+  const [vista, setVista] = useState<'montar' | 'analise'>('montar');
   const [res, setRes] = useState<RespostaJogos | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
@@ -67,6 +69,11 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   return (
     <>
       <h1>Gerar jogos</h1>
+      <div className="seg abas" role="tablist" aria-label="Gerar jogos">
+        <button role="tab" aria-selected={vista === 'montar'} aria-pressed={vista === 'montar'} onClick={() => setVista('montar')}>Montar</button>
+        <button role="tab" aria-selected={vista === 'analise'} aria-pressed={vista === 'analise'} onClick={() => { setVista('analise'); scrollTo(0, 0); }}>Análise da escolha</button>
+      </div>
+      {vista === 'analise' ? <AnaliseEscolha fixas={fixas} variaveis={variaveis} voltar={() => setVista('montar')} /> : <>
       <p className="sub">Escolha as dezenas e o fechamento. O app fecha a matriz 100% e só depois, se você quiser, corta com os filtros exclusivos.</p>
       <div className="card">
         <h2 className="passo">1. Dezenas</h2>
@@ -163,6 +170,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         </div>
       )}
       {res && lista.length > 0 && <Impressao jogos={lista} />}
+      </>}
       <Aviso />
     </>
   );

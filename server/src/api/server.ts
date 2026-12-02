@@ -7,6 +7,7 @@ import { extname, resolve, sep } from 'node:path';
 import { toMask, pc, Cnk } from '../engine/bits.ts';
 import { matrizPronta, LIMITE_NA_HORA } from '../engine/matrizes.ts';
 import { painel, conferir } from '../studies/painel.ts';
+import { analisar } from '../studies/analise.ts';
 import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { preparar, gerar, ErroPedido, type PedidoJogos, type RespostaJogos, type Plano } from './jogos.ts';
@@ -126,6 +127,14 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         const pub = new Map([...c.porId.entries()].map(([id, nome]) => [nome, { id, nome: c.publicos.find((p) => p.id === id)!.nome }]));
         const cortes = r.cortes?.map((x) => ({ ...pub.get(x.nome)!, descricao: DESCRICAO[x.kind] ?? 'Filtro exclusivo', reprovados: x.reprovados, base: x.base }));
         return responder(res, 200, { ...r, cortes });
+      }
+      case 'POST /v1/analise': {
+        const corpo = await lerJson(req);
+        const ok = (v: unknown) => Array.isArray(v) && v.every((d) => Number.isInteger(d) && d >= 1 && d <= 25);
+        if (!ok(corpo.fixas ?? []) || !ok(corpo.variaveis ?? [])) throw new ErroHttp(400, 'use dezenas de 1 a 25');
+        const fixas = [...new Set(corpo.fixas as number[] ?? [])], variaveis = [...new Set(corpo.variaveis as number[] ?? [])].filter((d) => !fixas.includes(d));
+        if (fixas.length > 15 || fixas.length + variaveis.length < 15) throw new ErroHttp(400, 'escolha de 15 a 25 dezenas, com no máximo 15 fixas');
+        return responder(res, 200, analisar(c.hist, fixas, variaveis));
       }
       case 'POST /v1/conferir': {
         const pl = plano(usuario(req, false));

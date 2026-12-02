@@ -170,6 +170,20 @@ test('webhook do RevenueCat ativa e desativa o Premium', async () => {
   assert.equal((await call('GET', '/v1/conta', undefined, t)).json.premium, false);
 });
 
+test('análise da escolha: até 50 informações e contas certas', async () => {
+  const r = await call('POST', '/v1/analise', { fixas: [1, 2, 3, 4, 5], variaveis: Array.from({ length: 15 }, (_, i) => i + 6) });
+  assert.equal(r.status, 200);
+  assert.ok(r.json.total <= 50 && r.json.total > 20);
+  const itens = r.json.grupos.flatMap((g: any) => g.itens);
+  const v = (rotulo: string) => itens.find((i: any) => i.rotulo === rotulo)?.valor;
+  assert.equal(v('Jogos no fechamento completo'), '3.003');
+  assert.match(v('Chance de as 15 sorteadas estarem todas na escolha'), /1 em 211/);
+  // conferido à parte no histórico 1-3843: 17 concursos com as 15 dentro de 01..20
+  assert.match(v('Vezes com as 15 sorteadas dentro'), /^17 /);
+  assert.equal((await call('POST', '/v1/analise', { fixas: [], variaveis: [1, 2, 3] })).status, 400);
+  assert.equal((await call('POST', '/v1/analise', { fixas: [30], variaveis: [] })).status, 400);
+});
+
 test('conferir jogos', async () => {
   const r = await call('POST', '/v1/conferir', { jogos: [[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 16, 21, 24, 25], [1, 12, 14, 15, 17, 18, 19, 20, 22, 23, 2, 3, 4, 5, 6]] });
   assert.deepEqual(r.json.acertos, [15, 5]);
