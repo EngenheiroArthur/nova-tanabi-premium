@@ -8,6 +8,7 @@ import { toMask, pc, Cnk } from '../engine/bits.ts';
 import { matrizPronta, LIMITE_NA_HORA } from '../engine/matrizes.ts';
 import { painel, conferir } from '../studies/painel.ts';
 import { analisar } from '../studies/analise.ts';
+import { juntas } from '../studies/juntas.ts';
 import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { preparar, gerar, ErroPedido, type PedidoJogos, type RespostaJogos, type Plano } from './jogos.ts';
@@ -96,7 +97,7 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
       case 'GET /v1/estudos': {
         const jp = url.searchParams.get('janela');
         const janela = jp === 'todos' ? c.hist.length : Math.min(c.hist.length, Math.max(5, Number(jp ?? 15) || 15));
-        return responder(res, 200, painel(c.hist, janela));
+        return responder(res, 200, { ...painel(c.hist, janela), juntas: juntas(c.hist, janela) });
       }
       case 'GET /v1/filtros': {
         const pl = plano(usuario(req, false));

@@ -109,3 +109,10 @@ label.check input{width:22px;height:22px;accent-color:var(--g)}
 .infos li.bom{border-left-color:#4fd18b}
 .infos li.atencao{border-left-color:var(--g)}
 .dz .pct{color:var(--g)}
+.estudos-lado{display:grid;gap:14px;align-items:start}
+@media (min-width:900px){.estudos-lado{grid-template-columns:minmax(0,1fr) 320px}}
+.juntas{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+.junta-grupo{display:grid;gap:6px}
+.junta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.junta small{color:var(--mut);font-size:12.5px}
+.juntas .pct{color:var(--g)}

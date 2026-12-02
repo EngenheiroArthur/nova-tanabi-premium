@@ -22,7 +22,8 @@ export function Estudos() {
         <span className="aviso">Presença nos últimos</span>
         <div className="seg">{([5, 10, 15, 20, 30, 60, 'todos'] as const).map((j) => <button key={j} aria-pressed={janela === j} onClick={() => setJanela(j)}>{j === 'todos' ? 'Todos' : j}</button>)}</div>
       </div>
-      <div className="grid">
+      <div className="estudos-lado">
+        <div className="grid">
         {p.dezenas.map((d) => (
           <div key={d.dezena} className="dz">
             <strong>{p2(d.dezena)}</strong>
@@ -33,6 +34,25 @@ export function Estudos() {
             <small>{d.atraso ? `atraso ${d.atraso}` : `saindo há ${d.seguidas}`}</small>
           </div>
         ))}
+      </div>
+        {p.juntas && (
+          <aside className="juntas" aria-label="Dezenas que mais saíram juntas">
+            <h2 className="passo">Mais saíram juntas</h2>
+            <p className="aviso">Nos últimos {p.juntas.janela === p.concurso ? `${p.concurso} concursos (todos)` : `${p.juntas.janela} concursos`}. Empate: vence a que mais saiu no histórico todo.</p>
+            {p.juntas.tamanhos.map((t) => (
+              <div key={t.k} className="junta-grupo">
+                <b>{t.nome}</b>
+                {t.top.map((j) => (
+                  <div key={j.dezenas.join('-')} className="junta">
+                    <Mini nums={j.dezenas} on={j.dezenas} />
+                    <small>saiu {j.vezes} de {p.juntas!.janela} · <b className="pct">{Math.round((100 * j.vezes) / p.juntas!.janela)}%</b></small>
+                  </div>
+                ))}
+                {t.empatadas > 0 && <small className="aviso">+ {t.empatadas} {t.empatadas === 1 ? 'outra empatada' : 'outras empatadas'} com a 3ª</small>}
+              </div>
+            ))}
+          </aside>
+        )}
       </div>
       <p className="aviso">C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso.</p>
     </>

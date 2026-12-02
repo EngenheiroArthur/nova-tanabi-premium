@@ -6,7 +6,9 @@ const BASE = (import.meta.env.VITE_API_URL as string | undefined)
 export interface Resultado { concurso: number; data: string; dezenas: number[] }
 export interface Dezena { dezena: number; total: number; recentes: number; atraso: number; seguidas: number; saiuNoUltimo: boolean; faltaNoCiclo: boolean; faltaNoCicloAusentes: boolean }
 export interface Ciclo { numero: number; concursos: number; fechouAgora: boolean; faltam: number[] }
-export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; ciclo: Ciclo; cicloAusentes: Ciclo; repetidas: number | null }
+export interface Junta { dezenas: number[]; vezes: number; total: number }
+export interface Juntas { janela: number; tamanhos: { k: number; nome: string; top: Junta[]; empatadas: number }[] }
+export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; ciclo: Ciclo; cicloAusentes: Ciclo; repetidas: number | null; juntas?: Juntas }
 export interface Filtro { id: string; nome: string; cobertura: number | null; janela: number; ultimoPassou: boolean | null; liberado: boolean }
 export interface CorteFiltro { id: string; nome: string; descricao: string; reprovados: number; base: number }
 export interface RespostaJogos { matrizPura: number; filtrado: boolean; cortes?: CorteFiltro[]; cortesAmostra?: boolean; total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados?: boolean }
