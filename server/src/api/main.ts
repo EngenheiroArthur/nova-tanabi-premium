@@ -2,12 +2,15 @@
 import { carregarContexto, type Contexto } from './contexto.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { criarApi } from './server.ts';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const exigir = (n: string) => { const v = process.env[n]; if (!v) throw new Error(`defina ${n}`); return v; };
-const dir = new URL(process.env.DADOS ? `file://${process.env.DADOS.replace(/\/?$/, '/')}` : '../../data/', import.meta.url);
+// pathToFileURL lida com caminhos do Windows (C:\...) e do Linux
+const dir = process.env.DADOS ? pathToFileURL(join(process.env.DADOS, '/')) : new URL('../../data/', import.meta.url);
 
 let ctx: Contexto = await carregarContexto(dir);
-const assinaturas = new Assinaturas(new URL('assinaturas.json', dir).pathname);
+const assinaturas = new Assinaturas(fileURLToPath(new URL('assinaturas.json', dir)));
 await assinaturas.carregar();
 
 // recarrega o histórico a cada 10 minutos (a rotina diária grava em resultados.json)

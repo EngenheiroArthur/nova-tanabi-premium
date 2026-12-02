@@ -1,5 +1,6 @@
 // Estado carregado do disco: histórico, filtros, codinomes e plano grátis.
 import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { carregar, mascaras } from '../results/store.ts';
 import type { Resultado } from '../results/types.ts';
 import { parseClg, autoUpdate, type Filter, type AcertosBase } from '../filters/clg.ts';
@@ -23,7 +24,7 @@ export interface Convite { codigo: string; nome: string; premium: boolean }
 
 export async function carregarContexto(dir: URL): Promise<Contexto> {
   const ler = async (f: string) => readFile(new URL(f, dir), 'utf8');
-  const resultados = await carregar(new URL('resultados.json', dir).pathname);
+  const resultados = await carregar(fileURLToPath(new URL('resultados.json', dir)));
   const hist = mascaras(resultados);
   const filtros = parseClg(await ler('filtros.clg'));
   const base = JSON.parse(await ler('acertos-base.json')) as AcertosBase;
