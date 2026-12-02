@@ -9,7 +9,8 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "update": "node src/jobs/update.ts",
-    "start": "node src/api/main.ts"
+    "start": "node src/api/main.ts",
+    "matrizes": "node src/jobs/matrizes.ts data/matrizes"
   },
   "devDependencies": {
     "typescript": "5.9.3",

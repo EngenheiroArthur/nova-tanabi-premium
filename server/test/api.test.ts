@@ -53,6 +53,8 @@ test('token: aceita válido, recusa expirado e adulterado', () => {
 });
 
 test('rotas públicas', async () => {
+  assert.equal((await call('GET', '/v1/estudos?janela=todos')).json.janela, 3843);
+  assert.equal((await call('GET', '/v1/estudos?janela=60')).json.janela, 60);
   assert.equal((await call('GET', '/v1/saude')).json.ultimoConcurso, 3843);
   assert.equal((await call('GET', '/v1/resultados/ultimo')).json.concurso, 3843);
   const est = await call('GET', '/v1/estudos?janela=15');
@@ -115,6 +117,28 @@ test('webhook do RevenueCat ativa e desativa o Premium', async () => {
   const ordem = s.json.jogos.map((j: number[]) => todos.json.jogos.findIndex((x: number[]) => chave(x) === chave(j)));
   assert.deepEqual(ordem, [...ordem].sort((a: number, b: number) => a - b));
   assert.equal((await call('POST', '/v1/jogos', { ...pedido, quantidade: 0 }, t)).status, 400);
+
+  // fechamento puro com 18 dezenas e nenhuma fixa: matriz reduzida, depois filtros
+  const dezoito = { fixas: [], fora: [19, 20, 21, 22, 23, 24, 25], tolerancia: 1, matriz: 'colo' };
+  const pura = await call('POST', '/v1/jogos', { ...dezoito, usarFiltros: false }, t);
+  assert.equal(pura.status, 200);
+  assert.equal(pura.json.filtrado, false);
+  assert.equal(pura.json.total, pura.json.matrizPura);
+  assert.ok(pura.json.matrizPura > 0 && pura.json.matrizPura < 816);
+  // garantia: qualquer resultado de 15 dentro das 18 tem um jogo com 14+ acertos
+  const jogos = pura.json.jogos.map((j: number[]) => new Set(j));
+  const d18 = Array.from({ length: 18 }, (_, i) => i + 1);
+  for (let a = 0; a < 18; a++) for (let b = a + 1; b < 18; b++) for (let c = b + 1; c < 18; c++) {
+    const r = d18.filter((_, i) => i !== a && i !== b && i !== c);
+    assert.ok(jogos.some((g: Set<number>) => r.filter((d) => g.has(d)).length >= 14));
+  }
+  const filtrada = await call('POST', '/v1/jogos', dezoito, t);
+  assert.equal(filtrada.json.matrizPura, pura.json.matrizPura);
+  assert.ok(filtrada.json.total <= pura.json.total);
+  const doPuro = new Set(pura.json.jogos.map((j: number[]) => j.join(',')));
+  for (const j of filtrada.json.jogos) assert.ok(doPuro.has(j.join(',')));
+  // completa sem filtros: C(18,15) = 816
+  assert.equal((await call('POST', '/v1/jogos', { ...dezoito, matriz: '15', usarFiltros: false }, t)).json.total, 816);
 
   await call('POST', '/v1/webhooks/revenuecat', { event: { type: 'EXPIRATION', app_user_id: 'assinante' } }, HOOK);
   assert.equal((await call('GET', '/v1/conta', undefined, t)).json.premium, false);

@@ -1,6 +1,8 @@
 // Pedido de geração de jogos vindo do app. Só recebe ids públicos dos filtros.
 import { B, toMask, toNums, Cnk } from '../engine/bits.ts';
-import { run, reduce14, coloStyle } from '../engine/generate.ts';
+import { run, reduce14 } from '../engine/generate.ts';
+import { matrizReduzidaIdx, aplicarDezenas } from '../engine/matrizes.ts';
+import { pc } from '../engine/bits.ts';
 import { compile, type Filter } from '../filters/clg.ts';
 
 export interface PedidoJogos {
@@ -8,12 +10,14 @@ export interface PedidoJogos {
   fora?: number[];
   /** quantos filtros podem falhar (0 a 3) */
   tolerancia?: number;
-  /** '15': todos os aprovados; '14': fechamento 14 pontos dos aprovados; 'colo': fecha a matriz e depois filtra */
+  /** '15': matriz completa; 'colo': matriz reduzida 14 pontos (fechada antes dos filtros); '14': filtra e depois reduz (antigo) */
   matriz?: '15' | '14' | 'colo';
   /** ids públicos dos filtros que o assinante desligou */
   desligados?: string[];
   /** Premium: sorteia só esta quantidade entre todos os aprovados (sem: fechamento completo) */
   quantidade?: number;
+  /** false: devolve só a matriz pura, sem os filtros da programação (padrão: true) */
+  usarFiltros?: boolean;
 }
 
 export interface Plano { premium: boolean }
@@ -32,7 +36,7 @@ function lista(v: unknown, nome: string): number[] {
 }
 
 export interface Preparado {
-  fx: number; vb: number[]; tol: number; matriz: '15' | '14' | 'colo'; off: string[]; totalCombinacoes: number; quantidade?: number;
+  fx: number; vb: number[]; tol: number; matriz: '15' | '14' | 'colo'; off: string[]; totalCombinacoes: number; quantidade?: number; usarFiltros: boolean;
 }
 
 /** Valida o pedido e aplica as regras do plano. */
@@ -60,10 +64,10 @@ export function preparar(p: PedidoJogos, plano: Plano, filtros: Filter[], gratis
   const q = p.quantidade;
   if (q != null && (!Number.isInteger(q) || q < 1 || q > LIMITE_RESPOSTA)) throw new ErroPedido(`quantidade de 1 a ${LIMITE_RESPOSTA}`);
   if (q != null && !plano.premium) throw new ErroPedido('escolher a quantidade é do plano Premium');
-  return { fx: toMask(fixas), vb: variaveis.map(B), tol, matriz, off: [...off], totalCombinacoes, quantidade: q ?? undefined };
+  return { fx: toMask(fixas), vb: variaveis.map(B), tol, matriz, off: [...off], totalCombinacoes, quantidade: q ?? undefined, usarFiltros: p.usarFiltros !== false };
 }
 
-export interface RespostaJogos { total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados: boolean }
+export interface RespostaJogos { /** jogos da matriz pura, antes dos filtros */ matrizPura: number; filtrado: boolean; total: number; jogos: number[][]; truncado: boolean; matriz: string; premium: boolean; sorteados: boolean }
 
 /** Embaralhamento simples (Fisher-Yates) para a amostra do plano grátis. */
 function amostra<T>(a: T[], n: number, aleatorio: () => number): T[] {
@@ -72,11 +76,18 @@ function amostra<T>(a: T[], n: number, aleatorio: () => number): T[] {
   return c.slice(0, n);
 }
 
-export function gerar(pr: Preparado, filtros: Filter[], hist: Uint32Array, plano: Plano, aleatorio = Math.random): RespostaJogos {
-  const C = compile(filtros, hist, { off: pr.off });
+const SEM_FILTROS = { grp: [], ac: [], hist: new Uint32Array(0) };
+
+/** 1º monta a matriz pura (só matemática); 2º aplica os filtros da programação, se pedidos. */
+export function gerar(pr: Preparado, filtros: Filter[], hist: Uint32Array, plano: Plano, aleatorio = Math.random, pastaMatrizes?: string): RespostaJogos {
+  const C = pr.usarFiltros ? compile(filtros, hist, { off: pr.off }) : SEM_FILTROS;
   let mascaras: number[];
-  if (pr.matriz === 'colo') mascaras = [...coloStyle(C, pr.tol, pr.fx, pr.vb).out].filter((_, i) => i % 2 === 0);
-  else {
+  let matrizPura = pr.totalCombinacoes;
+  if (pr.matriz === 'colo') {
+    const pura = aplicarDezenas(matrizReduzidaIdx(pr.vb.length, 15 - pc(pr.fx), pastaMatrizes), pr.fx, pr.vb);
+    matrizPura = pura.length;
+    mascaras = pr.usarFiltros ? [...pura].filter((m) => run(C, pr.tol, 0, 1, m, []).length > 0) : [...pura];
+  } else {
     const o = run(C, pr.tol, 0, 1, pr.fx, pr.vb);
     mascaras = o.filter((_, i) => i % 2 === 0);
     if (pr.matriz === '14') { const A = Uint32Array.from(mascaras); mascaras = [...reduce14(A, pr.vb)].map((i) => A[i]); }
@@ -87,5 +98,5 @@ export function gerar(pr: Preparado, filtros: Filter[], hist: Uint32Array, plano
   let escolhidos = total > limite ? (sortear ? amostra(mascaras, limite, aleatorio) : mascaras.slice(0, limite)) : mascaras;
   // o sorteio mantém a ordem original dos jogos, para facilitar a conferência
   if (sortear) { const pos = new Map(mascaras.map((m, i) => [m, i])); escolhidos = escolhidos.sort((a, b) => pos.get(a)! - pos.get(b)!); }
-  return { total, jogos: escolhidos.map(toNums), truncado: total > limite, matriz: pr.matriz, premium: plano.premium, sorteados: sortear };
+  return { matrizPura, filtrado: pr.usarFiltros, total, jogos: escolhidos.map(toNums), truncado: total > limite, matriz: pr.matriz, premium: plano.premium, sorteados: sortear };
 }

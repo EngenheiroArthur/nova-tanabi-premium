@@ -26,4 +26,8 @@ $env:SEGREDO_TOKEN = $cfg.segredoToken; $env:SEGREDO_WEBHOOK = $cfg.segredoWebho
 $env:DADOS = "$R\dados"; $env:PASTA_APP = "$R\app"; $env:PORT = "$($cfg.porta)"
 Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\api\main.ts`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\servidor.log" -RedirectStandardError "$R\logs\servidor-erros.log"
 Start-Sleep -Seconds 3
+# matrizes de 14 pontos grandes: calcula em segundo plano (só as que faltam; guarda em dados\matrizes)
+if (-not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'jobs\\matrizes.ts' })) {
+  Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\jobs\matrizes.ts`" `"$R\dados\matrizes`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\matrizes.log" -RedirectStandardError "$R\logs\matrizes-erros.log"
+}
 Write-Output (Invoke-WebRequest -UseBasicParsing "http://localhost:$($cfg.porta)/v1/saude").Content

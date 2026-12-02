@@ -17,5 +17,5 @@ await assinaturas.carregar();
 setInterval(async () => { try { ctx = await carregarContexto(dir); } catch (e) { console.error('recarga falhou', e); } }, 10 * 60 * 1000).unref();
 
 const porta = Number(process.env.PORT ?? 8080);
-criarApi(() => ctx, assinaturas, { segredoToken: exigir('SEGREDO_TOKEN'), segredoWebhook: exigir('SEGREDO_WEBHOOK'), usarWorker: true, pastaApp: process.env.PASTA_APP })
+criarApi(() => ctx, assinaturas, { segredoToken: exigir('SEGREDO_TOKEN'), segredoWebhook: exigir('SEGREDO_WEBHOOK'), usarWorker: true, pastaApp: process.env.PASTA_APP, pastaMatrizes: fileURLToPath(new URL('matrizes/', dir)) })
   .listen(porta, () => console.log(`API ouvindo na porta ${porta}, último concurso ${ctx.resultados.at(-1)!.concurso}`));

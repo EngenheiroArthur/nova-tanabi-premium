@@ -4,7 +4,7 @@ import { Mini, p2 } from '../comum';
 
 export function Estudos() {
   const [p, setP] = useState<Painel | null>(null);
-  const [janela, setJanela] = useState(15);
+  const [janela, setJanela] = useState<number | 'todos'>(15);
   const [erro, setErro] = useState('');
   useEffect(() => { api.estudos(janela).then(setP).catch((e) => setErro(e.message)); }, [janela]);
   if (erro) return <p className="erro">{erro}</p>;
@@ -20,7 +20,7 @@ export function Estudos() {
       </div>
       <div className="row" style={{ marginBottom: 10 }}>
         <span className="aviso">Presença nos últimos</span>
-        <div className="seg">{[10, 15, 20, 30].map((j) => <button key={j} aria-pressed={janela === j} onClick={() => setJanela(j)}>{j}</button>)}</div>
+        <div className="seg">{([5, 10, 15, 20, 30, 60, 'todos'] as const).map((j) => <button key={j} aria-pressed={janela === j} onClick={() => setJanela(j)}>{j === 'todos' ? 'Todos' : j}</button>)}</div>
       </div>
       <div className="grid">
         {p.dezenas.map((d) => (

@@ -5,3 +5,4 @@ data/assinaturas.json
 data/*.tmp
 server/data/convites.json
 app/dist/
+server/data/matrizes/

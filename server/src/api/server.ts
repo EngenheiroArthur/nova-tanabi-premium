@@ -4,7 +4,8 @@ import { Worker } from 'node:worker_threads';
 import { timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
-import { toMask } from '../engine/bits.ts';
+import { toMask, pc, Cnk } from '../engine/bits.ts';
+import { matrizPronta, LIMITE_NA_HORA } from '../engine/matrizes.ts';
 import { painel, conferir } from '../studies/painel.ts';
 import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
@@ -20,6 +21,8 @@ export interface Config {
   usarWorker?: boolean;
   /** pasta com o app compilado (app/dist) para servir no mesmo endereço */
   pastaApp?: string;
+  /** onde guardar as matrizes reduzidas já calculadas */
+  pastaMatrizes?: string;
 }
 
 class ErroHttp extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status; } }
@@ -53,10 +56,10 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
   };
 
   const gerarAsync = (args: Parameters<typeof gerar>): Promise<RespostaJogos> => {
-    if (!cfg.usarWorker) return Promise.resolve(gerar(...args));
+    if (!cfg.usarWorker) return Promise.resolve(gerar(args[0], args[1], args[2], args[3], Math.random, cfg.pastaMatrizes));
     const [pr, filtros, hist, pl] = args;
     return new Promise((ok, falha) => {
-      const w = new Worker(new URL('./worker.ts', import.meta.url), { workerData: { pr, filtros, hist, plano: pl } });
+      const w = new Worker(new URL('./worker.ts', import.meta.url), { workerData: { pr, filtros, hist, plano: pl, pastaMatrizes: cfg.pastaMatrizes } });
       w.once('message', ok); w.once('error', falha);
     });
   };
@@ -79,7 +82,8 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         return responder(res, 200, c.resultados.slice(desde - 1, desde - 1 + 500));
       }
       case 'GET /v1/estudos': {
-        const janela = Math.min(100, Math.max(5, Number(url.searchParams.get('janela') ?? 15) || 15));
+        const jp = url.searchParams.get('janela');
+        const janela = jp === 'todos' ? c.hist.length : Math.min(c.hist.length, Math.max(5, Number(jp ?? 15) || 15));
         return responder(res, 200, painel(c.hist, janela));
       }
       case 'GET /v1/filtros': {
@@ -103,6 +107,9 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         const pl = plano(u);
         const pedido = (await lerJson(req)) as PedidoJogos;
         const pr = preparar(pedido, pl, c.filtros, c.gratis, c.porId);
+        const nv = pr.vb.length, k = 15 - pc(pr.fx);
+        if (pr.matriz === 'colo' && Cnk(nv, k) > LIMITE_NA_HORA && !matrizPronta(nv, k, cfg.pastaMatrizes))
+          throw new ErroHttp(409, 'Esta matriz de 14 pontos ainda está sendo preparada no servidor. Tente com menos dezenas variáveis ou daqui a pouco.');
         return responder(res, 200, await gerarAsync([pr, c.filtros, c.hist, pl]));
       }
       case 'POST /v1/conferir': {
