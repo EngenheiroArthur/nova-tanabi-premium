@@ -1,4 +1,4 @@
-// node src/api/main.ts  (variáveis: PORT, SEGREDO_TOKEN, SEGREDO_WEBHOOK, DADOS, PASTA_APP)
+// node src/api/main.ts  (variáveis: PORT, HOST, SEGREDO_TOKEN, SEGREDO_WEBHOOK, DADOS, PASTA_APP)
 import { carregarContexto, type Contexto } from './contexto.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { criarApi } from './server.ts';
@@ -21,5 +21,8 @@ await assinaturas.carregar();
 setInterval(async () => { try { ctx = await carregarContexto(dir); } catch (e) { console.error('recarga falhou', e); } }, 10 * 60 * 1000).unref();
 
 const porta = Number(process.env.PORT ?? 8080);
+// só aceita conexões do próprio computador (o link público chega pelo cloudflared, que roda nele).
+// Assim ninguém da mesma rede Wi-Fi entra direto pela porta, pulando o Cloudflare e os limites.
+const host = process.env.HOST ?? '127.0.0.1';
 criarApi(() => ctx, assinaturas, { segredoToken: exigir('SEGREDO_TOKEN'), segredoWebhook: exigir('SEGREDO_WEBHOOK'), usarWorker: true, pastaApp: process.env.PASTA_APP, pastaMatrizes: fileURLToPath(new URL('matrizes/', dir)) })
-  .listen(porta, () => console.log(`API ouvindo na porta ${porta}, último concurso ${ctx.resultados.at(-1)!.concurso}`));
+  .listen(porta, host, () => console.log(`API ouvindo em ${host}:${porta}, último concurso ${ctx.resultados.at(-1)!.concurso}`));

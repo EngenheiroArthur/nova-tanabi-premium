@@ -20,7 +20,7 @@ if (-not $cf) { $cf = "${env:ProgramFiles(x86)}\cloudflared\cloudflared.exe" }
 $espera = 60
 while ($true) {
   Remove-Item "$raiz\logs\tunel.log", "$raiz\link.txt" -ErrorAction SilentlyContinue
-  $proc = Start-Process -PassThru -WindowStyle Hidden -FilePath $cf -ArgumentList "tunnel --no-autoupdate --url http://localhost:$($cfg.porta) --logfile `"$raiz\logs\tunel.log`" --metrics localhost:0 --label NovaTanabiPremium"
+  $proc = Start-Process -PassThru -WindowStyle Hidden -FilePath $cf -ArgumentList "tunnel --no-autoupdate --url http://127.0.0.1:$($cfg.porta) --logfile `"$raiz\logs\tunel.log`" --metrics localhost:0 --label NovaTanabiPremium"
   $ok = $false
   for ($i = 0; $i -lt 30 -and -not $proc.HasExited; $i++) {
     Start-Sleep -Seconds 2

@@ -30,4 +30,4 @@ Start-Sleep -Seconds 3
 if (-not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'jobs\\matrizes.ts' })) {
   Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\jobs\matrizes.ts`" `"$R\dados\matrizes`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\matrizes.log" -RedirectStandardError "$R\logs\matrizes-erros.log"
 }
-Write-Output (Invoke-WebRequest -UseBasicParsing "http://localhost:$($cfg.porta)/v1/saude").Content
+Write-Output (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$($cfg.porta)/v1/saude").Content
