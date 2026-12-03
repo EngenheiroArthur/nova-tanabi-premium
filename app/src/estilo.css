@@ -176,3 +176,10 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .itens{padding-left:22px;margin:8px 0}.itens li{margin-bottom:6px}.itens small{color:var(--mut)}
 .nav button{font-size:11.5px}
 .ajuda a.btn{text-decoration:none;display:inline-flex;align-items:center}.ajuda .aviso a{color:var(--g)}
+.uso h3 small{font-weight:400;color:var(--mut);font-size:13px}.uso h4{margin:16px 0 8px}
+.uso-numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.uso-numeros div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid}
+.uso-numeros b{font-size:26px;color:var(--g)}.uso-numeros small{color:var(--mut);font-size:12.5px}
+.uso-barra{display:grid;grid-template-columns:80px 1fr 44px;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.uso-barra i{display:block;height:12px;border-radius:6px;background:var(--p);min-width:4px}.uso-barra b{text-align:right}
+.uso-tabela{width:100%;border-collapse:collapse;font-size:14px}.uso-tabela th,.uso-tabela td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}.uso-tabela th{color:var(--mut);font-weight:600}

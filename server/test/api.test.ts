@@ -303,3 +303,19 @@ test('proteção: limites por aparelho, tentativas de código e cabeçalhos', as
     assert.notEqual((await ir('GET', '/%E0%A4%A', '7.7.7.7')).status, 500);
   } finally { ctx.convites.delete('TESTE-LIMITE'); s2.close(); }
 });
+
+test('contador de uso: anônimo, por dia, e resumo só para admin', async () => {
+  const { ContadorUso } = await import('../src/api/uso.ts');
+  const u = new ContadorUso();
+  const t = Date.parse('2026-12-03T15:00:00Z');
+  u.registrar('aparelho-aaaa1', null, 'painel', t);
+  u.registrar('aparelho-aaaa1', 'convite:NT-X', 'jogos', t);
+  u.registrar('aparelho-bbbb2', null, 'painel', t);
+  const r = u.resumo(t);
+  assert.deepEqual(r.dias[0], { dia: '2026-12-03', pessoas: 2, comCodigo: 1, aberturas: 3 });
+  assert.deepEqual(r.abas[0], { aba: 'painel', vezes: 2 });
+  assert.ok(!JSON.stringify((u as any).dias).includes('NT-X'));
+  assert.equal((await call('POST', '/v1/uso', { visitante: 'aparelho-cccc3', aba: 'painel' })).status, 200);
+  assert.equal((await call('POST', '/v1/uso', { visitante: 'x', aba: 'painel' })).status, 400);
+  assert.equal((await call('GET', '/v1/uso', undefined, `Bearer ${tok('usuario-comum')}`)).status, 403);
+});

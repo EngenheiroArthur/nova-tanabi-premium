@@ -21,10 +21,20 @@ const ICONES: Record<Aba, string> = {
 };
 const NOMES: Record<Aba, string> = { painel: 'Painel', pergunte: 'Pergunte', resultado: 'Conferir', estudos: 'Estudos', filtros: 'Filtros', jogos: 'Jogos', conta: 'Conta' };
 
+// identificador aleatório do aparelho, só para contar pessoas (não tem nome nem dado pessoal)
+const visitante = (() => {
+  try {
+    let v = localStorage.getItem('ntp-visitante');
+    if (!v) { v = crypto.randomUUID(); localStorage.setItem('ntp-visitante', v); }
+    return v;
+  } catch { return null; }
+})();
+
 export function App() {
   const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) as Aba) || 'painel');
   const [premium, setPremium] = useState(false);
   useEffect(() => { if (location.hash.slice(1) !== aba) location.hash = aba; window.scrollTo(0, 0); }, [aba]);
+  useEffect(() => { if (visitante) api.uso(visitante, aba).catch(() => {}); }, [aba]);
   useEffect(() => {
     const ao = () => { const h = location.hash.slice(1) as Aba; if (h in NOMES) setAba(h); };
     addEventListener('hashchange', ao); return () => removeEventListener('hashchange', ao);

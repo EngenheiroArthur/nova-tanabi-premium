@@ -1,6 +1,6 @@
 import { TermoTexto } from './Termo';
 import { useEffect, useState } from 'react';
-import { api, definirToken, temLogin } from '../api';
+import { api, definirToken, temLogin, type ResumoUso } from '../api';
 import { Aviso } from '../comum';
 
 const SUPORTE = 'lotericatanabi@gmail.com';
@@ -12,8 +12,9 @@ export function Conta({ premium }: { premium: boolean }) {
   const entrar = async () => {
     try { const r = await api.entrar(codigo); definirToken(r.token); location.reload(); } catch (e) { setErro((e as Error).message); }
   };
-  const [prazo, setPrazo] = useState<{ validoAte?: string; expirou?: boolean }>({});
-  useEffect(() => { if (temLogin()) api.conta().then(setPrazo).catch(() => {}); }, []);
+  const [prazo, setPrazo] = useState<{ validoAte?: string; expirou?: boolean; admin?: boolean }>({});
+  const [uso, setUso] = useState<ResumoUso | null>(null);
+  useEffect(() => { if (temLogin()) api.conta().then((c) => { setPrazo(c); if (c.admin) api.resumoUso().then(setUso).catch(() => {}); }).catch(() => {}); }, []);
   const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   // o manual em PDF fica em app/public/manual.pdf; enquanto não existir, o botão mostra "em breve"
   const [temManual, setTemManual] = useState(false);
@@ -40,6 +41,7 @@ export function Conta({ premium }: { premium: boolean }) {
           </>
         )}
       </div>
+      {uso && <AcessosApp uso={uso} />}
       <div className="card ajuda">
         <h3 style={{ marginTop: 0 }}>Ajuda</h3>
         <div className="row">
@@ -62,5 +64,32 @@ export function Conta({ premium }: { premium: boolean }) {
       <div className="card"><details className="termo"><summary>Termo de Uso</summary><TermoTexto /></details></div>
       <Aviso />
     </>
+  );
+}
+
+const NOME_ABA: Record<string, string> = { painel: 'Painel', pergunte: 'Pergunte', resultado: 'Conferir', estudos: 'Estudos', filtros: 'Filtros', jogos: 'Jogos', conta: 'Conta' };
+const diaCurto = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7);
+
+function AcessosApp({ uso }: { uso: ResumoUso }) {
+  const hoje = uso.dias.find((d) => d.dia === uso.hoje);
+  const maxAba = Math.max(1, ...uso.abas.map((a) => a.vezes));
+  return (
+    <div className="card uso">
+      <h3 style={{ marginTop: 0 }}>Acessos ao app <small>(só a administração vê)</small></h3>
+      <div className="uso-numeros">
+        <div><b>{hoje?.pessoas ?? 0}</b><small>pessoas hoje</small></div>
+        <div><b>{hoje?.comCodigo ?? 0}</b><small>com código hoje</small></div>
+        <div><b>{uso.pessoas7}</b><small>pessoas em 7 dias</small></div>
+        <div><b>{uso.pessoas30}</b><small>pessoas em 30 dias</small></div>
+      </div>
+      <h4>Telas mais usadas (30 dias)</h4>
+      {uso.abas.length ? uso.abas.map((a) => (
+        <div className="uso-barra" key={a.aba}><span>{NOME_ABA[a.aba] ?? a.aba}</span><i style={{ width: `${(a.vezes / maxAba) * 100}%` }} /><b>{a.vezes}</b></div>
+      )) : <p className="aviso">Ainda sem dados.</p>}
+      <h4>Por dia</h4>
+      <table className="uso-tabela"><thead><tr><th>Dia</th><th>Pessoas</th><th>Com código</th><th>Telas abertas</th></tr></thead>
+        <tbody>{uso.dias.slice(0, 14).map((d) => <tr key={d.dia}><td>{diaCurto(d.dia)}</td><td>{d.pessoas}</td><td>{d.comCodigo}</td><td>{d.aberturas}</td></tr>)}</tbody></table>
+      <p className="aviso" style={{ marginBottom: 0 }}>Contagem anônima: cada aparelho conta como uma pessoa por dia. Não guardamos nome, IP nem código.</p>
+    </div>
   );
 }

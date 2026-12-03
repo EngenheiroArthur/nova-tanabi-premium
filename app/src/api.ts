@@ -21,6 +21,7 @@ export interface Geral {
   quentes: { dezena: number; vezes: number }[]; frias: { dezena: number; vezes: number }[]; seguidas: { dezena: number; seguidas: number }[];
 }
 export interface RespostaPergunta { entendi: string; janela: number; itens: { dezenas: number[]; vezes: number; atraso: number; texto: string }[]; dezenas: number[]; avisos: string[]; exemplos: string[] }
+export interface ResumoUso { hoje: string; dias: { dia: string; pessoas: number; comCodigo: number; aberturas: number }[]; abas: { aba: string; vezes: number }[]; pessoas7: number; pessoas30: number }
 export interface Consulta { dezenas: number[]; concursos: number; vezes: number; esperado: number; ultimos: { janela: number; vezes: number }[]; atraso: number; maiorAtraso: number; intervaloMedio: number | null; ultimoConcurso: number | null }
 export interface Filtro { id: string; nome: string; cobertura: number | null; janela: number; ultimoPassou: boolean | null; liberado: boolean }
 export interface CorteFiltro { id: string; nome: string; descricao: string; reprovados: number; base: number }
@@ -54,11 +55,13 @@ export const api = {
   ultimo: () => req<Resultado>('GET', '/v1/resultados/ultimo'),
   painel: () => req<Geral>('GET', '/v1/painel'),
   pergunta: (texto: string) => req<RespostaPergunta>('POST', '/v1/pergunta', { texto }),
+  uso: (visitante: string, aba: string) => req<{ ok: boolean }>('POST', '/v1/uso', { visitante, aba }),
+  resumoUso: () => req<ResumoUso>('GET', '/v1/uso'),
   consulta: (dezenas: number[]) => req<Consulta>('POST', '/v1/consulta', { dezenas }),
   estudos: (janela: number | 'todos' = 15) => req<Painel>('GET', `/v1/estudos?janela=${janela}`),
   filtros: () => req<Filtro[]>('GET', '/v1/filtros'),
   entrar: (codigo: string) => req<{ token: string; nome: string; premium: boolean }>('POST', '/v1/entrar', { codigo }),
-  conta: () => req<{ id: string; premium: boolean; validoAte?: string; expirou?: boolean }>('GET', '/v1/conta'),
+  conta: () => req<{ id: string; premium: boolean; validoAte?: string; expirou?: boolean; admin?: boolean }>('GET', '/v1/conta'),
   jogos: (p: PedidoJogos) => req<RespostaJogos>('POST', '/v1/jogos', p),
   conferir: (jogos: number[][], concurso?: number) => req<{ concurso: number; resultado: number[]; acertos: number[] }>('POST', '/v1/conferir', { jogos, concurso }),
 };

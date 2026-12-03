@@ -12,6 +12,7 @@ import { juntas } from '../studies/juntas.ts';
 import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
 import { preparar, gerar, ErroPedido, type PedidoJogos, type RespostaJogos, type Plano } from './jogos.ts';
+import { ContadorUso, ABAS } from './uso.ts';
 import { perguntar, EXEMPLOS } from '../studies/pergunta.ts';
 import { consultar, geral } from '../studies/geral.ts';
 import { venceu, type Contexto } from './contexto.ts';
@@ -28,6 +29,8 @@ export interface Config {
   pastaApp?: string;
   /** onde guardar as matrizes reduzidas já calculadas */
   pastaMatrizes?: string;
+  /** arquivo do contador de uso anônimo (sem ele, conta só em memória) */
+  arquivoUso?: string;
   /** limites contra abuso (padrão: LIMITES_PADRAO) */
   limites?: Partial<Limites>;
 }
@@ -80,6 +83,8 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
   const errosGeral = new Limitador(lim.errosLoginGeral, 15 * 60_000);
   setInterval(() => { porIp.faxina(); pesadas.faxina(); errosIp.faxina(); errosGeral.faxina(); }, 5 * 60_000).unref();
   let geracoes = 0;
+  const uso = new ContadorUso(cfg.arquivoUso);
+  const ehAdmin = (u: Usuario | null) => !!u && u.id.startsWith('convite:') && !!ctx().convites.get(u.id.slice(8))?.admin;
   const muitos = (espera: number) => new ErroHttp(429, 'Muitos pedidos seguidos. Espere um pouco e tente de novo.', espera);
 
   const usuario = (req: IncomingMessage, obrigatorio: boolean): Usuario | null => {
@@ -169,10 +174,22 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         const token = assinarToken({ sub: `convite:${conv.codigo.trim().toUpperCase()}`, nome: conv.nome, exp: Math.floor(Date.now() / 1000) + 30 * 86400 }, cfg.segredoToken);
         return responder(res, 200, { token, nome: conv.nome, premium: conv.premium, validoAte: conv.validoAte });
       }
+      case 'POST /v1/uso': {
+        const { visitante, aba } = await lerJson(req);
+        if (typeof visitante !== 'string' || !/^[a-z0-9-]{8,64}$/i.test(visitante) || !(ABAS as readonly string[]).includes(aba)) throw new ErroHttp(400, 'pedido inválido');
+        let u: Usuario | null = null;
+        try { u = usuario(req, false); } catch { /* token velho: conta como visitante */ }
+        uso.registrar(visitante, u?.id ?? null, aba);
+        return responder(res, 200, { ok: true });
+      }
+      case 'GET /v1/uso': {
+        if (!ehAdmin(usuario(req, true))) throw new ErroHttp(403, 'só para a administração');
+        return responder(res, 200, uso.resumo());
+      }
       case 'GET /v1/conta': {
         const u = usuario(req, true)!;
         const conv = u.id.startsWith('convite:') ? c.convites.get(u.id.slice(8)) : undefined;
-        return responder(res, 200, { id: u.id, premium: plano(u).premium, validoAte: conv?.premium ? conv.validoAte : undefined, expirou: conv ? venceu(conv) : false });
+        return responder(res, 200, { id: u.id, admin: ehAdmin(u), premium: plano(u).premium, validoAte: conv?.premium ? conv.validoAte : undefined, expirou: conv ? venceu(conv) : false });
       }
       case 'POST /v1/jogos': {
         const u = usuario(req, true)!;

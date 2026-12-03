@@ -22,6 +22,8 @@ export interface Contexto {
 
 export interface Convite {
   codigo: string; nome: string; premium: boolean;
+  /** pode ver o contador de uso do app */
+  admin?: boolean;
   /** teste com prazo: data/hora ISO; depois dela o código não entra mais e o Premium vira Grátis */
   validoAte?: string;
 }
