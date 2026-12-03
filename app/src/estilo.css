@@ -190,3 +190,14 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .premio-faixas{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.premio-faixas td{padding:4px 2px;border-bottom:1px solid var(--line)}.premio-faixas td:last-child{text-align:right;font-weight:700}
 @media(min-width:760px){.premio{grid-template-columns:1.4fr 1fr;align-items:center}.premio .aviso{grid-column:1/-1}}
 .premio-faixas td,.premio-faixas th{white-space:nowrap}.premio-faixas th{text-align:left;color:var(--mut);font-weight:600;font-size:12.5px;padding:2px}.premio-faixas th:last-child{text-align:right}
+.dezenas-area{display:grid;gap:16px}
+@media(min-width:760px){.dezenas-area{grid-template-columns:minmax(0,360px) minmax(240px,320px);align-items:start}}
+.painel-num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.painel-num-tit{color:var(--g)}
+.passo-num{display:grid;grid-template-columns:1fr 44px 48px 44px;align-items:center;gap:6px}
+.passo-num button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-size:22px;font-weight:700}
+.passo-num button:disabled{opacity:.35}
+.passo-num output{text-align:center;font-size:22px;font-weight:800}
+.painel-num-info{color:var(--mut);font-size:13px}
+.ball.travada{opacity:.15;cursor:not-allowed}
+@media(min-width:900px){.nav{background:rgba(22,3,40,.96);z-index:4;max-width:none;padding:0 max(0px,calc((100% - 980px)/2));border-bottom:1px solid var(--line)}}
