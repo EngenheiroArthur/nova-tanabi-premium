@@ -91,7 +91,7 @@ export function responder(hist: Uint32Array, pedido: Pedido): RespostaPergunta {
     for (let i = 0; i < n; i++) { visto |= hist[i]; if (visto === (1 << 25) - 1 && i < n - 1) { visto = 0; ini = i + 1; } }
     const faltam = permitidas.filter((d) => !(visto & B(d)));
     const itens = faltam.map((d) => ({ dezenas: [d], vezes: 0, atraso: atrasoDe(hist, B(d)), texto: '' }));
-    itens.forEach((it) => (it.texto = `${it.atraso} concursos sem sair`));
+    itens.forEach((it) => (it.texto = `${it.atraso} ${it.atraso === 1 ? "concurso" : "concursos"} sem sair`));
     const fechou = visto === (1 << 25) - 1;
     return { entendi: fechou ? 'Dezenas que faltam para fechar o ciclo' : `Dezenas que ainda faltam para fechar o ciclo atual (começou há ${n - ini} concursos)`, janela: n - ini, itens, dezenas: faltam, avisos: faltam.length ? avisos : [...avisos, 'O ciclo fechou no último concurso: todas as 25 já saíram. Um novo ciclo começa no próximo sorteio.'] };
   }
@@ -101,7 +101,7 @@ export function responder(hist: Uint32Array, pedido: Pedido): RespostaPergunta {
     return { entendi: `${pedido.quantidade} dezenas${qual ? ` ${qual}` : ''} do último concurso${semTxt}`, janela: 1, itens: u.map((d) => ({ dezenas: [d], vezes: 1, atraso: 0, texto: 'saiu no último' })), dezenas: u, avisos };
   }
 
-  if (k > 1 && janela > 600 && k > 3) { janela = 600; avisos.push('Para quadras e quinas olho no máximo os últimos 600 concursos.'); }
+  if (k > 1 && janela > 600 && k > 3) { janela = 600; avisos.push('Para quadras e quinas, analiso no máximo os últimos 600 concursos.'); }
   const lista: Item[] = [];
   const c = permitidas.slice(0, k).map((_, i) => i);
   if (permitidas.length >= k) while (true) {
@@ -119,7 +119,7 @@ export function responder(hist: Uint32Array, pedido: Pedido): RespostaPergunta {
   else if (criterio === 'menos') lista.sort((a, b) => a.vezes - b.vezes);
   else lista.sort((a, b) => b.vezes - a.vezes);
   const itens = lista.slice(0, pedido.quantidade);
-  for (const it of itens) it.texto = criterio === 'atraso' ? (it.atraso >= n ? 'nunca saiu' : it.atraso === 0 ? 'saiu no último' : `${it.atraso} concursos sem sair`) : `saiu ${it.vezes} de ${janela}`;
+  for (const it of itens) it.texto = criterio === 'atraso' ? (it.atraso >= n ? 'nunca saiu' : it.atraso === 0 ? 'saiu no último' : `${it.atraso} ${it.atraso === 1 ? "concurso" : "concursos"} sem sair`) : `saiu ${it.vezes} de ${janela}`;
   if (itens.length < pedido.quantidade) avisos.push(`Com essas condições só existem ${itens.length} ${k === 1 ? 'dezenas' : GRUPOS[k]}.`);
   const tipo = criterio === 'atraso' ? 'mais atrasad' + (k === 1 || k === 4 || k === 5 ? 'as' : 'os') : criterio === 'menos' ? (k === 1 ? 'mais fracas (que menos saíram)' : 'que menos saíram juntas') : (k === 1 ? 'mais fortes (que mais saíram)' : 'que mais saíram juntas');
   const q = pedido.quantidade;

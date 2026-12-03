@@ -32,12 +32,12 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
       <h1>Estatística e dados</h1>
       <p className="sub">Até o concurso {p.concurso}.{premium ? '' : ' Os últimos 5 concursos são grátis; as outras opções são do Premium.'}</p>
       <div className="grid" style={{ marginBottom: 14 }}>
-        <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das dezenas nº {p.ciclo.numero}</small><div>{p.ciclo.fechouAgora ? <b>Fechou neste concurso</b> : <>Faltam <Mini nums={p.ciclo.faltam} on={p.ciclo.faltam} /></>}</div><small className="aviso">{p.ciclo.concursos} concursos no ciclo</small></div>
-        <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das ausentes nº {p.cicloAusentes.numero}</small><div>{p.cicloAusentes.fechouAgora ? <b>Fechou neste concurso</b> : <>Faltam <Mini nums={p.cicloAusentes.faltam} on={p.cicloAusentes.faltam} /></>}</div><small className="aviso">{p.cicloAusentes.concursos} concursos no ciclo</small></div>
+        <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das dezenas nº {p.ciclo.numero}</small><div>{p.ciclo.fechouAgora ? <b>Fechou neste concurso</b> : <>{p.ciclo.faltam.length === 1 ? 'Falta' : 'Faltam'} <Mini nums={p.ciclo.faltam} on={p.ciclo.faltam} /></>}</div><small className="aviso">{p.ciclo.concursos} {p.ciclo.concursos === 1 ? 'concurso' : 'concursos'} no ciclo</small></div>
+        <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das ausentes nº {p.cicloAusentes.numero}</small><div>{p.cicloAusentes.fechouAgora ? <b>Fechou neste concurso</b> : <>{p.cicloAusentes.faltam.length === 1 ? 'Falta' : 'Faltam'} <Mini nums={p.cicloAusentes.faltam} on={p.cicloAusentes.faltam} /></>}</div><small className="aviso">{p.cicloAusentes.concursos} {p.cicloAusentes.concursos === 1 ? 'concurso' : 'concursos'} no ciclo</small></div>
         <div className="card" style={{ margin: 0 }}><small className="aviso">Repetidas do anterior</small><div className="big">{p.repetidas ?? '—'}</div></div>
         <div className="card inverso" style={{ margin: 0 }}>
           <small className="aviso">Ciclo inverso</small>
-          <div>Faltam <Mini nums={p.cicloInverso.faltam} on={p.cicloInverso.faltam} /></div>
+          <div>{p.cicloInverso.faltam.length === 1 ? 'Falta' : 'Faltam'} <Mini nums={p.cicloInverso.faltam} on={p.cicloInverso.faltam} /></div>
           <small className="aviso">Se {p.cicloInverso.faltam.length === 1 ? 'esta dezena sair' : 'estas dezenas saírem'}, fecha um ciclo iniciado no concurso {p.cicloInverso.inicio}, hoje com {p.cicloInverso.concursos} {p.cicloInverso.concursos === 1 ? 'concurso' : 'concursos'}.</small>
         </div>
       </div>

@@ -43,7 +43,7 @@ export function EnviarCaixa({ jogos }: { jogos: number[][] }) {
     if (!r) { setTemExt(false); setAjuda(true); return; }
     if (!r.ok) { setMsg('Nenhum jogo válido para enviar (cada jogo precisa ter de 15 a 20 dezenas).'); return; }
     window.open(URL_LOTOFACIL, '_blank', 'noopener');
-    setMsg(`${r.qtd!.toLocaleString('pt-BR')} jogo(s) entregues à extensão${r.recusados ? ` (${r.recusados} ignorado(s))` : ''}. Na aba da CAIXA que abriu: entre na sua conta, abra a Lotofácil e clique em "Colocar no carrinho" no quadro da Nova Tanabi. Depois confira o carrinho e pague no próprio site da CAIXA.`);
+    setMsg(`${r.qtd!.toLocaleString('pt-BR')} ${r.qtd === 1 ? 'jogo entregue' : 'jogos entregues'} à extensão${r.recusados ? ` (${r.recusados} ${r.recusados === 1 ? 'ignorado' : 'ignorados'})` : ''}. Na aba da CAIXA que abriu: entre na sua conta, abra a Lotofácil e clique em "Colocar no carrinho" no quadro da Nova Tanabi. Depois confira o carrinho e pague no próprio site da CAIXA.`);
   };
 
   return (
@@ -63,10 +63,10 @@ export function EnviarCaixa({ jogos }: { jogos: number[][] }) {
         <div className="aviso" style={{ marginTop: 8 }}>
           {!temExt && <p className="erro">A extensão Nova Tanabi não foi encontrada neste navegador.</p>}
           {ehCelular() ? (
-            <p>No celular e no tablet, os navegadores não aceitam esta extensão (só o Firefox para Android). Pelo celular, use <b>Baixar jogos (.txt)</b> e envie pelo computador, ou leve os volantes impressos à lotérica.</p>
+            <p>No celular e no tablet, os navegadores não aceitam esta extensão (a exceção é o Firefox para Android). Pelo celular, use <b>Baixar jogos (.txt)</b> e envie pelo computador, ou leve os volantes impressos à lotérica.</p>
           ) : (
             <ol style={{ paddingLeft: 18, margin: '6px 0' }}>
-              <li>Instale a extensão <b>Nova Tanabi Premium - Enviar ao carrinho</b> no Chrome, Edge ou Firefox do computador (peça o arquivo à Lotérica Nova Tanabi enquanto ela não está nas lojas).</li>
+              <li>Instale a extensão <b>Nova Tanabi Premium - Enviar ao carrinho</b> no Chrome, Edge ou Firefox do computador (peça o arquivo à Lotérica Nova Tanabi enquanto a extensão não estiver nas lojas).</li>
               <li>Volte aqui e toque em <b>Enviar ao carrinho da CAIXA</b>.</li>
               <li>Na aba da CAIXA, entre na sua conta e clique em <b>Colocar no carrinho</b> no quadro roxo da Nova Tanabi.</li>
               <li>Confira o carrinho e pague no site da CAIXA.</li>

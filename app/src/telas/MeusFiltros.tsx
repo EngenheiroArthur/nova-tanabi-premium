@@ -14,7 +14,7 @@ export function MeusFiltros({ jogos, aplicar }: { jogos: number[][]; aplicar: (l
   const ativos = Object.keys(cfg).length;
   return (
     <details className="meus-filtros" open>
-      <summary>🛠️ Meus filtros <small>(regras suas, separadas das Pedras)</small></summary>
+      <summary>🛠️ Meus filtros <small>(suas próprias regras, separadas das Pedras)</small></summary>
       <p className="aviso">Corte a lista com regras simples que você escolhe. Isso não mexe nas Pedras Preciosas nem nos Reis: é um corte a mais, só seu.</p>
       {CAMPOS.map((c) => {
         const r = cfg[c.id];
@@ -29,7 +29,7 @@ export function MeusFiltros({ jogos, aplicar }: { jogos: number[][]; aplicar: (l
         <span>{ativos ? <>Passam <b>{passam.length.toLocaleString('pt-BR')}</b> de {jogos.length.toLocaleString('pt-BR')} jogos</> : 'Ligue uma regra para ver quantos jogos passam.'}</span>
         <button className="btn" disabled={!ativos || !passam.length || passam.length === jogos.length} onClick={() => aplicar(passam)}>Aplicar meus filtros</button>
       </div>
-      {ativos > 0 && passam.length === 0 && <p className="erro">Nenhum jogo passa com essas regras. Abra mais as faixas.</p>}
+      {ativos > 0 && passam.length === 0 && <p className="erro">Nenhum jogo passa com essas regras. Amplie as faixas.</p>}
     </details>
   );
 }

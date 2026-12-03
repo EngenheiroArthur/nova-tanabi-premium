@@ -17,7 +17,7 @@ export function VerificarGarantia({ jogos, escolhidas, fixas, usarCompleto }: Pr
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jogos, escolhidas.join(','), fixas.join(',')]);
-  const comFixas = f > 0 ? ` (com as ${f} fixas saindo)` : '';
+  const comFixas = f > 0 ? ` (com as ${f} fixas sorteadas)` : '';
   return (
     <section className="garantia">
       <h3>🔍 O que estes jogos garantem</h3>

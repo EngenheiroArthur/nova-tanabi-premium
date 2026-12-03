@@ -112,7 +112,7 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
             <p className="ciclo-grande">FECHOU no concurso {g.concurso}<small>Saíram as 25 dezenas em {ci.concursos} concursos. O ciclo {ci.numero + 1} começa no próximo sorteio.</small></p>
           ) : (
             <>
-              <p className="ciclo-grande">Faltam {ci.faltam.length} {ci.faltam.length === 1 ? 'dezena' : 'dezenas'}<small>{ci.concursos} {ci.concursos === 1 ? 'concurso' : 'concursos'} neste ciclo · um ciclo costuma fechar em {n1(ci.media)}</small></p>
+              <p className="ciclo-grande">{ci.faltam.length === 1 ? 'Falta' : 'Faltam'} {ci.faltam.length} {ci.faltam.length === 1 ? 'dezena' : 'dezenas'}<small>{ci.concursos} {ci.concursos === 1 ? 'concurso' : 'concursos'} neste ciclo · um ciclo costuma fechar em {n1(ci.media)} concursos</small></p>
               <div className="row">{ci.faltam.map((f) => <span key={f.dezena} className="falta"><b>{p2(f.dezena)}</b><small>{f.atraso} sem sair</small></span>)}</div>
             </>
           )}
@@ -123,7 +123,7 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
           <small className="aviso">Duração dos últimos ciclos (em concursos){ci.fechouAgora ? '' : '; a barra dourada é o ciclo de agora'}.</small>
           <div className="inverso-linha">
             <b>Ciclo inverso</b>
-            <span>Faltam <Mini nums={g.inverso.faltam} on={g.inverso.faltam} /></span>
+            <span>{g.inverso.faltam.length === 1 ? 'Falta' : 'Faltam'} <Mini nums={g.inverso.faltam} on={g.inverso.faltam} /></span>
             <small className="aviso">Contando do último concurso para trás: se {g.inverso.faltam.length === 1 ? 'esta dezena sair' : 'estas dezenas saírem'}, fecha um ciclo iniciado no concurso {g.inverso.inicio} ({g.inverso.concursos} concursos).</small>
           </div>
         </div>
@@ -131,7 +131,7 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
 
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Minha combinação ainda está atrasada?</h3>
-        <p className="aviso" style={{ marginTop: 0 }}>Toque em 1 a 15 dezenas (uma dupla, um trio, as suas da sorte) e veja há quantos concursos elas não saem juntas.</p>
+        <p className="aviso" style={{ marginTop: 0 }}>Toque em 1 a 15 dezenas (uma dupla, um trio, as suas dezenas da sorte) e veja há quantos concursos elas não saem juntas.</p>
         <div className="balls">{Array.from({ length: 25 }, (_, i) => i + 1).map((n) => <button key={n} className={`ball ${escolha.includes(n) ? 'fixa' : ''}`} aria-pressed={escolha.includes(n)} onClick={() => alternar(n)}>{p2(n)}</button>)}</div>
         <div className="row" style={{ marginTop: 10 }}>
           <button className="btn" disabled={!escolha.length} onClick={consultar}>Consultar {escolha.length ? nomeTam(escolha.length).toLowerCase() : ''}</button>
@@ -144,7 +144,7 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
       {lista.length > 0 && (
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Combinações que eu acompanho</h3>
-          <p className="aviso" style={{ marginTop: 0 }}>Ficam salvas neste celular ou computador e se atualizam a cada sorteio. Se você limpar o navegador, elas serão excluídas também, e em outro aparelho elas não aparecem.</p>
+          <p className="aviso" style={{ marginTop: 0 }}>Ficam salvas neste celular ou computador e se atualizam a cada sorteio. Se você limpar o navegador, elas serão excluídas também, e em outro aparelho elas não aparecerão.</p>
           {lista.map((d) => acomp[chave(d)]
             ? <CartaoConsulta key={chave(d)} c={acomp[chave(d)]} remover={() => mudarLista(lista.filter((x) => chave(x) !== chave(d)))} />
             : <p key={chave(d)} className="aviso">Carregando {d.map(p2).join(' ')}…</p>)}

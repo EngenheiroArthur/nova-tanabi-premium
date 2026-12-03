@@ -49,7 +49,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const k = 15 - fixas.length;
   const completo = fixas.length <= 15 ? comb(variaveis.length, k) : 0;
   const problema = fixas.length > 15 ? 'No máximo 15 fixas.'
-    : fixas.length + variaveis.length < 15 ? `Faltam ${15 - fixas.length - variaveis.length} dezenas: escolha pelo menos 15 no total.` : '';
+    : fixas.length + variaveis.length < 15 ? `${15 - fixas.length - variaveis.length === 1 ? 'Falta 1 dezena' : `Faltam ${15 - fixas.length - variaveis.length} dezenas`}: escolha pelo menos 15 no total.` : '';
   // painel numérico: quantas dezenas jogar e quantas fixas; com ele ligado, as bolinhas travam no limite
   const [meta, setMeta] = useState<{ total: number; fixas: number } | null>(null);
   const [manter, setManter] = useState(true);
@@ -90,14 +90,14 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         if (modo === 1) fx++; else if (e === 1) fx--;
         n[d - 1] = modo;
       }
-      setAvisoPainel(pulou ? `${pulou} ${pulou === 1 ? 'dezena' : 'dezenas'} (${nome}) ficaram de fora por causa do limite do painel.` : '');
+      setAvisoPainel(pulou ? `${pulou} ${pulou === 1 ? 'dezena' : 'dezenas'} (${nome}) ${pulou === 1 ? 'ficou' : 'ficaram'} de fora por causa do limite do painel.` : '');
       return n;
     });
   };
   const atalhoEstatistica = async (tipo: 'atrasadas' | 'fortes' | 'fracas') => {
     setCarregandoAtalho(tipo);
     try {
-      const frase = tipo === 'atrasadas' ? `${qtdAtalho} dezenas mais atrasadas` : `${qtdAtalho} dezenas ${tipo} dos ultimos 25 concursos`;
+      const frase = tipo === 'atrasadas' ? `${qtdAtalho} dezenas mais atrasadas` : `${qtdAtalho} dezenas ${tipo} dos últimos 25 concursos`;
       const r = await api.pergunta(frase);
       marcarLista(r.itens.map((it) => it.dezenas[0]), tipo === 'atrasadas' ? 'atrasadas' : tipo === 'fortes' ? 'quentes' : 'frias');
     } catch (e) { setAvisoPainel((e as Error).message); }
@@ -208,7 +208,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             <button aria-pressed={modo === 2} onClick={() => setModo(2)}>Variável</button>
             <button aria-pressed={modo === 0} onClick={() => setModo(0)}>Tirar</button>
           </div>
-          <button className="btn alt" onClick={() => setCartao(Array(25).fill(2))}>Todas variáveis</button>
+          <button className="btn alt" onClick={() => setCartao(Array(25).fill(2))}>Todas como variáveis</button>
           <button className="btn alt" onClick={() => setCartao(Array(25).fill(0))}>Limpar</button>
         </div>
         <div className="dezenas-area">
@@ -241,7 +241,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         </div>
         <div className="atalhos">
           <b className="painel-num-tit">Atalhos de marcação</b>
-          <small className="painel-num-info">Marcam como <b>{modo === 1 ? 'fixa' : modo === 2 ? 'variável' : 'tirada'}</b> (o modo escolhido acima).</small>
+          <small className="painel-num-info">Os atalhos marcam como <b>{modo === 1 ? 'fixa' : modo === 2 ? 'variável' : 'tirada'}</b> (o modo escolhido acima).</small>
           <div className="row">
             <div className="passo-num mini-passo"><button aria-label="menos" disabled={qtdAtalho <= 1} onClick={() => setQtdAtalho((q) => q - 1)}>−</button><output>{qtdAtalho}</output><button aria-label="mais" disabled={qtdAtalho >= 15} onClick={() => setQtdAtalho((q) => q + 1)}>+</button></div>
             {([['atrasadas', '⏳ Mais atrasadas'], ['fortes', '🔥 Mais quentes (25)'], ['fracas', '❄️ Mais frias (25)']] as const).map(([tipo, rotulo]) => (
@@ -252,7 +252,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           <div className="finais" role="group" aria-label="Marcar pelo final"><span>Pelo final:</span>{Array.from({ length: 10 }, (_, f) => <button key={f} className="chip-final" onClick={() => marcarLista(Array.from({ length: 25 }, (_, i) => i + 1).filter((d) => d % 10 === f), `final ${f}`)}>{f}</button>)}</div>
         </div>
         <p className="resumo"><b>{fixas.length}</b> fixas + <b>{variaveis.length}</b> variáveis = <b>{fixas.length + variaveis.length}</b> dezenas</p>
-        {!problema && completo > 0 && <p className="custo-vivo">Fechamento completo: <b>{fmt(completo)} {completo === 1 ? 'jogo' : 'jogos'}</b> = <b>{reais(custo(completo))}</b>{completo > 1 && <small> (reduzido e corte com as Pedras deixam bem mais barato)</small>}</p>}
+        {!problema && completo > 0 && <p className="custo-vivo">Fechamento completo: <b>{fmt(completo)} {completo === 1 ? 'jogo' : 'jogos'}</b> = <b>{reais(custo(completo))}</b>{completo > 1 && <small> (o fechamento reduzido e o corte com as Pedras deixam bem mais barato)</small>}</p>}
         {problema ? <p className="erro">{problema}</p> : <p className="aviso">{fixas.length + variaveis.length === 15 ? 'Uma aposta simples com estas 15 dezenas.' : `Cada jogo leva as ${fixas.length} fixas e mais ${k} das ${variaveis.length} variáveis.`}</p>}
         {coroa.length > 0 && <p className="aviso">Filtro Coroa tirou {coroa.map(p2).join(' ')}. <button className="link" onClick={() => { setCartao((c) => c.map((e, i) => (coroa.includes(i + 1) && e === 0 ? 2 : e))); setCoroa([]); }}>Desfazer</button></p>}
         <FiltroCoroa variaveis={variaveis} tirar={(ds) => { setCartao((c) => c.map((e, i) => (ds.includes(i + 1) && e === 2 ? 0 : e))); setCoroa((o) => [...new Set([...o, ...ds])].sort((a, b) => a - b)); }} />
@@ -276,7 +276,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             <label>se acertar <select value={sobCond} onChange={(e) => setSobCond(Number(e.target.value))}>{[11, 12, 13, 14, 15].filter((v) => v >= sobGar).map((v) => <option key={v} value={v}>{v}</option>)}</select> entre as minhas {marcadas}</label>
           </div>
           <button className="btn" disabled={!premium || !!problema || marcadas > 20 || sobProg !== null} onClick={gerarSob}>{sobProg !== null ? `Montando… ${Math.round(sobProg * 100)}%` : 'Gerar sob medida'}</button>
-          {marcadas > 20 && <small className="erro">Para garantia sob medida use no máximo 20 dezenas.</small>}
+          {marcadas > 20 && <small className="erro">Para a garantia sob medida, use no máximo 20 dezenas.</small>}
         </details>
       </div>
       <div className="card">
@@ -329,7 +329,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           {!res.premium && res.truncado && <p className="aviso">No plano grátis você recebe 15 jogos sorteados entre os aprovados. <button className="btn alt" onClick={irConta}>Ver o Premium</button></p>}
           {res.premium && res.total > 1 && (
             <div className="cortar">
-              <b>Quantos jogos vai apostar?</b>
+              <b>Quantos jogos você vai apostar?</b>
               <div className="row">
                 <input type="number" inputMode="numeric" min={1} max={maxQ} placeholder={`ex.: ${Math.max(1, Math.min(maxQ, Math.round(res.total * 0.8)))}`} value={qtd} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade de jogos para sortear" />
                 <button className="btn" disabled={!qtdOk || sorteando} onClick={cortar}>{sorteando ? 'Escolhendo…' : comoEscolher === 'inteligente' && !res.truncado ? 'Escolher' : 'Sortear'}</button>
@@ -377,7 +377,7 @@ function Equalizador({ jogos }: { jogos: number[][] }) {
     <section className="equalizador">
       <h3>⚖️ Equalizador: quantas vezes cada dezena aparece nos seus jogos</h3>
       <div className="eq-barras">{f.slice(1).map((v, i) => <div key={i} title={`${i + 1}: ${v} vezes`}><span style={{ height: `${(v / max) * 100}%` }} className={v === 0 ? 'zero' : ''} /><small>{String(i + 1).padStart(2, '0')}</small></div>)}</div>
-      <small className="aviso">Entre as dezenas usadas, a que menos aparece está em {min} jogos e a que mais aparece, em {max}. Quanto mais parecidas as barras, mais equilibrados os jogos. A escolha 🧠 Inteligente busca isso.</small>
+      <small className="aviso">Entre as dezenas usadas, a que menos aparece está em {min} {min === 1 ? 'jogo' : 'jogos'} e a que mais aparece, em {max}. Quanto mais parecidas as barras, mais equilibrados os jogos. A escolha 🧠 Inteligente busca isso.</small>
     </section>
   );
 }
