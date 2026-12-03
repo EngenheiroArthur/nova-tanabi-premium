@@ -213,6 +213,11 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         if (fixas.length > 15 || fixas.length + variaveis.length < 15) throw new ErroHttp(400, 'escolha de 15 a 25 dezenas, com no máximo 15 fixas');
         return responder(res, 200, analisar(c.hist, fixas, variaveis));
       }
+      case 'GET /v1/historico': {
+        // últimos concursos (dado público), para o app simular apostas no próprio aparelho
+        const n = Math.min(500, Math.max(1, Number(url.searchParams.get('ultimos') ?? 50) || 50));
+        return responder(res, 200, c.resultados.slice(-n).map((r) => ({ concurso: r.concurso, data: r.data, dezenas: r.dezenas })));
+      }
       case 'POST /v1/conferir': {
         const pl = plano(usuario(req, false));
         const corpo = await lerJson(req);

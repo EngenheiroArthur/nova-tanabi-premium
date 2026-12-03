@@ -12,7 +12,8 @@ const MATRIZES = [
   { id: '15', nome: 'Fechamento completo', desc: 'Todas as combinações. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz 15 pontos.', premium: false },
   { id: 'colo', nome: 'Fechamento reduzido', desc: 'Bem menos jogos. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz pelo menos 14 pontos.', premium: true },
 ] as const;
-const comb = (n: number, k: number) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return Math.round(r); };
+import { comb, custo, reais, sugestoesOrcamento, PRECO_APOSTA } from '../aposta';
+import { Simular } from './Simular';
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 // tolerância = quantos filtros Pedras Preciosas um jogo pode reprovar e continuar
 const NIVEIS = [
@@ -50,6 +51,9 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [meta, setMeta] = useState<{ total: number; fixas: number } | null>(null);
   const [manter, setManter] = useState(true);
   const [avisoPainel, setAvisoPainel] = useState('');
+  const [bolso, setBolso] = useState('');
+  const valorBolso = Number(bolso.replace(',', '.')) || 0;
+  const sugestoes = valorBolso > 0 ? sugestoesOrcamento(valorBolso) : [];
   const marcadas = fixas.length + variaveis.length;
   const lotado = !!meta && marcadas >= meta.total;
   const toque = (i: number) => {
@@ -167,6 +171,15 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             </div>
           ))}
           <small className="painel-num-info">{meta ? `Marcadas: ${marcadas} de ${meta.total} · fixas ${fixas.length} de ${meta.fixas}` : 'Use os botões para travar quantas dezenas e fixas você quer.'}</small>
+          <div className="bolso">
+            <label htmlFor="bolso">💰 Quanto quer gastar? (R$)</label>
+            <input id="bolso" type="number" inputMode="decimal" min={PRECO_APOSTA} step="any" placeholder="ex.: 50" value={bolso} onChange={(e) => setBolso(e.target.value)} />
+            {valorBolso > 0 && (sugestoes.length ? <div className="sugestoes">{sugestoes.map((g) => (
+              <button key={g.total} className="sugestao" onClick={() => { setMeta({ total: g.total, fixas: g.fixas }); setMatriz('15'); setUsarFiltros(false); setAvisoPainel(''); }}>
+                <b>{g.total} dezenas{g.fixas ? `, ${g.fixas} fixas` : ''}</b><small>{fmt(g.jogos)} {g.jogos === 1 ? 'jogo' : 'jogos'} · {reais(g.custo)}</small>
+              </button>))}<small className="painel-num-info">Toque numa opção: o painel trava nela. Depois marque as dezenas ou toque em Sortear.</small></div>
+              : <small className="erro">Com {reais(valorBolso)} não dá uma aposta ({reais(PRECO_APOSTA)} cada).</small>)}
+          </div>
           <label className="check"><input type="checkbox" checked={manter} onChange={(e) => setManter(e.target.checked)} /> Manter as que já marquei</label>
           <button className="btn" onClick={sortearDezenas}>🎲 Sortear as dezenas</button>
           {meta && <button className="link" onClick={() => { setMeta(null); setAvisoPainel(''); }}>Tirar o limite</button>}
@@ -174,6 +187,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         </div>
         </div>
         <p className="resumo"><b>{fixas.length}</b> fixas + <b>{variaveis.length}</b> variáveis = <b>{fixas.length + variaveis.length}</b> dezenas</p>
+        {!problema && completo > 0 && <p className="custo-vivo">Fechamento completo: <b>{fmt(completo)} {completo === 1 ? 'jogo' : 'jogos'}</b> = <b>{reais(custo(completo))}</b>{completo > 1 && <small> (reduzido e corte com as Pedras deixam bem mais barato)</small>}</p>}
         {problema ? <p className="erro">{problema}</p> : <p className="aviso">{fixas.length + variaveis.length === 15 ? 'Uma aposta simples com estas 15 dezenas.' : `Cada jogo leva as ${fixas.length} fixas e mais ${k} das ${variaveis.length} variáveis.`}</p>}
         {coroa.length > 0 && <p className="aviso">Filtro Coroa tirou {coroa.map(p2).join(' ')}. <button className="link" onClick={() => { setCartao((c) => c.map((e, i) => (coroa.includes(i + 1) && e === 0 ? 2 : e))); setCoroa([]); }}>Desfazer</button></p>}
         <FiltroCoroa variaveis={variaveis} tirar={(ds) => { setCartao((c) => c.map((e, i) => (ds.includes(i + 1) && e === 2 ? 0 : e))); setCoroa((o) => [...new Set([...o, ...ds])].sort((a, b) => a - b)); }} />
@@ -250,7 +264,8 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
               <p className="aviso">{parcial ? `Ficaram ${lista.length.toLocaleString('pt-BR')} jogos sorteados ao acaso entre os ${res.total.toLocaleString('pt-BR')} aprovados. Toque em Sortear de novo para outro sorteio.` : res.truncado ? `Para imprimir tudo, o limite é ${res.jogos.length.toLocaleString('pt-BR')} jogos por vez.` : 'Usando o fechamento completo.'}</p>
             </div>
           )}
-          {lista.length > 0 && <div className="row" style={{ marginTop: 8 }}><span className="aviso">{lista.length.toLocaleString('pt-BR')} jogos escolhidos</span><button className="btn alt" onClick={copiar}>Copiar</button></div>}
+          {lista.length > 0 && <div className="row" style={{ marginTop: 8 }}><span className="aviso">{lista.length.toLocaleString('pt-BR')} jogos escolhidos · custo {reais(custo(lista.length))}</span><button className="btn alt" onClick={copiar}>Copiar</button></div>}
+          {lista.length > 0 && <Simular jogos={lista} />}
           <div className="jogos">{lista.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div>
           {lista.length > 500 && <p className="aviso">Mostrando os 500 primeiros na tela; copiar e imprimir usam todos.</p>}
         </div>

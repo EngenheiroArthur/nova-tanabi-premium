@@ -332,3 +332,11 @@ test('premio: lê ganhadores, acumulado e estimativa da resposta da CAIXA', asyn
   assert.deepEqual(p.locais, ['Internet (canal eletrônico)']);
   assert.equal(premioDe({ ...j, acumulado: true, listaRateioPremio: [{ descricaoFaixa: '15 acertos', faixa: 1, numeroDeGanhadores: 0, valorPremio: 0 }] }).acumulou, true);
 });
+
+test('historico: últimos N concursos, no máximo 500', async () => {
+  const r = await call('GET', '/v1/historico?ultimos=3');
+  assert.equal(r.status, 200);
+  assert.equal(r.json.length, 3);
+  assert.equal(r.json[2].concurso, ctx.resultados.at(-1)!.concurso);
+  assert.equal((await call('GET', '/v1/historico?ultimos=99999')).json.length, 500);
+});

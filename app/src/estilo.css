@@ -201,3 +201,15 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .painel-num-info{color:var(--mut);font-size:13px}
 .ball.travada{opacity:.15;cursor:not-allowed}
 @media(min-width:900px){.nav{background:rgba(22,3,40,.96);z-index:4;max-width:none;padding:0 max(0px,calc((100% - 980px)/2));border-bottom:1px solid var(--line)}}
+.custo-vivo{margin:4px 0;font-size:15px}.custo-vivo b{color:var(--g)}.custo-vivo small{color:var(--mut)}
+.bolso{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.bolso input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 12px;font:inherit;font-size:18px}
+.sugestoes{display:grid;gap:6px}
+.sugestao{display:grid;text-align:left;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px}
+.sugestao small{color:var(--mut)}.sugestao:hover{border-color:var(--g)}
+.simular{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.simular h3{margin:0 0 10px}
+.sim-faixas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.sim-faixas div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;display:grid}
+.sim-faixas b{font-size:20px}.sim-faixas small{color:var(--mut);font-size:12px}.sim-faixas .destaque{border-color:var(--g)}.sim-faixas .destaque b{color:var(--g)}
+.sim-barras{display:flex;align-items:flex-end;gap:2px;height:70px;margin:8px 0 4px}
+.sim-barras span{flex:1;background:var(--p);border-radius:2px 2px 0 0;min-width:1px}.sim-barras .a14,.sim-barras .a15{background:var(--g)}.sim-barras .a10,.sim-barras .a11{opacity:.5}

@@ -59,6 +59,7 @@ export const api = {
   pergunta: (texto: string) => req<RespostaPergunta>('POST', '/v1/pergunta', { texto }),
   uso: (visitante: string, aba: string) => req<{ ok: boolean }>('POST', '/v1/uso', { visitante, aba }),
   resumoUso: () => req<ResumoUso>('GET', '/v1/uso'),
+  historico: (ultimos: number) => req<{ concurso: number; data: string; dezenas: number[] }[]>('GET', `/v1/historico?ultimos=${ultimos}`),
   consulta: (dezenas: number[]) => req<Consulta>('POST', '/v1/consulta', { dezenas }),
   estudos: (janela: number | 'todos' = 15) => req<Painel>('GET', `/v1/estudos?janela=${janela}`),
   filtros: () => req<Filtro[]>('GET', '/v1/filtros'),
