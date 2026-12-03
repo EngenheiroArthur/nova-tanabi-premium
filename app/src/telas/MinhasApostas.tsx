@@ -35,7 +35,7 @@ export function MinhasApostas({ atual, carregar }: { atual: Atual; carregar: (a:
           </li>
         );
       })}</ul>}
-      <small className="aviso">Fica guardado só neste aparelho.</small>
+      <small className="aviso">Suas apostas ficam salvas neste celular ou computador. Se você limpar o navegador, elas serão excluídas também, e em outro aparelho elas não aparecem.</small>
     </div>
   );
 }

@@ -11,7 +11,7 @@ export function Filtros({ premium, irConta }: { premium: boolean; irConta: () =>
   return (
     <>
       <h1>Filtros exclusivos</h1>
-      <p className="sub">Programação exclusiva da Lotérica Nova Tanabi. Cada filtro mostra a cobertura: em quantos dos últimos {f[0]?.janela ?? 50} concursos o resultado passou nele.</p>
+      <p className="sub">Filtros criados pela Lotérica Nova Tanabi, só neste app. Em cada um você vê em quantos dos últimos {f[0]?.janela ?? 50} sorteios o resultado da CAIXA se encaixou nele.</p>
       {!premium && <div className="card row"><span>{lib} de {f.length} filtros liberados no plano grátis.</span><button className="btn" onClick={irConta}>Liberar todos</button></div>}
       <div className="card">
         {f.map((x) => (

@@ -15,7 +15,7 @@ export function Resultado({ premium }: { premium: boolean }) {
   return (
     <>
       <h1>Último resultado</h1>
-      <p className="sub">Atualizado automaticamente depois de cada sorteio, conferido em duas fontes.</p>
+      <p className="sub">O resultado é atualizado automaticamente logo após cada sorteio e conferido no site oficial da CAIXA antes de aparecer aqui.</p>
       {erro && <p className="erro">{erro}</p>}
       {r && (
         <div className="card">

@@ -30,7 +30,7 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
   return (
     <>
       <h1>Estatística e dados</h1>
-      <p className="sub">Até o concurso {p.concurso}.{premium ? '' : ' Presença nos últimos 5 jogos grátis; as outras janelas são do Premium.'}</p>
+      <p className="sub">Até o concurso {p.concurso}.{premium ? '' : ' Os últimos 5 concursos são grátis; as outras opções são do Premium.'}</p>
       <div className="grid" style={{ marginBottom: 14 }}>
         <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das dezenas nº {p.ciclo.numero}</small><div>{p.ciclo.fechouAgora ? <b>Fechou neste concurso</b> : <>Faltam <Mini nums={p.ciclo.faltam} on={p.ciclo.faltam} /></>}</div><small className="aviso">{p.ciclo.concursos} concursos no ciclo</small></div>
         <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das ausentes nº {p.cicloAusentes.numero}</small><div>{p.cicloAusentes.fechouAgora ? <b>Fechou neste concurso</b> : <>Faltam <Mini nums={p.cicloAusentes.faltam} on={p.cicloAusentes.faltam} /></>}</div><small className="aviso">{p.cicloAusentes.concursos} concursos no ciclo</small></div>
@@ -42,13 +42,14 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
         </div>
       </div>
       <div className="row" style={{ marginBottom: 10 }}>
-        <span className="aviso">Presença nos últimos jogos</span>
+        <span className="aviso">Quantas vezes cada dezena saiu nos últimos</span>
         <div className="seg">{([5, 10, 15, 20, 30, 60, 'todos'] as const).map((j) => <button key={j} className={!premium && j !== 5 ? 'bloq' : undefined} aria-pressed={janela === j} onClick={() => setJanela(j)} title={!premium && j !== 5 ? 'Só no Premium' : undefined}>{!premium && j !== 5 ? '🔒 ' : ''}{j === 'todos' ? 'Todos' : j}</button>)}</div>
+        <span className="aviso">concursos</span>
       </div>
-      {avisoPremium && <p className="aviso premium-aviso">🔒 A presença nos últimos 10, 15, 20, 30, 60 e todos os jogos é do Premium. <button className="btn peq" onClick={irConta}>Ver o Premium</button></p>}
+      {avisoPremium && <p className="aviso premium-aviso">🔒 Ver os últimos 10, 15, 20, 30, 60 ou todos os concursos é do Premium. <button className="btn peq" onClick={irConta}>Ver o Premium</button></p>}
       <div className="comparar card">
         {!sel.length ? (
-          <p className="aviso" style={{ margin: 0 }}><b>Comparar:</b> toque em 2 ou mais dezenas abaixo (por exemplo 02 e 10) para ver quantas vezes saíram juntas nos últimos 5, 10, 15 concursos e mais.
+          <p className="aviso" style={{ margin: 0 }}><b>Saíram juntas?</b> Toque em duas ou mais dezenas do quadro (por exemplo 02 e 10) e veja quantas vezes elas saíram no mesmo sorteio nos últimos 5, 10, 15 concursos e em toda a história.
             Cores: {LEGENDA}.</p>
         ) : (
           <>
@@ -95,8 +96,9 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
         <div className="volante-legenda"><span className="baixa">0–40%</span><span className="media">41–49%</span><span className="verde">50–60%</span><span className="alta">61–100%</span></div>
       </div>
         {p.juntas && (
-          <aside className="juntas" aria-label="Dezenas que mais saíram juntas">
-            <h2 className="passo">Mais saíram juntas</h2>
+          <aside className="juntas" aria-label="Dezenas amigas">
+            <h2 className="passo">Dezenas amigas</h2>
+            <p className="aviso" style={{ marginTop: 0 }}>Duplas, trios e quadras que mais saíram juntos.</p>
             <p className="aviso">Nos últimos {p.juntas.janela === p.concurso ? `${p.concurso} concursos (todos)` : `${p.juntas.janela} concursos`}. Empate: vence a que mais saiu no histórico todo.</p>
             {p.juntas.tamanhos.map((t) => (
               <div key={t.k} className="junta-grupo">

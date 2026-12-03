@@ -54,7 +54,7 @@ export function Pergunte() {
           </>}
         </div>
       ))}
-      <p className="aviso">As respostas são contas sobre os resultados que já saíram. Elas ajudam na escolha, mas não preveem o próximo sorteio.</p>
+      <p className="aviso">As respostas são calculadas com os resultados sorteados. Servem para ajudar na sua escolha, mas ninguém consegue prever o próximo sorteio.</p>
     </>
   );
 }
