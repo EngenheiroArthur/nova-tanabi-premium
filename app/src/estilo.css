@@ -213,3 +213,9 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .sim-faixas b{font-size:20px}.sim-faixas small{color:var(--mut);font-size:12px}.sim-faixas .destaque{border-color:var(--g)}.sim-faixas .destaque b{color:var(--g)}
 .sim-barras{display:flex;align-items:flex-end;gap:2px;height:70px;margin:8px 0 4px}
 .sim-barras span{flex:1;background:var(--p);border-radius:2px 2px 0 0;min-width:1px}.sim-barras .a14,.sim-barras .a15{background:var(--g)}.sim-barras .a10,.sim-barras .a11{opacity:.5}
+.atalhos{display:grid;gap:8px;margin:14px 0 6px;padding:12px;border:1px dashed var(--line);border-radius:14px}
+.atalhos .btn{padding:10px 12px}
+.mini-passo{grid-template-columns:44px 40px 44px}
+.finais{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.finais span{color:var(--mut);font-size:14px;margin-right:4px}
+.chip-final{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-weight:800}
+.chip-final:hover{border-color:var(--g)}

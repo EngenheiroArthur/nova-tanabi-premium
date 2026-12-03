@@ -52,6 +52,40 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [manter, setManter] = useState(true);
   const [avisoPainel, setAvisoPainel] = useState('');
   const [bolso, setBolso] = useState('');
+  const [qtdAtalho, setQtdAtalho] = useState(5);
+  const [carregandoAtalho, setCarregandoAtalho] = useState('');
+  /** marca uma lista de dezenas no modo atual, respeitando a trava do painel numérico */
+  const marcarLista = (ds: number[], nome: string) => {
+    setCartao((c) => {
+      const n = c.slice();
+      let tot = n.filter((e) => e !== 0).length, fx = n.filter((e) => e === 1).length, pulou = 0;
+      for (const d of ds) {
+        const e = n[d - 1];
+        if (e === modo) continue;
+        if (modo !== 0 && meta) {
+          if (e === 0 && tot >= meta.total) { pulou++; continue; }
+          if (modo === 1 && fx >= meta.fixas) { pulou++; continue; }
+        }
+        if (e === 0 && modo !== 0) tot++;
+        if (e !== 0 && modo === 0) tot--;
+        if (modo === 1) fx++; else if (e === 1) fx--;
+        n[d - 1] = modo;
+      }
+      setAvisoPainel(pulou ? `${pulou} ${pulou === 1 ? 'dezena' : 'dezenas'} (${nome}) ficaram de fora por causa do limite do painel.` : '');
+      return n;
+    });
+  };
+  const atalhoEstatistica = async (tipo: 'atrasadas' | 'fortes' | 'fracas') => {
+    setCarregandoAtalho(tipo);
+    try {
+      const frase = tipo === 'atrasadas' ? `${qtdAtalho} dezenas mais atrasadas` : `${qtdAtalho} dezenas ${tipo} dos ultimos 25 concursos`;
+      const r = await api.pergunta(frase);
+      marcarLista(r.itens.map((it) => it.dezenas[0]), tipo === 'atrasadas' ? 'atrasadas' : tipo === 'fortes' ? 'quentes' : 'frias');
+    } catch (e) { setAvisoPainel((e as Error).message); }
+    setCarregandoAtalho('');
+  };
+  /** espelho: o que estava marcado sai, o que estava fora entra como variável */
+  const espelho = () => { setMeta(null); setCoroa([]); setAvisoPainel(''); setCartao((c) => c.map((e) => (e === 0 ? 2 : 0))); };
   const valorBolso = Number(bolso.replace(',', '.')) || 0;
   const sugestoes = valorBolso > 0 ? sugestoesOrcamento(valorBolso) : [];
   const marcadas = fixas.length + variaveis.length;
@@ -185,6 +219,18 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           {meta && <button className="link" onClick={() => { setMeta(null); setAvisoPainel(''); }}>Tirar o limite</button>}
           {avisoPainel && <p className="erro" style={{ margin: 0 }}>{avisoPainel}</p>}
         </div>
+        </div>
+        <div className="atalhos">
+          <b className="painel-num-tit">Atalhos de marcação</b>
+          <small className="painel-num-info">Marcam como <b>{modo === 1 ? 'fixa' : modo === 2 ? 'variável' : 'tirada'}</b> (o modo escolhido acima).</small>
+          <div className="row">
+            <div className="passo-num mini-passo"><button aria-label="menos" disabled={qtdAtalho <= 1} onClick={() => setQtdAtalho((q) => q - 1)}>−</button><output>{qtdAtalho}</output><button aria-label="mais" disabled={qtdAtalho >= 15} onClick={() => setQtdAtalho((q) => q + 1)}>+</button></div>
+            {([['atrasadas', '⏳ Mais atrasadas'], ['fortes', '🔥 Mais quentes (25)'], ['fracas', '❄️ Mais frias (25)']] as const).map(([tipo, rotulo]) => (
+              <button key={tipo} className="btn alt" disabled={!!carregandoAtalho} onClick={() => atalhoEstatistica(tipo)}>{carregandoAtalho === tipo ? '…' : rotulo}</button>
+            ))}
+            <button className="btn alt" onClick={espelho}>🪞 Espelho</button>
+          </div>
+          <div className="finais" role="group" aria-label="Marcar pelo final"><span>Pelo final:</span>{Array.from({ length: 10 }, (_, f) => <button key={f} className="chip-final" onClick={() => marcarLista(Array.from({ length: 25 }, (_, i) => i + 1).filter((d) => d % 10 === f), `final ${f}`)}>{f}</button>)}</div>
         </div>
         <p className="resumo"><b>{fixas.length}</b> fixas + <b>{variaveis.length}</b> variáveis = <b>{fixas.length + variaveis.length}</b> dezenas</p>
         {!problema && completo > 0 && <p className="custo-vivo">Fechamento completo: <b>{fmt(completo)} {completo === 1 ? 'jogo' : 'jogos'}</b> = <b>{reais(custo(completo))}</b>{completo > 1 && <small> (reduzido e corte com as Pedras deixam bem mais barato)</small>}</p>}
