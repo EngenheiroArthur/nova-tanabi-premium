@@ -238,3 +238,16 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .sob-medida{margin-top:12px;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}.sob-medida summary{cursor:pointer;font-weight:700;min-height:36px}.sob-medida summary small{font-weight:400;color:var(--mut)}
 .sob-medida select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 8px;font:inherit;margin:0 4px}
 .sob-medida .btn{margin-top:10px}
+/* Próximo passo depois de gerar: caminho claro e cores vivas */
+.proximo-passo{margin-top:12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,214,0,.18),rgba(0,200,120,.16));border:2px solid #ffd600;display:grid;gap:8px}
+.proximo-passo>b{font-size:18px;color:#ffe27a}.proximo-passo>small{color:var(--mut)}
+.pp-botoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.pp{border:0;border-radius:14px;padding:14px 12px;min-height:52px;font-weight:800;font-size:16px;color:#1a0630;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.pp.imprimir{background:linear-gradient(#ffe27a,#ffc400)}.pp.carrinho{background:linear-gradient(#7dffb5,#1ed67a)}
+.pp.copiar{background:linear-gradient(#9fe3ff,#38b6ff)}.pp.guardar{background:linear-gradient(#ffb3e0,#ff6fbf)}
+.pp:hover{filter:brightness(1.08)}
+.jogos.rolagem{max-height:360px;overflow:auto;padding-right:4px;border:1px solid var(--line);border-radius:12px;padding:8px}
+.ferramentas h3,.garantia h3,.equalizador h3{font-size:16px;margin:0 0 8px}
+.garantia-topo{display:grid;gap:6px;padding:10px;border-radius:12px;background:rgba(255,214,0,.08);margin-bottom:6px}.garantia-topo p{margin:0}.garantia-topo .ok{color:#7dffb5;font-weight:700}
+.garantia-topo .btn{justify-self:start}
+#passo-imprimir,#passo-carrinho,#passo-guardar{scroll-margin-top:135px}

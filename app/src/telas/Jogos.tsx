@@ -9,8 +9,8 @@ import { AnaliseEscolha } from './AnaliseEscolha';
 
 type Estado = 0 | 1 | 2; // não usada, fixa, variável
 const MATRIZES = [
-  { id: '15', nome: 'Fechamento completo', desc: 'Todas as combinações. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz 15 pontos.', premium: false },
-  { id: 'colo', nome: 'Fechamento reduzido', desc: 'Bem menos jogos. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz pelo menos 14 pontos.', premium: true },
+  { id: '15', nome: 'Fechamento completo', desc: 'Garantia de 15 pontos (prêmio principal): todas as combinações. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz os 15 pontos.', premium: false },
+  { id: 'colo', nome: 'Fechamento reduzido', desc: 'Garantia de 14 pontos: bem menos jogos. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz pelo menos 14 pontos (os 15 não ficam garantidos).', premium: true },
 ] as const;
 import { comb, custo, reais, sugestoesOrcamento, PRECO_APOSTA, escolherInteligente, frequencia, gerarSobMedida } from '../aposta';
 import { MinhasApostas } from './MinhasApostas';
@@ -258,7 +258,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         <FiltroCoroa variaveis={variaveis} tirar={(ds) => { setCartao((c) => c.map((e, i) => (ds.includes(i + 1) && e === 2 ? 0 : e))); setCoroa((o) => [...new Set([...o, ...ds])].sort((a, b) => a - b)); }} />
       </div>
       <div className="card">
-        <h2 className="passo">2. Fechamento</h2>
+        <h2 className="passo">2. Fechamento: qual garantia você quer?</h2>
         <div className="opcoes">
           {MATRIZES.map((m) => (
             <button key={m.id} className={`opcao ${matriz === m.id ? 'on' : ''}`} aria-pressed={matriz === m.id} disabled={m.premium && !premium} onClick={() => setMatriz(m.id)}>
@@ -343,20 +343,28 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
               <p className="aviso">{comoEscolher === 'inteligente' && res.truncado ? 'A lista é grande demais para o aparelho: aqui a escolha é ao acaso entre todos os aprovados. ' : comoEscolher === 'inteligente' ? 'Inteligente: escolhe os jogos que equilibram as dezenas (cada uma aparece um número parecido de vezes) e espalham as combinações. ' : ''}{parcial ? `Ficaram ${lista.length.toLocaleString('pt-BR')} jogos ${comoEscolher === 'inteligente' && !res.truncado ? 'escolhidos' : 'sorteados ao acaso'} entre os ${res.total.toLocaleString('pt-BR')} aprovados.` : res.truncado ? `Para imprimir tudo, o limite é ${res.jogos.length.toLocaleString('pt-BR')} jogos por vez.` : res.matriz.startsWith('sob') ? 'Usando todos os jogos da garantia sob medida.' : 'Usando o fechamento completo.'}</p>
             </div>
           )}
-          {lista.length > 0 && <div className="row" style={{ marginTop: 8 }}><span className="aviso">{lista.length.toLocaleString('pt-BR')} jogos escolhidos · custo {reais(custo(lista.length))}</span><button className="btn alt" onClick={copiar}>Copiar</button></div>}
-          {lista.length > 1 && <MeusFiltros jogos={lista} aplicar={(l) => setSel(l)} />}
-          {lista.length > 1 && <Equalizador jogos={lista} />}
-          {lista.length > 0 && escolha && <VerificarGarantia jogos={lista} escolhidas={[...escolha.fixas, ...escolha.variaveis].sort((a, b) => a - b)} />}
-          {lista.length > 0 && <Simular jogos={lista} />}
-          <div className="jogos">{lista.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div>
+          {lista.length > 0 && <div className="row" style={{ marginTop: 8 }}><span className="aviso"><b>{lista.length.toLocaleString('pt-BR')} {lista.length === 1 ? 'jogo' : 'jogos'}</b> · custo {reais(custo(lista.length))}</span></div>}
+          {lista.length > 0 && <ProximoPasso copiar={copiar} />}
+          <div className={`jogos ${lista.length > 12 ? 'rolagem' : ''}`}>{lista.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div>
           {lista.length > 500 && <p className="aviso">Mostrando os 500 primeiros na tela; copiar e imprimir usam todos.</p>}
         </div>
       )}
-      <MinhasApostas atual={{ cartao, meta, matriz, tol, usarFiltros, jogos: lista.length ? lista : undefined }} carregar={(a) => { setCartao(a.cartao as Estado[]); setMeta(a.meta); setMatriz(a.matriz); setTol(a.tol); setUsarFiltros(a.usarFiltros); setCoroa([]); setRes(null); setSel(a.jogos ?? null); setJogosSalvos(a.jogos ?? null); scrollTo(0, 0); }} />
+      {res && lista.length > 0 && <div id="passo-imprimir"><Impressao jogos={lista} info={info} /></div>}
+      {res && lista.length > 0 && <div id="passo-carrinho"><EnviarCaixa jogos={lista} /></div>}
+      {res && lista.length > 0 && (
+        <div className="card ferramentas">
+          <h2 className="passo">Confira e ajuste seus jogos</h2>
+          <p className="aviso">Se você mudar os jogos aqui (Meus filtros), a lista, a impressão e o carrinho acima já usam os jogos novos.</p>
+          {escolha && <VerificarGarantia jogos={lista} escolhidas={[...escolha.fixas, ...escolha.variaveis].sort((a, b) => a - b)} fixas={escolha.fixas}
+            usarCompleto={!res.truncado && !res.filtrado && res.jogos.length > lista.length ? () => { setSel(res.jogos); setQtd(''); } : undefined} />}
+          {lista.length > 1 && <Equalizador jogos={lista} />}
+          {lista.length > 1 && <MeusFiltros jogos={lista} aplicar={(l) => setSel(l)} />}
+          <Simular jogos={lista} />
+        </div>
+      )}
+      <div id="passo-guardar"><MinhasApostas atual={{ cartao, meta, matriz, tol, usarFiltros, jogos: lista.length ? lista : undefined }} carregar={(a) => { setCartao(a.cartao as Estado[]); setMeta(a.meta); setMatriz(a.matriz); setTol(a.tol); setUsarFiltros(a.usarFiltros); setCoroa([]); setRes(null); setSel(a.jogos ?? null); setJogosSalvos(a.jogos ?? null); scrollTo(0, 0); }} /></div>
       {jogosSalvos && !res && <div className="card"><b>Jogos guardados ({jogosSalvos.length.toLocaleString('pt-BR')})</b><div className="jogos">{jogosSalvos.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div><Simular jogos={jogosSalvos} /></div>}
       {jogosSalvos && !res && <Impressao jogos={jogosSalvos} />}
-      {res && lista.length > 0 && <Impressao jogos={lista} info={info} />}
-      {res && lista.length > 0 && <EnviarCaixa jogos={lista} />}
       </>}
       <Aviso />
     </>
@@ -366,10 +374,28 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
 function Equalizador({ jogos }: { jogos: number[][] }) {
   const f = frequencia(jogos), usadas = f.slice(1).filter((x) => x > 0), max = Math.max(1, ...usadas), min = usadas.length ? Math.min(...usadas) : 0;
   return (
-    <details className="equalizador">
-      <summary>⚖️ Equalizador: quantas vezes cada dezena aparece nos seus jogos</summary>
+    <section className="equalizador">
+      <h3>⚖️ Equalizador: quantas vezes cada dezena aparece nos seus jogos</h3>
       <div className="eq-barras">{f.slice(1).map((v, i) => <div key={i} title={`${i + 1}: ${v} vezes`}><span style={{ height: `${(v / max) * 100}%` }} className={v === 0 ? 'zero' : ''} /><small>{String(i + 1).padStart(2, '0')}</small></div>)}</div>
       <small className="aviso">Entre as dezenas usadas, a que menos aparece está em {min} jogos e a que mais aparece, em {max}. Quanto mais parecidas as barras, mais equilibrados os jogos. A escolha 🧠 Inteligente busca isso.</small>
-    </details>
+    </section>
+  );
+}
+
+// Depois de gerar: o caminho para imprimir, mandar ao carrinho, copiar ou guardar fica logo abaixo dos jogos.
+function ProximoPasso({ copiar }: { copiar: () => Promise<void> }) {
+  const [copiou, setCopiou] = useState(false);
+  const ir = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return (
+    <div className="proximo-passo">
+      <b>✅ Jogos prontos! Próximo passo:</b>
+      <small>O arquivo .txt fica no cartão de impressão, logo abaixo.</small>
+      <div className="pp-botoes">
+        <button className="pp imprimir" onClick={() => ir('passo-imprimir')}>🖨️ Imprimir nos volantes</button>
+        <button className="pp carrinho" onClick={() => ir('passo-carrinho')}>🛒 Enviar ao carrinho da CAIXA</button>
+        <button className="pp copiar" onClick={() => copiar().then(() => { setCopiou(true); setTimeout(() => setCopiou(false), 2500); }).catch(() => ir('passo-imprimir'))}>{copiou ? '✔️ Copiado!' : '📋 Copiar os jogos'}</button>
+        <button className="pp guardar" onClick={() => ir('passo-guardar')}>💾 Guardar</button>
+      </div>
+    </div>
   );
 }

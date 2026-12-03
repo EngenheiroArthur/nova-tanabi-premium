@@ -13,7 +13,7 @@ export function MeusFiltros({ jogos, aplicar }: { jogos: number[][]; aplicar: (l
   const muda = (c: CampoFiltro, i: 0 | 1, v: number) => setCfg((o) => { const r = [...(o[c] ?? [0, 0])] as [number, number]; r[i] = v; return { ...o, [c]: r }; });
   const ativos = Object.keys(cfg).length;
   return (
-    <details className="meus-filtros">
+    <details className="meus-filtros" open>
       <summary>🛠️ Meus filtros <small>(regras suas, separadas das Pedras)</small></summary>
       <p className="aviso">Corte a lista com regras simples que você escolhe. Isso não mexe nas Pedras Preciosas nem nos Reis: é um corte a mais, só seu.</p>
       {CAMPOS.map((c) => {

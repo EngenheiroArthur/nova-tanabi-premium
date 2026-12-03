@@ -134,27 +134,31 @@ export interface Garantia { condicao: number; casos: number; garante: number; di
  * possíveis de sorteio dentro das escolhidas e diz o mínimo de pontos que pelo menos um jogo faz (a garantia)
  * e em quantos casos cada nível acontece. Devolve null quando a conta fica grande demais para o aparelho.
  */
-export function verificarGarantia(jogos: number[][], escolhidas: number[], condicao: number, limiteOps = 60e6): Garantia | null {
-  const n = escolhidas.length;
-  if (condicao > n || condicao < 11) return null;
-  const casos = comb(n, condicao);
+export function verificarGarantia(jogos: number[][], escolhidas: number[], condicao: number, limiteOps = 60e6, fixas: number[] = []): Garantia | null {
+  // com fixas, a condição pressupõe que todas as fixas saíram: só variam as demais dezenas sorteadas
+  const fx = fixas.filter((d) => escolhidas.includes(d));
+  const livres = escolhidas.filter((d) => !fx.includes(d));
+  const n = livres.length, r = condicao - fx.length;
+  if (condicao > escolhidas.length || condicao < 11 || r < 0 || r > n) return null;
+  const casos = comb(n, r);
   if (casos * jogos.length > limiteOps) return null;
+  const base = fx.reduce((m, d) => m | (1 << d), 0);
   const ms = Int32Array.from(jogos.map((j) => j.reduce((m, d) => m | (1 << d), 0)));
   const dist: Record<number, number> = {};
   let garante = 15;
-  const c = Array.from({ length: condicao }, (_, i) => i);
+  const c = Array.from({ length: r }, (_, i) => i);
   while (true) {
-    let s = 0;
-    for (const i of c) s |= 1 << escolhidas[i];
+    let s = base;
+    for (const i of c) s |= 1 << livres[i];
     let melhor = 0;
     for (let t = 0; t < ms.length && melhor < condicao; t++) { const a = pc(ms[t] & s); if (a > melhor) melhor = a; }
     dist[melhor] = (dist[melhor] ?? 0) + 1;
     if (melhor < garante) garante = melhor;
-    let i = condicao - 1;
-    while (i >= 0 && c[i] === n - condicao + i) i--;
+    let i = r - 1;
+    while (i >= 0 && c[i] === n - r + i) i--;
     if (i < 0) break;
     c[i]++;
-    for (let j = i + 1; j < condicao; j++) c[j] = c[j - 1] + 1;
+    for (let j = i + 1; j < r; j++) c[j] = c[j - 1] + 1;
   }
   return { condicao, casos, garante, dist };
 }
