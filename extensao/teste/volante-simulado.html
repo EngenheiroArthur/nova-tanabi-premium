@@ -1,0 +1,17 @@
+<!doctype html><html><body><div id="container-volante">
+<ul class="escolhe-numero lotofacil"></ul>
+<button id="limparvolante">Limpar</button>
+<div class="numero-item"><div class="input-mais-menos"><span>15</span><a href="" id="aumentarnumero">+</a><a href="" id="diminuirnumero">-</a></div></div>
+<button id="colocarnocarrinho">Colocar no Carrinho</button></div>
+<div id="carrinho"></div><div id="modal" class="modal" style="display:none">Limite</div>
+<script>
+let qtd=15, sel=[], cart=[]; const LIM=+(new URLSearchParams(location.search).get('lim')||99);
+const ul=document.querySelector('ul'); const span=document.querySelector('.input-mais-menos span');
+for(let i=1;i<=25;i++){const li=document.createElement('li');const a=document.createElement('a');a.id='n'+String(i).padStart(2,'0');a.href='';a.textContent=a.id.slice(1);
+a.onclick=e=>{e.preventDefault(); const k=sel.indexOf(i); if(k>=0){sel.splice(k,1);a.classList.remove('selected')} else if(sel.length<qtd){sel.push(i);a.classList.add('selected')}};li.appendChild(a);ul.appendChild(li);}
+const limpar=()=>{sel=[];qtd=15;span.textContent=qtd;document.querySelectorAll('a.selected').forEach(a=>a.classList.remove('selected'))};
+document.getElementById('limparvolante').onclick=limpar;
+document.getElementById('aumentarnumero').onclick=e=>{e.preventDefault(); if(qtd<20)qtd++; span.textContent=qtd};
+document.getElementById('diminuirnumero').onclick=e=>{e.preventDefault(); if(qtd>15&&qtd-1>=sel.length)qtd--; span.textContent=qtd};
+document.getElementById('colocarnocarrinho').onclick=()=>{ if(sel.length!==qtd) return; setTimeout(()=>{ if(cart.length>=LIM){const m=document.getElementById('modal');m.style.display='block';m.classList.add('in');return;} cart.push(sel.slice().sort((a,b)=>a-b)); document.getElementById('carrinho').textContent=JSON.stringify(cart); sel=[]; document.querySelectorAll('a.selected').forEach(a=>a.classList.remove('selected'))},400)};
+</script></body></html>

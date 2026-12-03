@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Nova Tanabi Premium - Enviar ao carrinho",
+  "short_name": "Nova Tanabi",
+  "version": "1.0.0",
+  "description": "Coloca no carrinho do Loterias Online da CAIXA os jogos gerados no app Nova Tanabi Premium. Você confere e paga direto no site da CAIXA.",
+  "icons": { "16": "icone-16.png", "32": "icone-32.png", "48": "icone-48.png", "128": "icone-128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Nova Tanabi Premium", "default_icon": { "16": "icone-16.png", "32": "icone-32.png" } },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.loteriasonline.caixa.gov.br/*", "https://loteriasonline.caixa.gov.br/*"],
+      "js": ["jogos.js", "caixa.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*", "https://*.trycloudflare.com/*"],
+      "js": ["jogos.js", "ponte.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["icone-48.png"], "matches": ["https://www.loteriasonline.caixa.gov.br/*", "https://loteriasonline.caixa.gov.br/*"] }
+  ],
+  "browser_specific_settings": {
+    "gecko": { "id": "enviar-carrinho@novatanabi.premium", "strict_min_version": "128.0" }
+  }
+}

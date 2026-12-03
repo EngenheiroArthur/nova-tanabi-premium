@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nova Tanabi Premium</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  body{margin:0;width:340px;background:#160328;color:#f6eefc;font-size:14px;line-height:1.45}
+  main{padding:14px 16px}
+  h1{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}h1 img{width:28px;height:28px;border-radius:6px}
+  p{margin:6px 0}.mut{color:#bba6cf;font-size:12.5px}
+  textarea{width:100%;height:120px;background:#24093d;color:#f6eefc;border:1px solid #46206b;border-radius:10px;padding:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  button,label.k{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;background:linear-gradient(#ffe27a,#f5c542);color:#2a0a45;font-size:13px}
+  button.alt,label.k{background:#2f0f4f;color:#f6eefc;border:1px solid #46206b}
+  .m{margin-top:8px;padding:8px 10px;border-radius:10px;background:#2f0f4f;min-height:1em}
+  .m:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="icone-48.png" alt="">Nova Tanabi Premium</h1>
+  <p id="fila">Nenhum jogo esperando.</p>
+  <p class="mut">No app, toque em <b>Enviar ao carrinho da CAIXA</b>. Ou cole aqui os jogos (uma linha por jogo) ou abra o .txt baixado do app.</p>
+  <textarea id="texto" placeholder="01 02 03 04 05 06 07 08 09 10 11 12 13 14 15"></textarea>
+  <div class="b">
+    <button id="guardar">Guardar jogos</button>
+    <label class="k">Abrir .txt<input id="arquivo" type="file" accept=".txt,text/plain" hidden></label>
+    <button id="abrir" class="alt">Abrir a Lotofácil na CAIXA</button>
+    <button id="descartar" class="alt">Descartar</button>
+  </div>
+  <div class="m" id="msg"></div>
+  <p class="mut">Esta extensão não é da CAIXA. Ela só marca os jogos no volante do site; o login, a conferência e o pagamento são feitos por você no site oficial.</p>
+</main>
+<script src="jogos.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

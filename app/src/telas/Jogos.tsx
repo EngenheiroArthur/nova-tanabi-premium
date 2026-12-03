@@ -3,6 +3,7 @@ import { api, temLogin, type RespostaJogos } from '../api';
 import { Aviso, Mini, p2 } from '../comum';
 import { sortear } from '../volante';
 import { Impressao } from './Impressao';
+import { EnviarCaixa } from './EnviarCaixa';
 import { FiltroCoroa } from './FiltroCoroa';
 import { AnaliseEscolha } from './AnaliseEscolha';
 
@@ -198,6 +199,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         </div>
       )}
       {res && lista.length > 0 && <Impressao jogos={lista} info={info} />}
+      {res && lista.length > 0 && <EnviarCaixa jogos={lista} />}
       </>}
       <Aviso />
     </>
