@@ -6,9 +6,13 @@ const NOMES: Record<number, string> = { 1: 'Dezena', 2: 'Dupla (duque)', 3: 'Tri
 /** Verde: saiu em 80% ou mais da janela · amarelo: 50% a 79% · vermelho: 40% ou menos */
 const faixa = (pct: number) => (pct >= 80 ? 'alta' : pct >= 50 ? 'media' : pct <= 40 ? 'baixa' : '');
 
-export function Estudos() {
+export function Estudos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
   const [p, setP] = useState<Painel | null>(null);
-  const [janela, setJanela] = useState<number | 'todos'>(15);
+  const [janela, setJanelaBase] = useState<number | 'todos'>(5);
+  const [avisoPremium, setAvisoPremium] = useState(false);
+  // presença: 5 é grátis; as outras janelas são do Premium
+  const setJanela = (j: number | 'todos') => { if (!premium && j !== 5) { setAvisoPremium(true); return; } setAvisoPremium(false); setJanelaBase(j); };
+  useEffect(() => { if (premium) setJanelaBase((j) => (j === 5 ? 15 : j)); }, [premium]);
   const [erro, setErro] = useState('');
   const [sel, setSel] = useState<number[]>([]);
   const [comp, setComp] = useState<Consulta | null>(null);
@@ -24,8 +28,8 @@ export function Estudos() {
   if (!p) return <p className="sub">Carregando…</p>;
   return (
     <>
-      <h1>Estudos das dezenas</h1>
-      <p className="sub">Até o concurso {p.concurso}. Grátis para todos.</p>
+      <h1>Estatística e dados</h1>
+      <p className="sub">Até o concurso {p.concurso}.{premium ? '' : ' Presença nos últimos 5 jogos grátis; as outras janelas são do Premium.'}</p>
       <div className="grid" style={{ marginBottom: 14 }}>
         <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das dezenas nº {p.ciclo.numero}</small><div>{p.ciclo.fechouAgora ? <b>Fechou neste concurso</b> : <>Faltam <Mini nums={p.ciclo.faltam} on={p.ciclo.faltam} /></>}</div><small className="aviso">{p.ciclo.concursos} concursos no ciclo</small></div>
         <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das ausentes nº {p.cicloAusentes.numero}</small><div>{p.cicloAusentes.fechouAgora ? <b>Fechou neste concurso</b> : <>Faltam <Mini nums={p.cicloAusentes.faltam} on={p.cicloAusentes.faltam} /></>}</div><small className="aviso">{p.cicloAusentes.concursos} concursos no ciclo</small></div>
@@ -37,9 +41,10 @@ export function Estudos() {
         </div>
       </div>
       <div className="row" style={{ marginBottom: 10 }}>
-        <span className="aviso">Presença nos últimos</span>
-        <div className="seg">{([5, 10, 15, 20, 30, 60, 'todos'] as const).map((j) => <button key={j} aria-pressed={janela === j} onClick={() => setJanela(j)}>{j === 'todos' ? 'Todos' : j}</button>)}</div>
+        <span className="aviso">Presença nos últimos jogos</span>
+        <div className="seg">{([5, 10, 15, 20, 30, 60, 'todos'] as const).map((j) => <button key={j} className={!premium && j !== 5 ? 'bloq' : undefined} aria-pressed={janela === j} onClick={() => setJanela(j)} title={!premium && j !== 5 ? 'Só no Premium' : undefined}>{!premium && j !== 5 ? '🔒 ' : ''}{j === 'todos' ? 'Todos' : j}</button>)}</div>
       </div>
+      {avisoPremium && <p className="aviso premium-aviso">🔒 A presença nos últimos 10, 15, 20, 30, 60 e todos os jogos é do Premium. <button className="btn peq" onClick={irConta}>Ver o Premium</button></p>}
       <div className="comparar card">
         {!sel.length ? (
           <p className="aviso" style={{ margin: 0 }}><b>Comparar:</b> toque em 2 ou mais dezenas abaixo (por exemplo 02 e 10) para ver quantas vezes saíram juntas nos últimos 5, 10, 15 concursos e mais.

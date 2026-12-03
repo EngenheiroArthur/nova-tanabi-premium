@@ -193,7 +193,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const copiar = () => navigator.clipboard.writeText(lista.map((j) => j.map(p2).join(' ')).join('\n'));
   return (
     <>
-      <h1>Gerar jogos</h1>
+      <h1>Faça seu jogo</h1>
       <div className="seg abas" role="tablist" aria-label="Gerar jogos">
         <button role="tab" aria-selected={vista === 'montar'} aria-pressed={vista === 'montar'} onClick={() => setVista('montar')}>Montar</button>
         <button role="tab" aria-selected={vista === 'analise'} aria-pressed={vista === 'analise'} onClick={() => { setVista('analise'); scrollTo(0, 0); }}>Análise da escolha</button>

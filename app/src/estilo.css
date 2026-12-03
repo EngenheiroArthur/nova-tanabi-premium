@@ -251,3 +251,9 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .garantia-topo{display:grid;gap:6px;padding:10px;border-radius:12px;background:rgba(255,214,0,.08);margin-bottom:6px}.garantia-topo p{margin:0}.garantia-topo .ok{color:#7dffb5;font-weight:700}
 .garantia-topo .btn{justify-self:start}
 #passo-imprimir,#passo-carrinho,#passo-guardar{scroll-margin-top:135px}
+/* aba principal "Faça seu jogo" em destaque; nomes longos quebram em 2 linhas */
+.nav button{line-height:1.1;text-align:center}
+.nav button.destaque{background:linear-gradient(#ffe27a,#ffc400);color:#2a0a45;font-weight:800;border-radius:14px;margin:4px 2px;min-height:52px;box-shadow:0 0 14px rgba(255,214,0,.45)}
+.nav button.destaque[aria-current=page]{color:#2a0a45;outline:2px solid #fff}
+.seg button.bloq{opacity:.55}
+.premium-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

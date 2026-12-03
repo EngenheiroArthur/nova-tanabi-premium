@@ -167,7 +167,7 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
           <div className="atraso-lista"><h3>Frias (últimos 10)</h3>{g.frias.map((q) => <div key={q.dezena} className="atraso-item"><Mini nums={[q.dezena]} /><span><b>{q.vezes}</b> de 10</span></div>)}</div>
           <div className="atraso-lista"><h3>Saindo seguidas</h3>{g.seguidas.length ? g.seguidas.map((q) => <div key={q.dezena} className="atraso-item"><Mini nums={[q.dezena]} fx={[q.dezena]} /><span><b>{q.seguidas}</b> concursos seguidos</span></div>) : <p className="aviso">Nenhuma dezena saiu em 3 ou mais concursos seguidos.</p>}</div>
         </div>
-        <div className="row" style={{ marginTop: 12 }}><button className="btn" onClick={irJogos}>Usar no Gerar jogos</button></div>
+        <div className="row" style={{ marginTop: 12 }}><button className="btn" onClick={irJogos}>Usar no Faça seu jogo</button></div>
       </div>
       <Aviso />
     </>

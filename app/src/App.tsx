@@ -19,7 +19,7 @@ const ICONES: Record<Aba, string> = {
   jogos: 'M12 3v18 M3 12h18 M5 5l14 14 M19 5L5 19',
   conta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c1-4 4-6 8-6s7 2 8 6',
 };
-const NOMES: Record<Aba, string> = { painel: 'Painel', pergunte: 'Pergunte', resultado: 'Conferir', estudos: 'Estudos', filtros: 'Filtros', jogos: 'Jogos', conta: 'Conta' };
+const NOMES: Record<Aba, string> = { painel: 'Painel', pergunte: 'Pergunte', resultado: 'Conferir', estudos: 'Estatística e dados', filtros: 'Filtros', jogos: 'Faça seu jogo', conta: 'Conta' };
 
 // identificador aleatório do aparelho, só para contar pessoas (não tem nome nem dado pessoal)
 const visitante = (() => {
@@ -48,7 +48,7 @@ export function App() {
       </header>
       <nav className="nav" aria-label="Seções">
         {(Object.keys(NOMES) as Aba[]).map((a) => (
-          <button key={a} aria-current={aba === a ? 'page' : undefined} onClick={() => setAba(a)}>
+          <button key={a} className={a === 'jogos' ? 'destaque' : undefined} aria-current={aba === a ? 'page' : undefined} onClick={() => setAba(a)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES[a]} /></svg>{NOMES[a]}
           </button>
         ))}
@@ -57,7 +57,7 @@ export function App() {
         {aba === 'painel' && <Painel irJogos={() => setAba('jogos')} />}
         {aba === 'pergunte' && <Pergunte />}
         {aba === 'resultado' && <Resultado premium={premium} />}
-        {aba === 'estudos' && <Estudos />}
+        {aba === 'estudos' && <Estudos premium={premium} irConta={() => setAba('conta')} />}
         {aba === 'filtros' && <Filtros premium={premium} irConta={() => setAba('conta')} />}
         {aba === 'jogos' && <Jogos premium={premium} irConta={() => setAba('conta')} />}
         {aba === 'conta' && <Conta premium={premium} />}

@@ -67,7 +67,7 @@ export function Conta({ premium }: { premium: boolean }) {
   );
 }
 
-const NOME_ABA: Record<string, string> = { painel: 'Painel', pergunte: 'Pergunte', resultado: 'Conferir', estudos: 'Estudos', filtros: 'Filtros', jogos: 'Jogos', conta: 'Conta' };
+const NOME_ABA: Record<string, string> = { painel: 'Painel', pergunte: 'Pergunte', resultado: 'Conferir', estudos: 'Estatística e dados', filtros: 'Filtros', jogos: 'Faça seu jogo', conta: 'Conta' };
 const diaCurto = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7);
 
 function AcessosApp({ uso }: { uso: ResumoUso }) {
