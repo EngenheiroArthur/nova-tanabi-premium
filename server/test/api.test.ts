@@ -319,3 +319,16 @@ test('contador de uso: anônimo, por dia, e resumo só para admin', async () => 
   assert.equal((await call('POST', '/v1/uso', { visitante: 'x', aba: 'painel' })).status, 400);
   assert.equal((await call('GET', '/v1/uso', undefined, `Bearer ${tok('usuario-comum')}`)).status, 403);
 });
+
+test('premio: lê ganhadores, acumulado e estimativa da resposta da CAIXA', async () => {
+  const { premioDe } = await import('../src/results/premio.ts');
+  const j = { numero: 3844, dataApuracao: '02/12/2026', acumulado: false, numeroConcursoProximo: 3845, dataProximoConcurso: '03/12/2026', valorEstimadoProximoConcurso: 2000000.0,
+    listaRateioPremio: [{ descricaoFaixa: '15 acertos', faixa: 1, numeroDeGanhadores: 1, valorPremio: 1503378.54 }, { descricaoFaixa: '14 acertos', faixa: 2, numeroDeGanhadores: 195, valorPremio: 2309.33 }],
+    listaMunicipioUFGanhadores: [{ ganhadores: 1, municipio: 'CANAL ELETRONICO', uf: '--' }] };
+  const p = premioDe(j);
+  assert.equal(p.acumulou, false);
+  assert.deepEqual(p.faixas[0], { acertos: 15, ganhadores: 1, premio: 1503378.54 });
+  assert.deepEqual(p.proximo, { concurso: 3845, data: '03/12/2026', estimativa: 2000000 });
+  assert.deepEqual(p.locais, ['Internet (canal eletrônico)']);
+  assert.equal(premioDe({ ...j, acumulado: true, listaRateioPremio: [{ descricaoFaixa: '15 acertos', faixa: 1, numeroDeGanhadores: 0, valorPremio: 0 }] }).acumulou, true);
+});

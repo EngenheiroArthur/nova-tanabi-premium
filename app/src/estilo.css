@@ -183,3 +183,10 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .uso-barra{display:grid;grid-template-columns:80px 1fr 44px;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
 .uso-barra i{display:block;height:12px;border-radius:6px;background:var(--p);min-width:4px}.uso-barra b{text-align:right}
 .uso-tabela{width:100%;border-collapse:collapse;font-size:14px}.uso-tabela th,.uso-tabela td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}.uso-tabela th{color:var(--mut);font-weight:600}
+.premio{display:grid;gap:12px;background:linear-gradient(135deg,#3b0f63,#24093d);border-color:var(--g)}
+.premio small{color:var(--mut);font-size:13px;display:block}
+.premio-res b{display:block;font-size:26px;font-weight:800;margin:2px 0}.premio-res b.acumulou{color:var(--g);letter-spacing:.5px}
+.premio-prox{background:var(--card);border-radius:12px;padding:12px;text-align:center}.premio-prox b{display:block;font-size:30px;font-weight:800;color:var(--g)}
+.premio-faixas{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.premio-faixas td{padding:4px 2px;border-bottom:1px solid var(--line)}.premio-faixas td:last-child{text-align:right;font-weight:700}
+@media(min-width:760px){.premio{grid-template-columns:1.4fr 1fr;align-items:center}.premio .aviso{grid-column:1/-1}}
+.premio-faixas td,.premio-faixas th{white-space:nowrap}.premio-faixas th{text-align:left;color:var(--mut);font-weight:600;font-size:12.5px;padding:2px}.premio-faixas th:last-child{text-align:right}

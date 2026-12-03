@@ -4,7 +4,7 @@ import { validar, type Fonte, type Resultado } from './types.ts';
 
 type Fetch = typeof fetch;
 
-async function getJson(f: Fetch, url: string, timeoutMs = 20000): Promise<any> {
+export async function getJson(f: Fetch, url: string, timeoutMs = 20000): Promise<any> {
   const res = await f(url, {
     headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; NovaTanabiPremium/1.0)' },
     signal: AbortSignal.timeout(timeoutMs),

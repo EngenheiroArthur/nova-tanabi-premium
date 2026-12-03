@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, type Atrasada, type Consulta, type Geral } from '../api';
+import { api, type Atrasada, type Consulta, type Geral, type Premio } from '../api';
 import { Aviso, Mini, p2 } from '../comum';
 
 // Painel estatístico: a tela que a pessoa abre todo dia para ver o ciclo, o último concurso,
@@ -89,6 +89,8 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
       <h1>Painel Lotofácil</h1>
       <p className="sub">Estatística ao vivo, atualizada sozinha depois de cada sorteio. Concurso {g.concurso} · {g.data}</p>
 
+      {g.premio && <CartaoPremio p={g.premio} concurso={g.concurso} />}
+
       <div className="painel-topo">
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Último concurso · {g.concurso}</h3>
@@ -169,5 +171,32 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
       </div>
       <Aviso />
     </>
+  );
+}
+
+const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v >= 100 ? 0 : 2 });
+const reaisCent = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+function CartaoPremio({ p, concurso }: { p: Premio; concurso: number }) {
+  const atual = p.concurso === concurso;
+  const g15 = p.faixas.find((f) => f.acertos === 15);
+  return (
+    <div className="card premio">
+      {atual && (
+        <div className="premio-res">
+          <small>Concurso {p.concurso} · {p.data}</small>
+          <b className={p.acumulou ? 'acumulou' : ''}>{p.acumulou ? 'ACUMULOU!' : `${g15?.ganhadores ?? 0} ${g15?.ganhadores === 1 ? 'ganhador' : 'ganhadores'} de 15 pontos`}</b>
+          {!p.acumulou && p.locais.length > 0 && <small>{p.locais.join(' · ')}</small>}
+          {p.faixas.length > 0 && <table className="premio-faixas"><thead><tr><th>Acertos</th><th>Ganhadores</th><th>Prêmio</th></tr></thead><tbody>{p.faixas.map((f) => (
+            <tr key={f.acertos}><td>{f.acertos} pontos</td><td>{f.ganhadores.toLocaleString('pt-BR')}</td><td>{f.ganhadores ? reaisCent(f.premio) : '–'}</td></tr>
+          ))}</tbody></table>}
+        </div>
+      )}
+      <div className="premio-prox">
+        <small>Estimativa para {p.proximo.data} · Concurso {p.proximo.concurso}</small>
+        <b>{reais(p.proximo.estimativa)}</b>
+      </div>
+      <p className="aviso" style={{ margin: '8px 0 0' }}>Valores divulgados pela CAIXA. Confira sempre no site oficial.</p>
+    </div>
   );
 }

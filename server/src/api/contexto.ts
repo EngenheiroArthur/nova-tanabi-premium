@@ -1,3 +1,4 @@
+import type { Premio } from '../results/premio.ts';
 // Estado carregado do disco: histórico, filtros, codinomes e plano grátis.
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +19,8 @@ export interface Contexto {
   publicos: PublicFilter[];
   /** códigos de convite da versão de teste: código -> dados */
   convites: Map<string, Convite>;
+  /** prêmios do último concurso e estimativa do próximo (premio.json), quando houver */
+  premio: Premio | null;
 }
 
 export interface Convite {
@@ -51,5 +54,7 @@ export async function carregarContexto(dir: URL): Promise<Contexto> {
   // ignora entradas mal formadas: um arquivo editado errado não pode derrubar o servidor
   if (!Array.isArray(lista)) lista = [];
   const convites = new Map(lista.filter((c) => c && typeof c.codigo === 'string').map((c) => [c.codigo.trim().toUpperCase(), c]));
-  return { resultados, hist, filtros, codinomes, gratis, porId, publicos, convites };
+  let premio: Premio | null = null;
+  try { premio = JSON.parse(await ler('premio.json')); } catch { /* ainda não baixado */ }
+  return { resultados, hist, filtros, codinomes, gratis, porId, publicos, convites, premio };
 }
