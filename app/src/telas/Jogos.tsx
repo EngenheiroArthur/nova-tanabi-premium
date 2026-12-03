@@ -12,7 +12,8 @@ const MATRIZES = [
   { id: '15', nome: 'Fechamento completo', desc: 'Todas as combinações. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz 15 pontos.', premium: false },
   { id: 'colo', nome: 'Fechamento reduzido', desc: 'Bem menos jogos. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz pelo menos 14 pontos.', premium: true },
 ] as const;
-import { comb, custo, reais, sugestoesOrcamento, PRECO_APOSTA } from '../aposta';
+import { comb, custo, reais, sugestoesOrcamento, PRECO_APOSTA, escolherInteligente, frequencia } from '../aposta';
+import { MinhasApostas } from './MinhasApostas';
 import { Simular } from './Simular';
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 // tolerância = quantos filtros Pedras Preciosas um jogo pode reprovar e continuar
@@ -53,6 +54,8 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [avisoPainel, setAvisoPainel] = useState('');
   const [bolso, setBolso] = useState('');
   const [qtdAtalho, setQtdAtalho] = useState(5);
+  const [jogosSalvos, setJogosSalvos] = useState<number[][] | null>(null);
+  const [comoEscolher, setComoEscolher] = useState<'acaso' | 'inteligente'>('inteligente');
   const [carregandoAtalho, setCarregandoAtalho] = useState('');
   /** marca uma lista de dezenas no modo atual, respeitando a trava do painel numérico */
   const marcarLista = (ds: number[], nome: string) => {
@@ -139,7 +142,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     if (!res || !qtdOk) return;
     setErro('');
     // lista completa no aparelho: sorteia aqui mesmo; lista grande demais: o servidor sorteia entre todos os aprovados
-    if (!res.truncado) { setSel(sortear(res.jogos, n)); return; }
+    if (!res.truncado) { setSel(comoEscolher === 'inteligente' ? escolherInteligente(res.jogos, n) : sortear(res.jogos, n)); return; }
     setSorteando(true);
     try { setSel((await api.jogos(pedido({ quantidade: n }))).jogos); } catch (e) { setErro((e as Error).message); }
     setSorteando(false);
@@ -303,23 +306,42 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
               <b>Quantos jogos vai apostar?</b>
               <div className="row">
                 <input type="number" inputMode="numeric" min={1} max={maxQ} placeholder={`ex.: ${Math.max(1, Math.min(maxQ, Math.round(res.total * 0.8)))}`} value={qtd} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade de jogos para sortear" />
-                <button className="btn" disabled={!qtdOk || sorteando} onClick={cortar}>{sorteando ? 'Sorteando…' : 'Sortear'}</button>
+                <button className="btn" disabled={!qtdOk || sorteando} onClick={cortar}>{sorteando ? 'Escolhendo…' : comoEscolher === 'inteligente' && !res.truncado ? 'Escolher' : 'Sortear'}</button>
+              </div>
+              <div className="seg" role="group" aria-label="Como escolher os jogos" style={{ marginTop: 8 }}>
+                <button aria-pressed={comoEscolher === 'inteligente'} onClick={() => setComoEscolher('inteligente')}>🧠 Inteligente</button>
+                <button aria-pressed={comoEscolher === 'acaso'} onClick={() => setComoEscolher('acaso')}>🎲 Ao acaso</button>
                 <button className="btn alt" disabled={!parcial} onClick={() => { setSel(res.jogos); setQtd(''); }}>Fechamento completo</button>
               </div>
               {Number.isInteger(n) && n > maxQ && <p className="erro">Escolha de 1 a {maxQ.toLocaleString('pt-BR')} jogos.</p>}
-              <p className="aviso">{parcial ? `Ficaram ${lista.length.toLocaleString('pt-BR')} jogos sorteados ao acaso entre os ${res.total.toLocaleString('pt-BR')} aprovados. Toque em Sortear de novo para outro sorteio.` : res.truncado ? `Para imprimir tudo, o limite é ${res.jogos.length.toLocaleString('pt-BR')} jogos por vez.` : 'Usando o fechamento completo.'}</p>
+              <p className="aviso">{comoEscolher === 'inteligente' && res.truncado ? 'A lista é grande demais para o aparelho: aqui a escolha é ao acaso entre todos os aprovados. ' : comoEscolher === 'inteligente' ? 'Inteligente: escolhe os jogos que equilibram as dezenas (cada uma aparece um número parecido de vezes) e espalham as combinações. ' : ''}{parcial ? `Ficaram ${lista.length.toLocaleString('pt-BR')} jogos ${comoEscolher === 'inteligente' && !res.truncado ? 'escolhidos' : 'sorteados ao acaso'} entre os ${res.total.toLocaleString('pt-BR')} aprovados.` : res.truncado ? `Para imprimir tudo, o limite é ${res.jogos.length.toLocaleString('pt-BR')} jogos por vez.` : 'Usando o fechamento completo.'}</p>
             </div>
           )}
           {lista.length > 0 && <div className="row" style={{ marginTop: 8 }}><span className="aviso">{lista.length.toLocaleString('pt-BR')} jogos escolhidos · custo {reais(custo(lista.length))}</span><button className="btn alt" onClick={copiar}>Copiar</button></div>}
+          {lista.length > 1 && <Equalizador jogos={lista} />}
           {lista.length > 0 && <Simular jogos={lista} />}
           <div className="jogos">{lista.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div>
           {lista.length > 500 && <p className="aviso">Mostrando os 500 primeiros na tela; copiar e imprimir usam todos.</p>}
         </div>
       )}
+      <MinhasApostas atual={{ cartao, meta, matriz, tol, usarFiltros, jogos: lista.length ? lista : undefined }} carregar={(a) => { setCartao(a.cartao as Estado[]); setMeta(a.meta); setMatriz(a.matriz); setTol(a.tol); setUsarFiltros(a.usarFiltros); setCoroa([]); setRes(null); setSel(a.jogos ?? null); setJogosSalvos(a.jogos ?? null); scrollTo(0, 0); }} />
+      {jogosSalvos && !res && <div className="card"><b>Jogos guardados ({jogosSalvos.length.toLocaleString('pt-BR')})</b><div className="jogos">{jogosSalvos.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div><Simular jogos={jogosSalvos} /></div>}
+      {jogosSalvos && !res && <Impressao jogos={jogosSalvos} />}
       {res && lista.length > 0 && <Impressao jogos={lista} info={info} />}
       {res && lista.length > 0 && <EnviarCaixa jogos={lista} />}
       </>}
       <Aviso />
     </>
+  );
+}
+
+function Equalizador({ jogos }: { jogos: number[][] }) {
+  const f = frequencia(jogos), usadas = f.slice(1).filter((x) => x > 0), max = Math.max(1, ...usadas), min = usadas.length ? Math.min(...usadas) : 0;
+  return (
+    <details className="equalizador">
+      <summary>⚖️ Equalizador: quantas vezes cada dezena aparece nos seus jogos</summary>
+      <div className="eq-barras">{f.slice(1).map((v, i) => <div key={i} title={`${i + 1}: ${v} vezes`}><span style={{ height: `${(v / max) * 100}%` }} className={v === 0 ? 'zero' : ''} /><small>{String(i + 1).padStart(2, '0')}</small></div>)}</div>
+      <small className="aviso">Entre as dezenas usadas, a que menos aparece está em {min} jogos e a que mais aparece, em {max}. Quanto mais parecidas as barras, mais equilibrados os jogos. A escolha 🧠 Inteligente busca isso.</small>
+    </details>
   );
 }

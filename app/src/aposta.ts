@@ -55,3 +55,49 @@ export function simular(jogos: number[][], historico: { concurso: number; dezena
   });
   return { concursos: historico.length, jogos: jogos.length, faixas, com14, com15, fixos, gasto: custo(jogos.length) * historico.length, porConcurso };
 }
+
+/**
+ * Escolha inteligente de n jogos de uma lista: a cada passo pega, entre alguns candidatos ao acaso,
+ * o jogo que mais equilibra as dezenas (cada dezena aparecendo um número parecido de vezes)
+ * e menos se repete com os já escolhidos. Serve também de "equalizador".
+ */
+export function escolherInteligente(jogos: number[][], n: number, aleatorio = Math.random): number[][] {
+  if (n >= jogos.length) return jogos.slice();
+  const usados = new Uint8Array(jogos.length), cont = new Float64Array(26), esc: number[][] = [];
+  const pares = new Map<number, number>();
+  const AMOSTRA = Math.min(jogos.length, 250);
+  for (let passo = 0; passo < n; passo++) {
+    let melhor = -1, nota = Infinity;
+    for (let t = 0; t < AMOSTRA; t++) {
+      const i = Math.floor(aleatorio() * jogos.length);
+      if (usados[i]) continue;
+      const j = jogos[i];
+      let s = 0;
+      for (const d of j) s += cont[d] * cont[d];
+      // penaliza pares de dezenas que já apareceram juntos muitas vezes
+      for (let a = 0; a < j.length; a += 3) for (let b = a + 1; b < j.length; b += 2) s += (pares.get(j[a] * 32 + j[b]) ?? 0) * 0.5;
+      if (s < nota) { nota = s; melhor = i; }
+    }
+    if (melhor < 0) { melhor = usados.indexOf(0); if (melhor < 0) break; }
+    usados[melhor] = 1;
+    const j = jogos[melhor];
+    esc.push(j);
+    for (const d of j) cont[d]++;
+    for (let a = 0; a < j.length; a += 3) for (let b = a + 1; b < j.length; b += 2) { const k = j[a] * 32 + j[b]; pares.set(k, (pares.get(k) ?? 0) + 1); }
+  }
+  return esc;
+}
+
+/** Quantas vezes cada dezena aparece numa lista de jogos (1..25). */
+export const frequencia = (jogos: number[][]) => { const f = Array(26).fill(0); for (const j of jogos) for (const d of j) f[d]++; return f; };
+
+// ---- Minhas apostas (guardadas só neste aparelho) ----
+export interface ApostaSalva { nome: string; quando: string; cartao: number[]; meta: { total: number; fixas: number } | null; matriz: '15' | 'colo'; tol: number; usarFiltros: boolean; jogos?: number[][] }
+const CHAVE = 'ntp-apostas';
+export const lerApostas = (): ApostaSalva[] => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '[]'); } catch { return []; } };
+export function salvarAposta(a: ApostaSalva): string | null {
+  const lista = [a, ...lerApostas().filter((x) => x.nome !== a.nome)].slice(0, 20);
+  try { localStorage.setItem(CHAVE, JSON.stringify(lista)); return null; }
+  catch { try { localStorage.setItem(CHAVE, JSON.stringify(lista.map((x, i) => (i ? { ...x, jogos: undefined } : x)))); return 'Guardei a montagem, mas os jogos antigos foram tirados para caber no aparelho.'; } catch { return 'Não consegui guardar neste aparelho.'; } }
+}
+export const apagarAposta = (nome: string) => { try { localStorage.setItem(CHAVE, JSON.stringify(lerApostas().filter((x) => x.nome !== nome))); } catch { /* sem armazenamento */ } };
