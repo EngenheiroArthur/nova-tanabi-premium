@@ -12,8 +12,10 @@ const MATRIZES = [
   { id: '15', nome: 'Fechamento completo', desc: 'Todas as combinações. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz 15 pontos.', premium: false },
   { id: 'colo', nome: 'Fechamento reduzido', desc: 'Bem menos jogos. Sem corte, se as 15 sorteadas estiverem nas suas dezenas, um jogo faz pelo menos 14 pontos.', premium: true },
 ] as const;
-import { comb, custo, reais, sugestoesOrcamento, PRECO_APOSTA, escolherInteligente, frequencia } from '../aposta';
+import { comb, custo, reais, sugestoesOrcamento, PRECO_APOSTA, escolherInteligente, frequencia, gerarSobMedida } from '../aposta';
 import { MinhasApostas } from './MinhasApostas';
+import { MeusFiltros } from './MeusFiltros';
+import { VerificarGarantia } from './VerificarGarantia';
 import { Simular } from './Simular';
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 // tolerância = quantos filtros Pedras Preciosas um jogo pode reprovar e continuar
@@ -54,6 +56,20 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [avisoPainel, setAvisoPainel] = useState('');
   const [bolso, setBolso] = useState('');
   const [qtdAtalho, setQtdAtalho] = useState(5);
+  const [sobGar, setSobGar] = useState(14);
+  const [sobCond, setSobCond] = useState(15);
+  const [sobProg, setSobProg] = useState<number | null>(null);
+  const gerarSob = async () => {
+    setErro(''); setRes(null); setSel(null); setQtd(''); setSobProg(0);
+    try {
+      const esc = [...fixas, ...variaveis].sort((a, b) => a - b);
+      const js = await gerarSobMedida(esc, fixas, sobGar, sobCond, (p) => setSobProg(p));
+      setEscolha({ fixas, variaveis, fora, coroa, tol, matriz, filtros: false });
+      setRes({ matrizPura: js.length, filtrado: false, total: js.length, jogos: js, truncado: false, matriz: `sob ${sobGar}/${sobCond}`, premium: true });
+      setSel(js);
+    } catch (e) { setErro((e as Error).message); }
+    setSobProg(null);
+  };
   const [jogosSalvos, setJogosSalvos] = useState<number[][] | null>(null);
   const [comoEscolher, setComoEscolher] = useState<'acaso' | 'inteligente'>('inteligente');
   const [carregandoAtalho, setCarregandoAtalho] = useState('');
@@ -153,7 +169,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     if (!res || !escolha) return [];
     const L = (r: string, v: string | number) => `// ${(r + ' ').padEnd(22, '.')}: ${v}`;
     const lst = (ds: number[]) => (ds.length ? ds.map(p2).join(' ') : '-');
-    const e = escolha, reduzido = e.matriz === 'colo', cortou = res.filtrado;
+    const e = escolha, reduzido = e.matriz === 'colo', cortou = res.filtrado, sob = /^sob (\d+)\/(\d+)$/.exec(res.matriz);
     const nv = NIVEIS[e.tol];
     return [
       L('Modalidade', 'Lotofacil'),
@@ -161,9 +177,9 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
       L('Marcados', 15),
       L('Fixos', e.fixas.length),
       L('Variaveis', e.variaveis.length),
-      L('Fechamento', reduzido ? 'Reduzido' : 'Completo'),
-      L('Garantia', cortou ? 'sem garantia (fechamento cortado pelos filtros)' : reduzido ? '14 pontos' : '15 pontos'),
-      L('Condicao', '15 sorteadas entre os numeros escolhidos'),
+      L('Fechamento', sob ? `Sob medida (${sob[1]} pontos se acertar ${sob[2]})` : reduzido ? 'Reduzido' : 'Completo'),
+      L('Garantia', cortou ? 'sem garantia (fechamento cortado pelos filtros)' : sob ? `${sob[1]} pontos se acertar ${sob[2]}` : reduzido ? '14 pontos' : '15 pontos'),
+      L('Condicao', `${sob ? sob[2] : 15} sorteadas entre os numeros escolhidos`),
       L('Numeros Variaveis', lst(e.variaveis)),
       L('Numeros Fixos', lst(e.fixas)),
       L('Numeros Retirados', lst(e.fora)),
@@ -252,6 +268,16 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             </button>
           ))}
         </div>
+        <details className="sob-medida">
+          <summary>🎯 Garantia sob medida <small>(avançado{!premium ? ' · Premium' : ''})</small></summary>
+          <p className="aviso">Você escolhe a garantia e o app monta poucos jogos que a asseguram. Funciona com 15 a 20 dezenas e não usa o corte das Pedras.</p>
+          <div className="row">
+            <label>Garantir <select value={sobGar} onChange={(e) => { const v = Number(e.target.value); setSobGar(v); if (sobCond < v) setSobCond(v); }}>{[11, 12, 13, 14, 15].map((v) => <option key={v} value={v}>{v} pontos</option>)}</select></label>
+            <label>se acertar <select value={sobCond} onChange={(e) => setSobCond(Number(e.target.value))}>{[11, 12, 13, 14, 15].filter((v) => v >= sobGar).map((v) => <option key={v} value={v}>{v}</option>)}</select> entre as minhas {marcadas}</label>
+          </div>
+          <button className="btn" disabled={!premium || !!problema || marcadas > 20 || sobProg !== null} onClick={gerarSob}>{sobProg !== null ? `Montando… ${Math.round(sobProg * 100)}%` : 'Gerar sob medida'}</button>
+          {marcadas > 20 && <small className="erro">Para garantia sob medida use no máximo 20 dezenas.</small>}
+        </details>
       </div>
       <div className="card">
         <h2 className="passo">3. Filtros Pedras Preciosas</h2>
@@ -314,11 +340,13 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
                 <button className="btn alt" disabled={!parcial} onClick={() => { setSel(res.jogos); setQtd(''); }}>Fechamento completo</button>
               </div>
               {Number.isInteger(n) && n > maxQ && <p className="erro">Escolha de 1 a {maxQ.toLocaleString('pt-BR')} jogos.</p>}
-              <p className="aviso">{comoEscolher === 'inteligente' && res.truncado ? 'A lista é grande demais para o aparelho: aqui a escolha é ao acaso entre todos os aprovados. ' : comoEscolher === 'inteligente' ? 'Inteligente: escolhe os jogos que equilibram as dezenas (cada uma aparece um número parecido de vezes) e espalham as combinações. ' : ''}{parcial ? `Ficaram ${lista.length.toLocaleString('pt-BR')} jogos ${comoEscolher === 'inteligente' && !res.truncado ? 'escolhidos' : 'sorteados ao acaso'} entre os ${res.total.toLocaleString('pt-BR')} aprovados.` : res.truncado ? `Para imprimir tudo, o limite é ${res.jogos.length.toLocaleString('pt-BR')} jogos por vez.` : 'Usando o fechamento completo.'}</p>
+              <p className="aviso">{comoEscolher === 'inteligente' && res.truncado ? 'A lista é grande demais para o aparelho: aqui a escolha é ao acaso entre todos os aprovados. ' : comoEscolher === 'inteligente' ? 'Inteligente: escolhe os jogos que equilibram as dezenas (cada uma aparece um número parecido de vezes) e espalham as combinações. ' : ''}{parcial ? `Ficaram ${lista.length.toLocaleString('pt-BR')} jogos ${comoEscolher === 'inteligente' && !res.truncado ? 'escolhidos' : 'sorteados ao acaso'} entre os ${res.total.toLocaleString('pt-BR')} aprovados.` : res.truncado ? `Para imprimir tudo, o limite é ${res.jogos.length.toLocaleString('pt-BR')} jogos por vez.` : res.matriz.startsWith('sob') ? 'Usando todos os jogos da garantia sob medida.' : 'Usando o fechamento completo.'}</p>
             </div>
           )}
           {lista.length > 0 && <div className="row" style={{ marginTop: 8 }}><span className="aviso">{lista.length.toLocaleString('pt-BR')} jogos escolhidos · custo {reais(custo(lista.length))}</span><button className="btn alt" onClick={copiar}>Copiar</button></div>}
+          {lista.length > 1 && <MeusFiltros jogos={lista} aplicar={(l) => setSel(l)} />}
           {lista.length > 1 && <Equalizador jogos={lista} />}
+          {lista.length > 0 && escolha && <VerificarGarantia jogos={lista} escolhidas={[...escolha.fixas, ...escolha.variaveis].sort((a, b) => a - b)} />}
           {lista.length > 0 && <Simular jogos={lista} />}
           <div className="jogos">{lista.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div>
           {lista.length > 500 && <p className="aviso">Mostrando os 500 primeiros na tela; copiar e imprimir usam todos.</p>}

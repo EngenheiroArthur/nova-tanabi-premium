@@ -228,3 +228,13 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .lista-apostas{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
 .lista-apostas li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .lista-apostas li>div{flex:1;display:grid}.lista-apostas small{color:var(--mut)}
+.meus-filtros{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.meus-filtros summary{cursor:pointer;font-weight:700;min-height:36px}.meus-filtros summary small{font-weight:400;color:var(--mut)}
+.mf-linha{border-top:1px solid var(--line);padding:6px 0}.mf-linha label span{display:grid}.mf-linha label small{color:var(--mut);font-size:12.5px}
+.mf-faixa{display:flex;gap:8px;align-items:center;padding-left:32px}
+.mf-faixa input{width:76px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 8px;font:inherit}
+.garantia{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.garantia summary{cursor:pointer;font-weight:700;min-height:36px}
+.garantia-linha{display:grid;gap:2px;border-top:1px solid var(--line);padding:8px 0}.garantia-linha small{color:var(--mut)}.ouro{color:var(--g)}
+.sob-medida{margin-top:12px;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}.sob-medida summary{cursor:pointer;font-weight:700;min-height:36px}.sob-medida summary small{font-weight:400;color:var(--mut)}
+.sob-medida select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 8px;font:inherit;margin:0 4px}
+.sob-medida .btn{margin-top:10px}
