@@ -152,6 +152,9 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     setCoroa([]); setAvisoPainel('');
     setInfoPainel(ajustes.length ? `O painel foi ajustado para ${ajustes.join(' e ')}, para manter as que você já marcou.` : '');
     setCartao(Array.from({ length: 25 }, (_, i) => (fx.includes(i + 1) ? 1 : vr.includes(i + 1) ? 2 : 0)));
+
+    // no celular o volante fica acima do painel: rola até ele para a pessoa ver as 15 dezenas completas
+    setTimeout(() => document.querySelector('.balls')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
   };
   const pedido = (extra: { quantidade?: number } = {}) => ({ fixas, fora, tolerancia: tol, matriz, desligados: [], usarFiltros, ...extra });
   const gerarCom = async (filtros: boolean) => {
