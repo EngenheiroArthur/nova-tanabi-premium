@@ -7,7 +7,7 @@ const NOMES: Record<number, string> = { 1: 'Dezena', 2: 'Dupla (duque)', 3: 'Tri
 const faixa = (pct: number) => { const v = Math.round(pct); return v >= 61 ? 'alta' : v >= 50 ? 'verde' : v >= 41 ? 'media' : 'baixa'; };
 const LEGENDA = '0 a 40% vermelho · 41% a 49% amarelo · 50% a 60% verde escuro · 61% a 100% verde destaque';
 
-export function Estudos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
+export function Estudos({ premium, irConta, limite, sel, setSel, irJogos }: { premium: boolean; irConta: () => void; limite: number; sel: number[]; setSel: (f: (s: number[]) => number[]) => void; irJogos: () => void }) {
   const [p, setP] = useState<Painel | null>(null);
   const [janela, setJanelaBase] = useState<number | 'todos'>(5);
   const [avisoPremium, setAvisoPremium] = useState(false);
@@ -15,16 +15,24 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
   const setJanela = (j: number | 'todos') => { if (!premium && j !== 5) { setAvisoPremium(true); return; } setAvisoPremium(false); setJanelaBase(j); };
   useEffect(() => { if (premium) setJanelaBase((j) => (j === 5 ? 15 : j)); }, [premium]);
   const [erro, setErro] = useState('');
-  const [sel, setSel] = useState<number[]>([]);
   const [comp, setComp] = useState<Consulta | null>(null);
   useEffect(() => { api.estudos(janela).then(setP).catch((e) => setErro(e.message)); }, [janela]);
   useEffect(() => {
-    if (!sel.length) { setComp(null); return; }
+    // a comparação "saíram juntas" vai até 15 dezenas
+    if (!sel.length || sel.length > 15) { setComp(null); return; }
     let vivo = true;
-    api.consulta(sel).then((c) => { if (vivo) setComp(c); }).catch((e) => setErro(e.message));
-    return () => { vivo = false; };
+    const t = setTimeout(() => { api.consulta(sel).then((c) => { if (vivo) setComp(c); }).catch(() => { if (vivo) setComp(null); }); }, 250); // espera os toques rápidos e, se falhar, só esconde a comparação
+    return () => { vivo = false; clearTimeout(t); };
   }, [sel]);
-  const alternar = (d: number) => setSel((s) => (s.includes(d) ? s.filter((x) => x !== d) : s.length >= 15 ? s : [...s, d].sort((a, b) => a - b)));
+  const [avisoLimite, setAvisoLimite] = useState(false);
+  // o limite segue o "Dezenas no jogo" do Painel numérico do Faça seu jogo (15 se não foi mexido)
+  const alternar = (d: number) => {
+    if (!sel.includes(d) && sel.length >= limite) { setAvisoLimite(true); return; }
+    setAvisoLimite(false);
+    setSel((s) => (s.includes(d) ? s.filter((x) => x !== d) : s.length >= limite ? s : [...s, d].sort((a, b) => a - b)));
+  };
+  // se o limite baixou no Painel numérico, tira as últimas tocadas que passaram dele
+  useEffect(() => { if (sel.length > limite) setSel((s) => s.slice(0, limite)); }, [limite]); // eslint-disable-line react-hooks/exhaustive-deps
   if (erro) return <p className="erro">{erro}</p>;
   if (!p) return <p className="sub">Carregando…</p>;
   return (
@@ -55,8 +63,14 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
           <>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span className="row" style={{ gap: 6 }}><b>{NOMES[sel.length] ?? `${sel.length} dezenas`}</b><Mini nums={sel} on={sel} /></span>
-              <button className="btn alt peq" onClick={() => setSel([])}>Limpar</button>
+              <span className="row" style={{ gap: 6 }}>
+                <button className="btn peq" onClick={irJogos}>Levar ao Faça seu jogo</button>
+                <button className="btn alt peq" onClick={() => { setSel(() => []); setAvisoLimite(false); }}>Limpar</button>
+              </span>
             </div>
+            <small className="aviso">{sel.length} de {limite} dezenas escolhidas. Elas já vão marcadas no cartão do Faça seu jogo.</small>
+            {avisoLimite && <p className="aviso premium-aviso" style={{ margin: '6px 0 0' }}>Você já escolheu {limite} dezenas, o número de “Dezenas no jogo” do Painel numérico. Desmarque uma para trocar, ou aumente as dezenas no Painel numérico do Faça seu jogo.</p>}
+            {sel.length > 15 && <small className="aviso">A comparação “saíram juntas” mostra até 15 dezenas; com {sel.length} ela fica de lado, mas a escolha vale para o jogo.</small>}
             {comp && comp.dezenas.join() === sel.join() && (
               <>
                 <div className="comparar-janelas">

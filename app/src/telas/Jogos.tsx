@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { api, temLogin, type RespostaJogos } from '../api';
 import { Aviso, Mini, p2 } from '../comum';
 import { sortear } from '../volante';
@@ -27,8 +27,11 @@ const NIVEIS = [
   { tol: 3, rei: 'Rainha Luana', nome: 'Suave', texto: 'O jogo pode reprovar em até 3 pedras. Corte mais leve, sobram mais jogos.' },
 ];
 
-export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
-  const [cartao, setCartao] = useState<Estado[]>(() => Array(25).fill(0)); // começa vazio: o usuário escolhe fixas, variáveis e excluídas
+type Meta = { total: number; fixas: number } | null;
+export function Jogos({ premium, irConta, metaInicial = null, aoMudarMeta, doQuadro = [], limparQuadro }: { premium: boolean; irConta: () => void; metaInicial?: Meta; aoMudarMeta?: (m: Meta) => void; doQuadro?: number[]; limparQuadro?: () => void }) {
+  // começa vazio: o usuário escolhe fixas, variáveis e excluídas. Se ele tocou dezenas na Estatística e dados, elas já vêm marcadas como variáveis
+  const [cartao, setCartao] = useState<Estado[]>(() => Array.from({ length: 25 }, (_, i) => (doQuadro.includes(i + 1) ? 2 : 0)));
+  const [vieram] = useState(doQuadro.length);
   const [modo, setModo] = useState<Estado>(1);
   const [tol, setTol] = useState(1);
   const [matriz, setMatriz] = useState<'15' | 'colo'>('15');
@@ -52,7 +55,8 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const problema = fixas.length > 15 ? 'No máximo 15 fixas.'
     : fixas.length + variaveis.length < 15 ? `${15 - fixas.length - variaveis.length === 1 ? 'Falta 1 dezena' : `Faltam ${15 - fixas.length - variaveis.length} dezenas`}: escolha pelo menos 15 no total.` : '';
   // painel numérico: quantas dezenas jogar e quantas fixas; com ele ligado, as bolinhas travam no limite
-  const [meta, setMeta] = useState<{ total: number; fixas: number } | null>(null);
+  const [meta, setMeta] = useState<Meta>(metaInicial);
+  useEffect(() => { aoMudarMeta?.(meta); }, [meta]); // eslint-disable-line react-hooks/exhaustive-deps
   const [manter, setManter] = useState(true);
   const [avisoPainel, setAvisoPainel] = useState('');
   const [infoPainel, setInfoPainel] = useState('');
@@ -254,6 +258,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
       <p className="sub">Escolha as dezenas e o fechamento. O app fecha a matriz 100% e só depois, se você quiser, corta com os filtros exclusivos.</p>
       <div className="card">
         <h2 className="passo">1. Dezenas</h2>
+        {vieram > 0 && <p className="aviso premium-aviso" style={{ marginTop: 0 }}>{vieram === 1 ? 'A dezena que você escolheu' : `As ${vieram} dezenas que você escolheu`} na <b>Estatística e dados</b> {vieram === 1 ? 'já está marcada' : 'já estão marcadas'} como variável. Para deixar alguma fixa, toque em <b>Fixa</b> e depois nela.</p>}
         {fixas.length + variaveis.length < 15 && (
           <ol className="como-marcar" aria-label="Como marcar">
             <li>Toque em <b>Fixa</b> e marque as dezenas que vão em <b>todos</b> os jogos.</li>
@@ -269,7 +274,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             <button aria-pressed={modo === 0} onClick={() => setModo(0)}>Tirar</button>
           </div>
           <button className="btn alt" onClick={() => setCartao(Array(25).fill(2))}>Todas como variáveis</button>
-          <button className="btn alt" onClick={() => setCartao(Array(25).fill(0))}>Limpar</button>
+          <button className="btn alt" onClick={() => { setCartao(Array(25).fill(0)); limparQuadro?.(); }}>Limpar</button>
         </div>
         <div className="dezenas-area">
         <div className="cartao-col">

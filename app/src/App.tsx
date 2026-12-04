@@ -41,9 +41,20 @@ async function temVersaoNova() {
   } catch { return false; }
 }
 
+function lerSessao<T>(chave: string, padrao: T): T {
+  try { const v = sessionStorage.getItem(chave); return v ? (JSON.parse(v) as T) : padrao; } catch { return padrao; }
+}
+function gravarSessao(chave: string, v: unknown) { try { sessionStorage.setItem(chave, JSON.stringify(v)); } catch { /* sem armazenamento */ } }
+
 export function App() {
   const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) as Aba) || 'painel');
   const [premium, setPremium] = useState(false);
+  // Painel numérico do Faça seu jogo e dezenas tocadas na Estatística e dados: ficam guardados ao trocar de aba
+  // (guardados também na sessão do navegador, para sobreviver ao recarregar quando entra versão nova)
+  const [metaJogo, setMetaJogo] = useState<{ total: number; fixas: number } | null>(() => lerSessao('ntp-meta-jogo', null));
+  const [doQuadro, setDoQuadro] = useState<number[]>(() => lerSessao('ntp-do-quadro', []));
+  useEffect(() => { gravarSessao('ntp-meta-jogo', metaJogo); }, [metaJogo]);
+  useEffect(() => { gravarSessao('ntp-do-quadro', doQuadro); }, [doQuadro]);
   useEffect(() => { if (location.hash.slice(1) !== aba) location.hash = aba; window.scrollTo(0, 0); }, [aba]);
   useEffect(() => { if (visitante) api.uso(visitante, aba).catch(() => {}); }, [aba]);
   useEffect(() => {
@@ -80,9 +91,9 @@ export function App() {
         {aba === 'painel' && <Painel irJogos={() => setAba('jogos')} />}
         {aba === 'pergunte' && <Pergunte />}
         {aba === 'resultado' && <Resultado premium={premium} />}
-        {aba === 'estudos' && <Estudos premium={premium} irConta={() => setAba('conta')} />}
+        {aba === 'estudos' && <Estudos premium={premium} irConta={() => setAba('conta')} limite={metaJogo?.total ?? 15} sel={doQuadro} setSel={setDoQuadro} irJogos={() => irPara('jogos')} />}
         {aba === 'filtros' && <Filtros premium={premium} irConta={() => setAba('conta')} />}
-        {aba === 'jogos' && <Jogos premium={premium} irConta={() => setAba('conta')} />}
+        {aba === 'jogos' && <Jogos premium={premium} irConta={() => setAba('conta')} metaInicial={metaJogo} aoMudarMeta={setMetaJogo} doQuadro={doQuadro} limparQuadro={() => setDoQuadro([])} />}
         {aba === 'conta' && <Conta premium={premium} />}
       </main>
       <TermoAceite />
