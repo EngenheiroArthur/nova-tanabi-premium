@@ -54,6 +54,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [meta, setMeta] = useState<{ total: number; fixas: number } | null>(null);
   const [manter, setManter] = useState(true);
   const [avisoPainel, setAvisoPainel] = useState('');
+  const [infoPainel, setInfoPainel] = useState('');
   const [bolso, setBolso] = useState('');
   const [qtdAtalho, setQtdAtalho] = useState(5);
   const [sobGar, setSobGar] = useState(14);
@@ -112,12 +113,18 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const toque = (i: number) => {
     const e = cartao[i], novo = e === modo ? 0 : modo;
     if (meta && e === 0 && novo !== 0 && marcadas >= meta.total) { setAvisoPainel(`Você escolheu jogar com ${meta.total} dezenas. Desmarque uma para marcar outra.`); return; }
-    if (meta && novo === 1 && e !== 1 && fixas.length >= meta.fixas) { setAvisoPainel(`Você escolheu ${meta.fixas} ${meta.fixas === 1 ? 'fixa' : 'fixas'}. Desmarque uma fixa ou aumente no painel.`); return; }
-    setAvisoPainel('');
+    // fixa a mais não aumenta o custo (o jogo fica mais barato ou igual): o painel acompanha em vez de travar
+    if (meta && novo === 1 && e !== 1 && fixas.length >= meta.fixas) {
+      if (meta.fixas >= 14) { setAvisoPainel(`No máximo 14 fixas. Desmarque uma fixa para marcar outra.`); return; }
+      setMeta({ ...meta, fixas: fixas.length + 1 }); setAvisoPainel(''); setInfoPainel(`O painel foi ajustado para ${fixas.length + 1} ${fixas.length + 1 === 1 ? 'fixa' : 'fixas'}.`);
+      setCartao((c) => c.map((x, j) => (j === i ? novo : x)));
+      return;
+    }
+    setAvisoPainel(''); setInfoPainel('');
     setCartao((c) => c.map((x, j) => (j === i ? novo : x)));
   };
   const ajustar = (campo: 'total' | 'fixas' | 'fora', delta: number) => {
-    setAvisoPainel('');
+    setAvisoPainel(''); setInfoPainel('');
     setMeta((m) => {
       const atual = m ?? { total: Math.max(15, marcadas), fixas: Math.min(14, fixas.length) };
       let total = atual.total, fx = atual.fixas;
@@ -128,11 +135,13 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     });
   };
   const sortearDezenas = () => {
-    const m = meta ?? { total: Math.max(15, marcadas), fixas: Math.min(14, fixas.length) };
-    if (!meta) setMeta(m);
+    const base = meta ?? { total: Math.max(15, marcadas), fixas: Math.min(14, fixas.length) };
     let fx = manter ? fixas.slice() : [], vr = manter ? variaveis.slice() : [];
-    if (fx.length > m.fixas) { setAvisoPainel(`Você já marcou ${fx.length} fixas e pediu ${m.fixas}. Aumente as fixas no painel ou desmarque alguma.`); return; }
-    if (fx.length + vr.length > m.total) { setAvisoPainel(`Você já marcou ${fx.length + vr.length} dezenas e pediu ${m.total}. Aumente no painel ou desmarque alguma.`); return; }
+    if (fx.length > 14) { setInfoPainel(''); setAvisoPainel(`No máximo 14 fixas. Desmarque alguma fixa.`); return; }
+    // pensado para quem não conhece o painel: se já marcou mais do que o limite, o painel se ajusta em vez de travar
+    const m = { total: Math.max(base.total, fx.length + vr.length), fixas: Math.max(base.fixas, fx.length) };
+    const ajustes = [m.fixas > base.fixas ? `${m.fixas} ${m.fixas === 1 ? 'fixa' : 'fixas'}` : '', m.total > base.total ? `${m.total} dezenas` : ''].filter(Boolean);
+    setMeta(m);
     const embaralhar = <T,>(a: T[]) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
     const livres = embaralhar(Array.from({ length: 25 }, (_, i) => i + 1).filter((d) => !fx.includes(d) && !vr.includes(d)));
     vr = [...vr, ...livres.slice(0, m.total - fx.length - vr.length)];
@@ -141,6 +150,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     const antigas = embaralhar(vr.filter((d) => manter && variaveis.includes(d)));
     for (const d of [...novas, ...antigas]) { if (fx.length >= m.fixas) break; fx.push(d); vr = vr.filter((x) => x !== d); }
     setCoroa([]); setAvisoPainel('');
+    setInfoPainel(ajustes.length ? `O painel foi ajustado para ${ajustes.join(' e ')}, para manter as que você já marcou.` : '');
     setCartao(Array.from({ length: 25 }, (_, i) => (fx.includes(i + 1) ? 1 : vr.includes(i + 1) ? 2 : 0)));
   };
   const pedido = (extra: { quantidade?: number } = {}) => ({ fixas, fora, tolerancia: tol, matriz, desligados: [], usarFiltros, ...extra });
@@ -235,8 +245,9 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           </div>
           <label className="check"><input type="checkbox" checked={manter} onChange={(e) => setManter(e.target.checked)} /> Manter as que já marquei</label>
           <button className="btn" onClick={sortearDezenas}>🎲 Sortear as dezenas</button>
-          {meta && <button className="link" onClick={() => { setMeta(null); setAvisoPainel(''); }}>Tirar o limite</button>}
+          {meta && <button className="link" onClick={() => { setMeta(null); setAvisoPainel(''); setInfoPainel(''); }}>Tirar o limite</button>}
           {avisoPainel && <p className="erro" style={{ margin: 0 }}>{avisoPainel}</p>}
+          {infoPainel && <p className="aviso" style={{ margin: 0 }}>{infoPainel}</p>}
         </div>
         </div>
         <div className="atalhos">
