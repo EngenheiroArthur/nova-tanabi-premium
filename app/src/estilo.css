@@ -280,3 +280,6 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .volante-legenda .baixa{background:#5a1020;border-color:#ff4d6d}.volante-legenda .media{background:#5a4608;border-color:#ffd600}
 .volante-legenda .verde{background:#0b3b22;border-color:#1f8a4c}.volante-legenda .alta{background:#11a052;border-color:#5dff9e}
 @media (max-width:420px){.volante-grid{gap:4px;padding:6px}.volante-grid .dz strong{font-size:19px}.volante-grid .dz small{font-size:10px}}
+
+.como-marcar{margin:0 0 12px;padding:10px 12px 10px 32px;border:1px solid var(--g);border-radius:12px;background:var(--card);font-size:14.5px;line-height:1.45}
+.como-marcar li{margin:2px 0}.como-marcar li.dica{list-style:none;margin-left:-20px;margin-top:6px;color:var(--mut,inherit);font-size:13.5px}

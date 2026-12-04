@@ -27,7 +27,7 @@ const NIVEIS = [
 ];
 
 export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
-  const [cartao, setCartao] = useState<Estado[]>(() => Array(25).fill(2));
+  const [cartao, setCartao] = useState<Estado[]>(() => Array(25).fill(0)); // começa vazio: o usuário escolhe fixas, variáveis e excluídas
   const [modo, setModo] = useState<Estado>(1);
   const [tol, setTol] = useState(1);
   const [matriz, setMatriz] = useState<'15' | 'colo'>('15');
@@ -215,6 +215,14 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
       <p className="sub">Escolha as dezenas e o fechamento. O app fecha a matriz 100% e só depois, se você quiser, corta com os filtros exclusivos.</p>
       <div className="card">
         <h2 className="passo">1. Dezenas</h2>
+        {fixas.length + variaveis.length < 15 && (
+          <ol className="como-marcar" aria-label="Como marcar">
+            <li>Toque em <b>Fixa</b> e marque as dezenas que vão em <b>todos</b> os jogos.</li>
+            <li>Toque em <b>Variável</b> e marque as outras dezenas que quer jogar.</li>
+            <li>As que ficarem sem marcar estão <b>excluídas</b>. Escolha pelo menos 15 no total.</li>
+            <li className="dica">Prefere ajuda? Use o <b>Painel numérico</b> e toque em <b>Sortear as dezenas</b>, ou os <b>Atalhos</b>.</li>
+          </ol>
+        )}
         <div className="row" style={{ marginBottom: 12 }}>
           <div className="seg" role="group" aria-label="O toque marca">
             <button aria-pressed={modo === 1} onClick={() => setModo(1)}>Fixa</button>
