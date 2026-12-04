@@ -284,3 +284,22 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .como-marcar{margin:0 0 12px;padding:10px 12px 10px 32px;border:1px solid var(--g);border-radius:12px;background:var(--card);font-size:14.5px;line-height:1.45}
 .como-marcar li{margin:2px 0}.como-marcar li.dica{list-style:none;margin-left:-20px;margin-top:6px;color:var(--mut,inherit);font-size:13.5px}
 .versao-nova{background:var(--g);color:#2a0a45;text-align:center;padding:8px 12px;font-weight:600;font-size:14.5px}.versao-nova .link{color:#2a0a45;font-weight:800;text-decoration:underline;background:none;border:0;cursor:pointer;font-size:inherit}
+/* quadro de resumo do Faça seu jogo */
+.quadro-resumo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start;transition:opacity .2s}
+.quadro-resumo.atualizando{opacity:.7}
+.qr-topo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.qr-topo small{color:var(--mut);font-size:12px}
+.qr-lados{display:flex;width:100%}.qr-lados button{flex:1;padding:8px 6px;min-height:40px;font-size:13.5px}.qr-lados button[aria-pressed=true]{background:var(--p);color:#fff}
+.qr-dezenas{margin:0;font-size:13px;color:var(--mut);letter-spacing:.5px}
+.qr-premio{display:grid;gap:6px;background:var(--sf);border-radius:10px;padding:10px}.qr-premio>small{color:var(--mut);font-size:12.5px}
+.qr-faixas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.qr-faixas div{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:8px;background:var(--card);border:1px solid var(--line);opacity:.65}
+.qr-faixas div.sim{opacity:1;border-color:var(--ok)}.qr-faixas div.top{opacity:1;border-color:var(--g);background:rgba(245,197,66,.14)}
+.qr-faixas span{font-size:11.5px;color:var(--mut)}.qr-faixas b{font-size:16px}.qr-faixas small{font-size:10.5px;color:var(--mut)}
+.qr-recordes{border:1px solid var(--g);background:rgba(245,197,66,.08);border-radius:10px;padding:10px;display:grid;gap:6px}.qr-recordes>b{color:var(--g)}
+.qr-recordes ul,.qr-itens{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qr-recordes li,.qr-itens li{display:grid;gap:1px;padding:6px 8px;border-radius:8px;background:var(--sf);border-left:3px solid transparent}
+.qr-recordes li{border-left-color:var(--g)}
+.qr-itens li.bom{border-left-color:var(--ok)}.qr-itens li.atencao{border-left-color:var(--g)}
+.qr-recordes li span,.qr-itens li span{font-size:12px;color:var(--mut)}.qr-recordes li b,.qr-itens li b{font-size:14.5px}.qr-recordes li small,.qr-itens li small{font-size:12px;color:var(--mut)}
+@media(min-width:760px) and (max-width:1149px){.quadro-resumo{grid-column:1/-1}.qr-itens{grid-template-columns:1fr 1fr}}
+@media(min-width:1150px){main.largo{max-width:1320px}.dezenas-area{grid-template-columns:minmax(0,360px) minmax(240px,320px) minmax(300px,1fr)}.quadro-resumo{max-height:calc(100vh - 140px);overflow:auto}}

@@ -8,6 +8,7 @@ import { toMask, pc, Cnk } from '../engine/bits.ts';
 import { matrizPronta, LIMITE_NA_HORA } from '../engine/matrizes.ts';
 import { painel, conferir } from '../studies/painel.ts';
 import { analisar } from '../studies/analise.ts';
+import { resumir } from '../studies/resumo.ts';
 import { juntas } from '../studies/juntas.ts';
 import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
@@ -212,6 +213,15 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         const fixas = [...new Set(corpo.fixas as number[] ?? [])], variaveis = [...new Set(corpo.variaveis as number[] ?? [])].filter((d) => !fixas.includes(d));
         if (fixas.length > 15 || fixas.length + variaveis.length < 15) throw new ErroHttp(400, 'escolha de 15 a 25 dezenas, com no máximo 15 fixas');
         return responder(res, 200, analisar(c.hist, fixas, variaveis));
+      }
+      case 'POST /v1/resumo': {
+        // quadro de resumo do Faça seu jogo: aceita de 0 a 25 dezenas (atualiza a cada toque)
+        const corpo = await lerJson(req);
+        const ok = (v: unknown) => Array.isArray(v) && v.length <= 25 && v.every((d) => Number.isInteger(d) && d >= 1 && d <= 25);
+        if (!ok(corpo.fixas ?? []) || !ok(corpo.variaveis ?? [])) throw new ErroHttp(400, 'use dezenas de 1 a 25');
+        const fixas = [...new Set(corpo.fixas as number[] ?? [])], variaveis = [...new Set(corpo.variaveis as number[] ?? [])].filter((d) => !fixas.includes(d));
+        if (fixas.length > 15) throw new ErroHttp(400, 'no máximo 15 fixas');
+        return responder(res, 200, resumir(c.hist, fixas, variaveis));
       }
       case 'GET /v1/historico': {
         // últimos concursos (dado público), para o app simular apostas no próprio aparelho

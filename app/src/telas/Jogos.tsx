@@ -6,6 +6,7 @@ import { Impressao } from './Impressao';
 import { EnviarCaixa } from './EnviarCaixa';
 import { FiltroCoroa } from './FiltroCoroa';
 import { AnaliseEscolha } from './AnaliseEscolha';
+import { QuadroResumo } from './QuadroResumo';
 
 type Estado = 0 | 1 | 2; // não usada, fixa, variável
 const MATRIZES = [
@@ -260,6 +261,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           {avisoPainel && <p className="erro" style={{ margin: 0 }}>{avisoPainel}</p>}
           {infoPainel && <p className="aviso" style={{ margin: 0 }}>{infoPainel}</p>}
         </div>
+        <QuadroResumo fixas={fixas} variaveis={variaveis} />
         </div>
         <div className="atalhos">
           <b className="painel-num-tit">Atalhos de marcação</b>

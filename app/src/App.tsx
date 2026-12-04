@@ -76,7 +76,7 @@ export function App() {
         ))}
       </nav>
       {nova && <div className="versao-nova" role="status">Há uma versão nova do app. <button className="link" onClick={() => location.reload()}>Atualizar agora</button></div>}
-      <main>
+      <main className={aba === 'jogos' ? 'largo' : undefined}>
         {aba === 'painel' && <Painel irJogos={() => setAba('jogos')} />}
         {aba === 'pergunte' && <Pergunte />}
         {aba === 'resultado' && <Resultado premium={premium} />}

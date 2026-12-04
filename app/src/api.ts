@@ -50,10 +50,14 @@ async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise
 }
 
 export interface Info { rotulo: string; valor: string; nota?: string; tom?: 'bom' | 'atencao' }
+export interface ItemResumo { rotulo: string; valor: string; nota?: string; recorde?: boolean; tom?: 'bom' | 'atencao' }
+export interface LadoResumo { titulo: string; dezenas: number[]; premios: { pontos: number; vezes: number; ultimo: number | null }[]; premiacao: string; itens: ItemResumo[] }
+export interface Resumo { concurso: number; janela: number; selecionadas: LadoResumo; ausentes: LadoResumo | null }
 export interface Analise { concurso: number; dezenas: number; total: number; grupos: { titulo: string; itens: Info[] }[] }
 
 export const api = {
   analise: (fixas: number[], variaveis: number[]) => req<Analise>('POST', '/v1/analise', { fixas, variaveis }),
+  resumo: (fixas: number[], variaveis: number[]) => req<Resumo>('POST', '/v1/resumo', { fixas, variaveis }),
   ultimo: () => req<Resultado>('GET', '/v1/resultados/ultimo'),
   painel: () => req<Geral>('GET', '/v1/painel'),
   pergunta: (texto: string) => req<RespostaPergunta>('POST', '/v1/pergunta', { texto }),
