@@ -33,3 +33,5 @@ if (-not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '
   $m.PriorityClass = 'BelowNormal'   # não deixa o servidor (nem o da Mega) lento
 }
 Write-Output (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$($cfg.porta)/v1/saude").Content
+# confere que o atalho e o link da internet já entregam a versão nova (só leitura)
+& "$R\verificar-versao.ps1"

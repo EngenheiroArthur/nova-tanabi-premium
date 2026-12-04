@@ -19,3 +19,7 @@ Os dois são independentes:
 - Todo script daqui só para, liga ou procura processos com `NovaTanabiPremium` na linha de comando. Nunca usar `Stop-Process`/`taskkill` genérico em node.exe ou cloudflared.exe.
 - A tarefa "NovaTanabiPremium - Vigiar servidor" (vigiar.ps1, a cada 10 min) liga de novo o servidor da Lotofácil se ele parar de responder. O registro fica em logs\vigia.log.
 - O cálculo das matrizes roda em prioridade baixa para não deixar nenhum dos servidores lento.
+
+## Conferir a atualização
+
+O `atualizar-codigo.ps1` termina rodando o `verificar-versao.ps1`, que só lê: confere que o atalho (localhost) e o link da internet entregam o app que acabou de ser montado e que o servidor responde. Uma mudança só está pronta para teste quando ele mostra `RESULTADO: tudo certo`.
