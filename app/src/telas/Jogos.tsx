@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { api, temLogin, type RespostaJogos } from '../api';
 import { Aviso, Mini, p2 } from '../comum';
 import { sortear } from '../volante';
@@ -204,6 +204,44 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
       ...(lista.length < res.total ? [L('Sorteados para jogar', lista.length.toLocaleString('pt-BR'))] : []),
     ];
   })();
+  /** mostrador inteligente: compara o cartão com o Painel numérico e diz o próximo passo */
+  const mostrador = () => {
+    const alvoT = meta?.total ?? null, alvoF = meta?.fixas ?? null;
+    const faltaT = alvoT !== null ? alvoT - marcadas : Math.max(0, 15 - marcadas);
+    const faltaF = alvoF !== null ? alvoF - fixas.length : 0;
+    const dz = (n: number) => `${n} ${n === 1 ? 'dezena' : 'dezenas'}`;
+    const fx = (n: number) => `${n} ${n === 1 ? 'fixa' : 'fixas'}`;
+    const passos: { txt: ReactNode; acao?: ReactNode }[] = [];
+    if (fixas.length > 15) passos.push({ txt: <>Desmarque <b>{fx(fixas.length - 15)}</b>: o máximo é 15 fixas.</> });
+    if (faltaF > 0) passos.push({ txt: <>Marque mais <b>{fx(faltaF)}</b> (o painel pede {fx(alvoF!)}){faltaT <= 0 ? ': com Fixa, toque numa variável para transformá-la' : ''}.</>, acao: modo !== 1 ? <button className="btn alt mini-btn" onClick={() => setModo(1)}>Marcar como Fixa</button> : <small>O toque já está em <b>Fixa</b>: toque nas dezenas.</small> });
+    if (faltaF < 0) passos.push({ txt: <>Você tem <b>{fx(-faltaF)} a mais</b> que o painel ({fx(alvoF!)}). Toque numa fixa para tirar, ou aumente as fixas no painel.</> });
+    const faltaVar = faltaT - Math.max(0, faltaF);
+    if (faltaT > 0 && faltaVar > 0) passos.push({ txt: <>{alvoT !== null ? 'Marque' : 'Marque pelo menos'} mais <b>{dz(faltaVar)}</b>{faltaF > 0 ? ' como variáveis' : ''}{alvoT !== null ? ` para chegar às ${alvoT} do painel` : ' para chegar ao mínimo de 15'}.</>, acao: faltaF <= 0 && modo === 0 ? <button className="btn alt mini-btn" onClick={() => setModo(2)}>Marcar como Variável</button> : undefined });
+    if (faltaT < 0) passos.push({ txt: <>Sobram <b>{dz(-faltaT)}</b>: o painel está em {alvoT}. Desmarque {-faltaT === 1 ? 'uma' : -faltaT} ou aumente as dezenas no painel.</> });
+    const pronto = !passos.length && !problema;
+    const estado = pronto ? 'ok' : faltaT < 0 || faltaF < 0 || fixas.length > 15 ? 'sobra' : 'falta';
+    const total = alvoT ?? Math.max(15, marcadas);
+    const pctT = Math.min(100, Math.round((100 * marcadas) / total));
+    return (
+      <div className={`mostrador m-${estado}`} role="status" aria-live="polite">
+        <div className="most-titulo">{pronto ? '✅ Cartão pronto' : estado === 'sobra' ? '⚠️ Passou do combinado' : '👉 O que falta no cartão'}</div>
+        <div className="most-contas">
+          <div><span>Dezenas</span><b>{marcadas}<small> / {alvoT ?? (marcadas < 15 ? '15 (mínimo)' : marcadas)}</small></b></div>
+          <div><span>Fixas</span><b>{fixas.length}{alvoF !== null && <small> / {alvoF}</small>}</b></div>
+          <div><span>Variáveis</span><b>{variaveis.length}{alvoT !== null && alvoF !== null && <small> / {alvoT - alvoF}</small>}</b></div>
+        </div>
+        <div className="most-barra" aria-hidden="true"><i style={{ width: `${pctT}%` }} /></div>
+        {pronto ? <>
+          <p>Jogo de <b>{marcadas} dezenas</b> com <b>{fx(fixas.length)}</b>: {fmt(completo)} {completo === 1 ? 'jogo' : 'jogos'} no fechamento completo ({reais(custo(completo))}).</p>
+          <button className="btn mini-btn" onClick={() => document.getElementById('passo-fechamento')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Próximo passo: escolher o fechamento ↓</button>
+        </> : <>
+          <ol>{passos.map((p, i) => <li key={i}>{p.txt}{p.acao && <div>{p.acao}</div>}</li>)}</ol>
+          {estado === 'falta' && faltaT > 0 && <button className="btn alt mini-btn" onClick={sortearDezenas}>🎲 Completar sorteando as que faltam</button>}
+        </>}
+        {!meta && <small className="painel-num-info">Dica: no Painel numérico você escolhe quantas dezenas e fixas quer; aqui mostra o que falta.</small>}
+      </div>
+    );
+  };
   const copiar = () => navigator.clipboard.writeText(lista.map((j) => j.map(p2).join(' ')).join('\n'));
   return (
     <>
@@ -234,7 +272,10 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           <button className="btn alt" onClick={() => setCartao(Array(25).fill(0))}>Limpar</button>
         </div>
         <div className="dezenas-area">
+        <div className="cartao-col">
         <div className="balls">{cartao.map((e, i) => <button key={i} className={`ball ${e === 1 ? 'fixa' : e === 2 ? 'var' : 'fora'}${e === 0 && lotado ? ' travada' : ''}`} aria-pressed={e !== 0} aria-disabled={e === 0 && lotado} aria-label={`${p2(i + 1)}: ${e === 1 ? 'fixa' : e === 2 ? 'variável' : 'fora'}`} onClick={() => toque(i)}>{p2(i + 1)}</button>)}</div>
+        {mostrador()}
+        </div>
         <div className="painel-num" aria-label="Painel numérico">
           <b className="painel-num-tit">Painel numérico</b>
           {([['total', 'Dezenas no jogo', meta?.total ?? Math.max(15, marcadas), 15, 25], ['fixas', 'Fixas', meta?.fixas ?? Math.min(14, fixas.length), 0, 14], ['fora', 'Excluídas', 25 - (meta?.total ?? Math.max(15, marcadas)), 0, 10]] as const).map(([campo, rotulo, v, min, max]) => (
@@ -281,7 +322,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         {coroa.length > 0 && <p className="aviso">Filtro Coroa tirou {coroa.map(p2).join(' ')}. <button className="link" onClick={() => { setCartao((c) => c.map((e, i) => (coroa.includes(i + 1) && e === 0 ? 2 : e))); setCoroa([]); }}>Desfazer</button></p>}
         <FiltroCoroa variaveis={variaveis} tirar={(ds) => { setCartao((c) => c.map((e, i) => (ds.includes(i + 1) && e === 2 ? 0 : e))); setCoroa((o) => [...new Set([...o, ...ds])].sort((a, b) => a - b)); }} />
       </div>
-      <div className="card">
+      <div className="card" id="passo-fechamento">
         <h2 className="passo">2. Fechamento: qual garantia você quer?</h2>
         <div className="opcoes">
           {MATRIZES.map((m) => (
