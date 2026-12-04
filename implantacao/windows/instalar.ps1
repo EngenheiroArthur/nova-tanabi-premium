@@ -28,4 +28,7 @@ $dias = 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'
 $gatilhos = @('21:30','22:30','23:30') | ForEach-Object { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $dias -At $_ }
 $gatilhos += New-ScheduledTaskTrigger -Daily -At '09:00'
 Register-ScheduledTask -TaskName 'NovaTanabiPremium - Atualizar resultados' -Action $a2 -Trigger $gatilhos -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable) -Force | Out-Null
+$a3 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$raiz\vigiar.ps1`""
+$t3 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 10)
+Register-ScheduledTask -TaskName 'NovaTanabiPremium - Vigiar servidor' -Action $a3 -Trigger $t3 -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew) -Force | Out-Null
 Write-Output 'Instalado em C:\NovaTanabiPremium'

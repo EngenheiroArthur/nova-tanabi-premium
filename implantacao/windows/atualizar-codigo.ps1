@@ -29,6 +29,7 @@ Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\sr
 Start-Sleep -Seconds 3
 # matrizes de 14 pontos grandes: calcula em segundo plano (só as que faltam; guarda em dados\matrizes)
 if (-not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'NovaTanabiPremium' -and $_.CommandLine -match 'jobs\\matrizes.ts' })) {
-  Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\jobs\matrizes.ts`" `"$R\dados\matrizes`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\matrizes.log" -RedirectStandardError "$R\logs\matrizes-erros.log"
+  $m = Start-Process -PassThru -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\jobs\matrizes.ts`" `"$R\dados\matrizes`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\matrizes.log" -RedirectStandardError "$R\logs\matrizes-erros.log"
+  $m.PriorityClass = 'BelowNormal'   # não deixa o servidor (nem o da Mega) lento
 }
 Write-Output (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$($cfg.porta)/v1/saude").Content

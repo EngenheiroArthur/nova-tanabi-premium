@@ -10,3 +10,12 @@ Roda o servidor num computador no Brasil (a API da Caixa só responde daqui) e c
 - Os resultados são atualizados de segunda a sábado às 21h30, 22h30 e 23h30, e todo dia às 9h.
 - O computador precisa ficar ligado e conectado para o link funcionar.
 - Registros em `C:\NovaTanabiPremium\logs`.
+
+## Convivência com o app da Mega-Sena
+
+No mesmo computador roda o servidor da Mega (C:\MegaSenaPremium, porta 8788, tarefas "MegaSenaPremium - *").
+Os dois são independentes:
+
+- Todo script daqui só para, liga ou procura processos com `NovaTanabiPremium` na linha de comando. Nunca usar `Stop-Process`/`taskkill` genérico em node.exe ou cloudflared.exe.
+- A tarefa "NovaTanabiPremium - Vigiar servidor" (vigiar.ps1, a cada 10 min) liga de novo o servidor da Lotofácil se ele parar de responder. O registro fica em logs\vigia.log.
+- O cálculo das matrizes roda em prioridade baixa para não deixar nenhum dos servidores lento.
