@@ -162,8 +162,11 @@ button.dz{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .janela.media{background:#4a3a0c;border-color:var(--g)}.janela.media b{color:#ffe27a}
 .inverso-linha{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .card.inverso{border-color:var(--g)}
-.termo-fundo{position:fixed;inset:0;z-index:50;background:rgba(10,0,20,.85);display:grid;place-items:center;padding:16px}
-.termo-caixa{background:var(--sf);border:1px solid var(--g);border-radius:16px;padding:16px;width:100%;max-width:620px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.termo-fundo{position:fixed;inset:0;z-index:50;background:rgba(10,0,20,.85);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto}
+.termo-caixa{background:var(--sf);border:1px solid var(--g);border-radius:16px;padding:16px;width:100%;max-width:620px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+/* o texto rola; título, caixa de marcar e botão ficam sempre à vista (celular com barra do navegador ou fonte grande) */
+.termo-caixa>h2,.termo-caixa>.check,.termo-caixa>.btn{flex-shrink:0}
+@media (max-height:560px){.termo-caixa{padding:12px}.termo-caixa h2{font-size:18px;margin-bottom:6px}.termo-rolagem{margin-bottom:8px}}
 .termo-caixa h2{margin:0 0 8px;color:var(--g)}
 .termo-rolagem{overflow:auto;flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:12px;background:var(--card)}
 .termo-texto{font-size:14.5px}.termo-texto li{margin-bottom:8px}
