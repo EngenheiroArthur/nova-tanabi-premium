@@ -283,3 +283,4 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 
 .como-marcar{margin:0 0 12px;padding:10px 12px 10px 32px;border:1px solid var(--g);border-radius:12px;background:var(--card);font-size:14.5px;line-height:1.45}
 .como-marcar li{margin:2px 0}.como-marcar li.dica{list-style:none;margin-left:-20px;margin-top:6px;color:var(--mut,inherit);font-size:13.5px}
+.versao-nova{background:var(--g);color:#2a0a45;text-align:center;padding:8px 12px;font-weight:600;font-size:14.5px}.versao-nova .link{color:#2a0a45;font-weight:800;text-decoration:underline;background:none;border:0;cursor:pointer;font-size:inherit}

@@ -30,6 +30,17 @@ const visitante = (() => {
   } catch { return null; }
 })();
 
+// versão nova no ar: compara o arquivo do app carregado com o que o servidor entrega agora
+const meuJs = (document.querySelector('script[type="module"][src*="assets/index-"]') as HTMLScriptElement | null)?.src.split('/').pop() ?? '';
+async function temVersaoNova() {
+  if (!meuJs) return false;
+  try {
+    const html = await (await fetch('/', { cache: 'no-store' })).text();
+    const js = /assets\/(index-[^"']+\.js)/.exec(html)?.[1];
+    return !!js && js !== meuJs;
+  } catch { return false; }
+}
+
 export function App() {
   const [aba, setAba] = useState<Aba>(() => (location.hash.slice(1) as Aba) || 'painel');
   const [premium, setPremium] = useState(false);
@@ -40,6 +51,17 @@ export function App() {
     addEventListener('hashchange', ao); return () => removeEventListener('hashchange', ao);
   }, []);
   useEffect(() => { api.conta().then((c) => setPremium(c.premium)).catch(() => setPremium(false)); }, []);
+  const [nova, setNova] = useState(false);
+  useEffect(() => {
+    const checar = () => { temVersaoNova().then((n) => n && setNova(true)); };
+    checar();
+    const t = setInterval(checar, 5 * 60e3);
+    const vis = () => { if (document.visibilityState === 'visible') checar(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', vis); };
+  }, []);
+  // trocar de aba já descarta o que estava na tela: se há versão nova, aproveita e carrega ela
+  const irPara = (a: Aba) => { if (nova) { location.hash = a; location.reload(); } else setAba(a); };
   return (
     <>
       <header className="top">
@@ -48,11 +70,12 @@ export function App() {
       </header>
       <nav className="nav" aria-label="Seções">
         {(Object.keys(NOMES) as Aba[]).map((a) => (
-          <button key={a} className={a === 'jogos' ? 'destaque' : undefined} aria-current={aba === a ? 'page' : undefined} onClick={() => setAba(a)}>
+          <button key={a} className={a === 'jogos' ? 'destaque' : undefined} aria-current={aba === a ? 'page' : undefined} onClick={() => irPara(a)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES[a]} /></svg>{NOMES[a]}
           </button>
         ))}
       </nav>
+      {nova && <div className="versao-nova" role="status">Há uma versão nova do app. <button className="link" onClick={() => location.reload()}>Atualizar agora</button></div>}
       <main>
         {aba === 'painel' && <Painel irJogos={() => setAba('jogos')} />}
         {aba === 'pergunte' && <Pergunte />}
