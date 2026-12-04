@@ -16,7 +16,11 @@ Write-Output "Arquivo do app: $esperado"
 
 $porta = (Get-Content "$R\config.json" -Raw | ConvertFrom-Json).porta
 $enderecos = @("http://localhost:$porta/")
-if (Test-Path "$R\link.txt") { $enderecos += ((Get-Content "$R\link.txt" -Raw).Trim().TrimEnd('/') + '/') } else { Falha 'link.txt nao existe (tunel da internet desligado?)' }
+$link = if (Test-Path "$R\link.txt") { (Get-Content "$R\link.txt" -Raw).Trim() } else { $null }
+if (-not $link -and (Test-Path "$R\logs\tunel.log")) {   # sem link.txt: pega o endereço que o túnel anotou no log
+  $link = (Select-String -Path "$R\logs\tunel.log" -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -AllMatches | Select-Object -Last 1).Matches[0].Value
+}
+if ($link) { $enderecos += ($link.TrimEnd('/') + '/') } else { Falha 'nao achei o link da internet (link.txt e logs\tunel.log)' }
 
 foreach ($u in $enderecos) {
   $servido = $null; $saude = $null
