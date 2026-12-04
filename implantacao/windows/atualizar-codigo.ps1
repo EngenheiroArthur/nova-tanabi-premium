@@ -19,15 +19,16 @@ Copy-Item "$R\codigo\app\dist\*" "$R\app" -Recurse
 Copy-Item "$R\codigo\server\src\*" "$R\servidor\src" -Recurse -Force
 Copy-Item "$R\codigo\implantacao\windows\*.ps1" $R -Exclude 'instalar.ps1' -Force
 
-# reinicia só o node; o cloudflared segue com o mesmo link
-Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'api\\main.ts' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+# reinicia só o node da Lotofácil (C:\NovaTanabiPremium); o cloudflared segue com o mesmo link.
+# O filtro pela pasta é obrigatório: no mesmo computador roda o servidor da Mega (C:\MegaSenaPremium), que não pode cair junto.
+Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'NovaTanabiPremium' -and $_.CommandLine -match 'api\\main.ts' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 $cfg = Get-Content "$R\config.json" -Raw | ConvertFrom-Json
 $env:SEGREDO_TOKEN = $cfg.segredoToken; $env:SEGREDO_WEBHOOK = $cfg.segredoWebhook
 $env:DADOS = "$R\dados"; $env:PASTA_APP = "$R\app"; $env:PORT = "$($cfg.porta)"
 Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\api\main.ts`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\servidor.log" -RedirectStandardError "$R\logs\servidor-erros.log"
 Start-Sleep -Seconds 3
 # matrizes de 14 pontos grandes: calcula em segundo plano (só as que faltam; guarda em dados\matrizes)
-if (-not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'jobs\\matrizes.ts' })) {
+if (-not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'NovaTanabiPremium' -and $_.CommandLine -match 'jobs\\matrizes.ts' })) {
   Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\jobs\matrizes.ts`" `"$R\dados\matrizes`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\matrizes.log" -RedirectStandardError "$R\logs\matrizes-erros.log"
 }
 Write-Output (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$($cfg.porta)/v1/saude").Content
