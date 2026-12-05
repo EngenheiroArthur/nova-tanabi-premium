@@ -320,3 +320,12 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .marcas-legenda{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted,#c9b8e6)}
 .marcas-legenda li{display:flex;align-items:center;gap:6px}
 .marcas-legenda .tag{margin-left:0}
+
+/* dezena tocada na grade da Estatística e dados: hachura bem visível por cima da cor */
+.volante-grid .dz>:not(.tag){position:relative;z-index:1}
+.volante-grid .dz.sel::before{content:'';position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,rgba(255,255,255,.30) 0 5px,rgba(20,0,40,.38) 5px 10px);pointer-events:none}
+.volante-grid .dz.sel{outline:3px solid var(--g);outline-offset:1px;filter:saturate(.7)}
+.volante-grid .dz.sel strong,.volante-grid .dz.sel b,.volante-grid .dz.sel small{text-shadow:0 1px 2px #000,0 0 4px #000}
+.sel-contador{background:rgba(255,214,0,.12);border:1px solid var(--g);border-radius:999px;padding:1px 10px 1px 4px}
+.sel-contador b{color:var(--g);font-size:14px}
+.sel-amostra{display:inline-block;width:16px;height:16px;border-radius:4px;outline:2px solid var(--g);background:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 3px,rgba(20,0,40,.5) 3px 6px),#11a052}

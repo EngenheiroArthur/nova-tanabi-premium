@@ -112,6 +112,7 @@ export function Estudos({ premium, irConta, limite, sel, setSel, irJogos }: { pr
           <li><span className="tag c">C</span> falta sair no ciclo atual</li>
           <li><span className="tag r">R</span> repetente: saiu no último concurso</li>
           <li><span className="tag a">A</span> falta no ciclo das ausentes: ainda não ficou de fora de nenhum concurso neste ciclo</li>
+          <li className="sel-contador" aria-label={`${sel.length} dezenas selecionadas`}><span className="sel-amostra" aria-hidden="true" /><b>{sel.length}</b> {sel.length === 1 ? 'selecionada' : 'selecionadas'}</li>
         </ul>
       </div>
         {p.juntas && (
