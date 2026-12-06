@@ -31,4 +31,6 @@ Register-ScheduledTask -TaskName 'NovaTanabiPremium - Atualizar resultados' -Act
 $a3 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$raiz\vigiar.ps1`""
 $t3 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 10)
 Register-ScheduledTask -TaskName 'NovaTanabiPremium - Vigiar servidor' -Action $a3 -Trigger $t3 -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew) -Force | Out-Null
+# servidor, vigia e resultados ligam junto com o Windows, sem precisar entrar (queda de energia)
+& "$raiz\ligar-com-windows.ps1"
 Write-Output 'Instalado em C:\NovaTanabiPremium'
