@@ -2,6 +2,7 @@ import { TermoTexto } from './Termo';
 import { useEffect, useState } from 'react';
 import { api, definirToken, temLogin, type ResumoUso } from '../api';
 import { Aviso } from '../comum';
+import { SobreLotoVision } from '../marca';
 
 const SUPORTE = 'lotericatanabi@gmail.com';
 const VANTAGENS = ['Os 52 filtros exclusivos', 'Fechamento 14 pontos e matriz fechada', 'Até 20 mil jogos por geração', 'Conferência sem limite', 'Sincronização entre celular, tablet e computador'];
@@ -52,6 +53,7 @@ export function Conta({ premium }: { premium: boolean }) {
         </div>
         <p className="aviso" style={{ marginBottom: 0 }}>Suporte pela Lotérica Nova Tanabi: <a href={`mailto:${SUPORTE}`}>{SUPORTE}</a></p>
       </div>
+      <SobreLotoVision />
       {!premium && (
         <div className="card" style={{ borderColor: 'var(--g)' }}>
           <h3 style={{ marginTop: 0 }}>Nova Tanabi Premium</h3>

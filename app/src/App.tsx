@@ -8,6 +8,7 @@ import { Filtros } from './telas/Filtros';
 import { Jogos } from './telas/Jogos';
 import { Conta } from './telas/Conta';
 import { TermoAceite } from './telas/Termo';
+import { RodapeLotoVision } from './marca';
 
 type Aba = 'painel' | 'pergunte' | 'resultado' | 'estudos' | 'filtros' | 'jogos' | 'conta';
 const ICONES: Record<Aba, string> = {
@@ -76,7 +77,7 @@ export function App() {
   return (
     <>
       <header className="top">
-        <img src="/icone.png" alt="" /><b>Nova Tanabi</b>{premium && <span className="badge">PREMIUM</span>}
+        <img src="/icone.png" alt="" /><span className="assina"><b>Nova Tanabi</b><small>by Lotérica Nova Tanabi</small></span>{premium && <span className="badge">PREMIUM</span>}
         <span>Estudos para Lotofácil</span>
       </header>
       <nav className="nav" aria-label="Seções">
@@ -95,6 +96,7 @@ export function App() {
         {aba === 'filtros' && <Filtros premium={premium} irConta={() => setAba('conta')} />}
         {aba === 'jogos' && <Jogos premium={premium} irConta={() => setAba('conta')} metaInicial={metaJogo} aoMudarMeta={setMetaJogo} doQuadro={doQuadro} limparQuadro={() => setDoQuadro([])} />}
         {aba === 'conta' && <Conta premium={premium} />}
+        <RodapeLotoVision />
       </main>
       <TermoAceite />
     </>
