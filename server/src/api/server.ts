@@ -249,13 +249,23 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         return responder(res, 200, { ok: true });
       }
       default:
-        if ((req.method === 'GET' || req.method === 'HEAD') && cfg.pastaApp && !url.pathname.startsWith('/v1/')) return servirApp(url.pathname, res);
+        if ((req.method === 'GET' || req.method === 'HEAD') && cfg.pastaApp && !url.pathname.startsWith('/v1/')) return servirApp(url.pathname, res, req.headers.host);
         throw new ErroHttp(404, 'rota não encontrada');
     }
   }
 
+  // Prévia de link (WhatsApp etc.): og:image/og:url precisam de endereço completo.
+  // O link público muda (trycloudflare), então a origem vem do cabeçalho Host do pedido.
+  function comOrigem(html: string, host?: string): string {
+    const h = (host ?? '').toLowerCase();
+    const valido = /^[a-z0-9.-]+(:\d{1,5})?$/.test(h);
+    const local = /^(localhost|127\.|192\.168\.|10\.)/.test(h);
+    const origem = valido ? `${local ? 'http' : 'https'}://${h}` : '';
+    return html.split('__ORIGEM__').join(origem);
+  }
+
   const TIPOS: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon', '.pdf': 'application/pdf' };
-  async function servirApp(caminho: string, res: ServerResponse) {
+  async function servirApp(caminho: string, res: ServerResponse, host?: string) {
     const raiz = resolve(cfg.pastaApp!);
     let decodificado: string;
     try { decodificado = decodeURIComponent(caminho); } catch { throw new ErroHttp(404, 'não encontrado'); }
@@ -264,6 +274,7 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
     let dados: Buffer;
     try { dados = await readFile(alvo); } catch { alvo = resolve(raiz, 'index.html'); dados = await readFile(alvo); }
     const ext = extname(alvo);
+    if (ext === '.html') dados = Buffer.from(comOrigem(dados.toString('utf8'), host));
     res.writeHead(200, { ...PROTECAO, 'content-type': TIPOS[ext] ?? 'application/octet-stream', 'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=3600' });
     res.end(dados);
   }
