@@ -346,3 +346,4 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .top .assina{margin-left:0;color:var(--ink);font-size:inherit}
 /* barra de abas sempre por cima do conteúdo (no celular as bolinhas do cartão passavam por cima e bloqueavam o toque) */
 @media(max-width:899px){.nav{z-index:6}}
+.alerta-admin{background:#5a1020;color:#ffe3e8;border-bottom:1px solid var(--bad);padding:8px 14px;font-size:14px;line-height:1.4;word-break:break-word}.alerta-admin small{opacity:.8}

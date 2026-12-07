@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { carregar, salvar } from '../results/store.ts';
 import { caixa, segundaFonte, terceiraFonte, getJson } from '../results/fontes.ts';
 import { premioDe } from '../results/premio.ts';
-import { writeFile, rename } from 'node:fs/promises';
+import { writeFile, rename, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { atualizar } from '../results/atualizar.ts';
 
@@ -21,4 +21,14 @@ try {
   premio = p.concurso;
 } catch (e) { premio = 'erro: ' + (e as Error).message; }
 console.log(JSON.stringify({ historico: hist.length, ...rel, premio }));
+// estado para o aviso da administração no app: desde quando um concurso está esperando conferência
+try {
+  const arq = join(dirname(path), 'atualizacao-status.json');
+  let antes: { pendentes?: Array<{ concurso: number; desde?: string }> } = {};
+  try { antes = JSON.parse(await readFile(arq, 'utf8')); } catch { /* primeira vez */ }
+  const agora = new Date().toISOString();
+  const pendentes = rel.pendentes.map((p) => ({ ...p, desde: antes.pendentes?.find((a) => a.concurso === p.concurso)?.desde ?? agora }));
+  await writeFile(arq + '.tmp', JSON.stringify({ quando: agora, noBanco: hist.length, ultimoOficial: rel.ultimoOficial, pendentes }, null, 1));
+  await rename(arq + '.tmp', arq);
+} catch { /* só informativo */ }
 if (rel.pendentes.length) process.exitCode = 2;

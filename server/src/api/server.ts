@@ -32,6 +32,8 @@ export interface Config {
   pastaMatrizes?: string;
   /** arquivo do contador de uso anônimo (sem ele, conta só em memória) */
   arquivoUso?: string;
+  /** atualizacao-status.json gravado pela rotina de resultados */
+  arquivoStatus?: string;
   /** limites contra abuso (padrão: LIMITES_PADRAO) */
   limites?: Partial<Limites>;
 }
@@ -186,6 +188,12 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
       case 'GET /v1/uso': {
         if (!ehAdmin(usuario(req, true))) throw new ErroHttp(403, 'só para a administração');
         return responder(res, 200, uso.resumo());
+      }
+      case 'GET /v1/atualizacao': {
+        if (!ehAdmin(usuario(req, true))) throw new ErroHttp(403, 'só para a administração');
+        let st: unknown = null;
+        try { if (cfg.arquivoStatus) st = JSON.parse(await readFile(cfg.arquivoStatus, 'utf8')); } catch { /* ainda não rodou */ }
+        return responder(res, 200, { status: st, noApp: c.resultados.length });
       }
       case 'GET /v1/conta': {
         const u = usuario(req, true)!;

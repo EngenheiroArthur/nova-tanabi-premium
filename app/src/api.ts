@@ -62,6 +62,7 @@ export const api = {
   painel: () => req<Geral>('GET', '/v1/painel'),
   pergunta: (texto: string) => req<RespostaPergunta>('POST', '/v1/pergunta', { texto }),
   uso: (visitante: string, aba: string) => req<{ ok: boolean }>('POST', '/v1/uso', { visitante, aba }),
+  atualizacao: () => req<{ noApp: number; status: { quando: string; noBanco: number; ultimoOficial: number | null; pendentes: { concurso: number; motivo: string; desde: string }[] } | null }>('GET', '/v1/atualizacao'),
   resumoUso: () => req<ResumoUso>('GET', '/v1/uso'),
   historico: (ultimos: number) => req<{ concurso: number; data: string; dezenas: number[] }[]>('GET', `/v1/historico?ultimos=${ultimos}`),
   consulta: (dezenas: number[]) => req<Consulta>('POST', '/v1/consulta', { dezenas }),
