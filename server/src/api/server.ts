@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { Worker } from 'node:worker_threads';
 import { timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { situacao, type StatusAtualizacao } from '../results/situacao.ts';
 import { extname, resolve, sep } from 'node:path';
 import { toMask, pc, Cnk } from '../engine/bits.ts';
 import { matrizPronta, LIMITE_NA_HORA } from '../engine/matrizes.ts';
@@ -191,9 +192,9 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
       }
       case 'GET /v1/atualizacao': {
         if (!ehAdmin(usuario(req, true))) throw new ErroHttp(403, 'só para a administração');
-        let st: unknown = null;
+        let st: unknown = null; // gravado pela rotina de resultados (jobs/update.ts)
         try { if (cfg.arquivoStatus) st = JSON.parse(await readFile(cfg.arquivoStatus, 'utf8')); } catch { /* ainda não rodou */ }
-        return responder(res, 200, { status: st, noApp: c.resultados.length });
+        return responder(res, 200, situacao(st as StatusAtualizacao | null, c.premio, c.resultados.length));
       }
       case 'GET /v1/conta': {
         const u = usuario(req, true)!;

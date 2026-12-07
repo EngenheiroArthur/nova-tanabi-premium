@@ -64,17 +64,9 @@ export function App() {
   }, []);
   const [alerta, setAlerta] = useState('');
   useEffect(() => { api.conta().then((c) => { setPremium(c.premium); if (c.admin) vigiarAtualizacao(); }).catch(() => setPremium(false)); }, []);
-  // só para a administração: avisa quando um resultado está esperando conferência
+  // só para a administração: faixa só quando o resultado passou do horário ou a busca deu problema
   const vigiarAtualizacao = () => {
-    const checar = () => api.atualizacao().then(({ status }) => {
-      const p = status?.pendentes?.[0];
-      if (!p) return setAlerta('');
-      const desde = new Date(p.desde).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      const motivo = /^diverg/.test(p.motivo) ? 'uma fonte mostra dezenas diferentes da CAIXA, por segurança não foi gravado'
-        : /^confer/.test(p.motivo) ? 'as fontes de conferência ainda não publicaram'
-        : /^fonte oficial/.test(p.motivo) ? 'o site da CAIXA não respondeu' : p.motivo;
-      setAlerta(`Resultado do concurso ${p.concurso} aguardando conferência desde ${desde}: ${motivo}. (${p.motivo})`);
-    }).catch(() => {});
+    const checar = () => api.atualizacao().then((r) => setAlerta(r.alerta)).catch(() => {});
     checar(); setInterval(checar, 10 * 60e3);
   };
   const [nova, setNova] = useState(false);

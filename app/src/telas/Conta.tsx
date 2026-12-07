@@ -1,6 +1,6 @@
 import { TermoTexto } from './Termo';
 import { useEffect, useState } from 'react';
-import { api, definirToken, temLogin, type ResumoUso } from '../api';
+import { api, definirToken, temLogin, type ResumoUso, type SituacaoAtualizacao } from '../api';
 import { Aviso } from '../comum';
 import { SobreLotoVision } from '../marca';
 
@@ -42,6 +42,7 @@ export function Conta({ premium }: { premium: boolean }) {
           </>
         )}
       </div>
+      {prazo.admin && <SituacaoResultados />}
       {uso && <AcessosApp uso={uso} />}
       <div className="card ajuda">
         <h3 style={{ marginTop: 0 }}>Ajuda</h3>
@@ -92,6 +93,28 @@ function AcessosApp({ uso }: { uso: ResumoUso }) {
       <table className="uso-tabela"><thead><tr><th>Dia</th><th>Pessoas</th><th>Com código</th><th>Telas abertas</th></tr></thead>
         <tbody>{uso.dias.slice(0, 14).map((d) => <tr key={d.dia}><td>{diaCurto(d.dia)}</td><td>{d.pessoas}</td><td>{d.comCodigo}</td><td>{d.aberturas}</td></tr>)}</tbody></table>
       <p className="aviso" style={{ marginBottom: 0 }}>Contagem anônima: cada aparelho conta como uma pessoa por dia. Não guardamos nome, IP nem código.</p>
+    </div>
+  );
+}
+
+function SituacaoResultados() {
+  const [s, setS] = useState<SituacaoAtualizacao | null>(null);
+  const [erro, setErro] = useState('');
+  const carregar = () => { setErro(''); api.atualizacao().then(setS).catch((e) => setErro((e as Error).message)); };
+  useEffect(carregar, []);
+  const hora = (iso?: string | null) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'ainda não rodou';
+  return (
+    <div className="card">
+      <h3 style={{ marginTop: 0 }}>Atualização dos resultados <small>(só a administração vê)</small></h3>
+      {erro && <p className="erro">{erro}</p>}
+      {s && <>
+        <p className={s.alerta ? 'erro' : 'ok'} style={{ fontWeight: 700 }}>{s.alerta ? '⚠️ ' : '✅ '}{s.resumo}</p>
+        {s.alerta && <p className="erro">{s.alerta}</p>}
+        <p>Último concurso no app: <b>{s.noApp}</b> · último publicado pela CAIXA: <b>{s.ultimoOficial ?? '?'}</b><br />Última busca: <b>{hora(s.ultimaBusca)}</b></p>
+        {s.pendentes.map((p) => <p key={p.concurso} className="aviso">Concurso {p.concurso} esperando desde {hora(p.desde)}. Detalhe técnico: {p.motivo}</p>)}
+        <small className="aviso">A busca roda todo dia às 21h30, 22h30, 23h30, 0h30, 1h30 e 9h. A faixa vermelha no topo só aparece se o resultado não entrar até as 2h do dia seguinte ao sorteio, ou se a busca der problema.</small>
+      </>}
+      <div className="row" style={{ marginTop: 8 }}><button className="btn alt" onClick={carregar}>Atualizar situação</button></div>
     </div>
   );
 }
