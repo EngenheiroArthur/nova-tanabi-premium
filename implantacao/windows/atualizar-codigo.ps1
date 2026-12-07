@@ -18,6 +18,7 @@ Remove-Item "$R\app\*" -Recurse -Force
 Copy-Item "$R\codigo\app\dist\*" "$R\app" -Recurse
 Copy-Item "$R\codigo\server\src\*" "$R\servidor\src" -Recurse -Force
 Copy-Item "$R\codigo\implantacao\windows\*.ps1" $R -Exclude 'instalar.ps1' -Force
+if (-not (Test-Path "$R\cronograma.json")) { Copy-Item "$R\codigo\implantacao\windows\cronograma.json" $R }
 # extensão "Enviar ao carrinho": o Chrome carrega de C:\NovaTanabiPremium\extensao (fora da Área de Trabalho, que alguém pode limpar)
 New-Item -ItemType Directory -Force "$R\extensao" | Out-Null
 Copy-Item "$R\codigo\extensao\*" "$R\extensao" -Exclude 'empacotar.sh','README.md','teste' -Force

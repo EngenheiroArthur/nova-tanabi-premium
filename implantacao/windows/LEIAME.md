@@ -23,3 +23,7 @@ Os dois são independentes:
 ## Conferir a atualização
 
 O `atualizar-codigo.ps1` termina rodando o `verificar-versao.ps1`, que só lê: confere que o atalho (localhost) e o link da internet entregam o app que acabou de ser montado e que o servidor responde. Uma mudança só está pronta para teste quando ele mostra `RESULTADO: tudo certo`.
+
+## Cronograma da atualização de resultados
+
+Os horários ficam em `C:\NovaTanabiPremium\cronograma.json` (todos os dias, 21h30/22h30/23h30, e 0h30/1h30/9h). Concursos especiais, como a Lotofácil da Independência, seguem a numeração normal e entram nas estatísticas. Se a CAIXA mudar dias ou horários, edite o arquivo e rode `aplicar-cronograma.ps1`, que só mexe na tarefa "NovaTanabiPremium - Atualizar resultados".

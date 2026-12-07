@@ -24,9 +24,10 @@ $a1 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hi
 Register-ScheduledTask -TaskName 'NovaTanabiPremium - Servidor' -Action $a1 -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0) -Force | Out-Null
 
 $a2 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$raiz\atualizar.ps1`""
-$dias = 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'
-$gatilhos = @('21:30','22:30','23:30') | ForEach-Object { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $dias -At $_ }
-$gatilhos += New-ScheduledTaskTrigger -Daily -At '09:00'
+# horários em cronograma.json (inclui domingo, por causa dos concursos especiais); para mudar depois: aplicar-cronograma.ps1
+$crono = Get-Content "$PSScriptRoot\cronograma.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$gatilhos = @($crono.horariosDosDias | ForEach-Object { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $crono.dias -At $_ })
+$gatilhos += @($crono.horariosTodoDia | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ })
 Register-ScheduledTask -TaskName 'NovaTanabiPremium - Atualizar resultados' -Action $a2 -Trigger $gatilhos -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable) -Force | Out-Null
 $a3 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$raiz\vigiar.ps1`""
 $t3 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 10)
