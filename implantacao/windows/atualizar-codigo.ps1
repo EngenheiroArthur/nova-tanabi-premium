@@ -18,6 +18,9 @@ Remove-Item "$R\app\*" -Recurse -Force
 Copy-Item "$R\codigo\app\dist\*" "$R\app" -Recurse
 Copy-Item "$R\codigo\server\src\*" "$R\servidor\src" -Recurse -Force
 Copy-Item "$R\codigo\implantacao\windows\*.ps1" $R -Exclude 'instalar.ps1' -Force
+# extensão "Enviar ao carrinho": o Chrome carrega de C:\NovaTanabiPremium\extensao (fora da Área de Trabalho, que alguém pode limpar)
+New-Item -ItemType Directory -Force "$R\extensao" | Out-Null
+Copy-Item "$R\codigo\extensao\*" "$R\extensao" -Exclude 'empacotar.sh','README.md' -Force
 
 # religa só o servidor da Lotofácil; o túnel segue com o mesmo link.
 # Com o cuidador (iniciar.ps1) rodando, o pedido vai por arquivo: o servidor pode ter sido aberto sem login

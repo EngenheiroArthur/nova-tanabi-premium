@@ -29,6 +29,8 @@ Quando o app tiver domínio próprio, incluir o domínio em `content_scripts` do
 
 ## Instalar para teste (sem loja)
 
+Nos PCs da lotérica, carregar sempre de `C:\NovaTanabiPremium\extensao` (o `atualizar-codigo.ps1` mantém essa pasta em dia no House). Não carregar da Área de Trabalho: ela fica no OneDrive e alguém pode apagar por engano.
+
 - **Chrome/Edge:** `chrome://extensions` (ou `edge://extensions`) → ligar *Modo do desenvolvedor*
   → *Carregar sem compactação* → escolher esta pasta.
 - **Firefox:** `about:debugging#/runtime/this-firefox` → *Carregar extensão temporária* →
