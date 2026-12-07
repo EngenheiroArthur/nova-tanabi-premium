@@ -54,3 +54,24 @@ test('lê o formato da API da Caixa e da segunda fonte', async () => {
   assert.deepEqual(c, s);
   assert.equal(c.concurso, 3843);
 });
+
+test('conferência reserva: se a segunda fonte está atrasada, a terceira confirma', async () => {
+  const h = hist(10);
+  const rel = await atualizar(h, fonte('caixa', 11), [fonte('fonte2', 10, r, 11), fonte('fonte3', 11)]);
+  assert.deepEqual(rel.adicionados, [11]);
+  assert.equal(rel.pendentes.length, 0);
+});
+
+test('conferência reserva: divergência em qualquer fonte barra o concurso', async () => {
+  const h = hist(10);
+  const rel = await atualizar(h, fonte('caixa', 11), [fonte('fonte2', 11, (n) => r(n, 3)), fonte('fonte3', 11)]);
+  assert.deepEqual(rel.adicionados, []);
+  assert.match(rel.pendentes[0].motivo, /divergência/);
+});
+
+test('conferência reserva: todas fora do ar deixa pendente', async () => {
+  const h = hist(10);
+  const rel = await atualizar(h, fonte('caixa', 11), [fonte('fonte2', 11, r, 11), fonte('fonte3', 11, r, 11)]);
+  assert.deepEqual(rel.adicionados, []);
+  assert.match(rel.pendentes[0].motivo, /conferência indisponível: fonte2.*fonte3/);
+});

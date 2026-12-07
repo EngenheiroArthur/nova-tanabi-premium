@@ -36,3 +36,16 @@ export function segundaFonte(f: Fetch = fetch, base = process.env.LOTOFACIL_FONT
   });
   return { nome: 'fonte2', latest: async () => conv(await getJson(f, `${base}/latest`)), get: async (n) => conv(await getJson(f, `${base}/${n}`)) };
 }
+
+/**
+ * Terceira fonte (conferência reserva), independente das outras duas: API pública api.guidi.dev.br,
+ * no mesmo formato da CAIXA. Endereço configurável por LOTOFACIL_FONTE3_URL.
+ */
+export function terceiraFonte(f: Fetch = fetch, base = process.env.LOTOFACIL_FONTE3_URL ?? 'https://api.guidi.dev.br/loteria/lotofacil'): Fonte {
+  const conv = (j: any): Resultado => validar({
+    concurso: Number(j.numero),
+    data: String(j.dataApuracao ?? ''),
+    dezenas: (j.listaDezenas ?? j.dezenasSorteadasOrdemSorteio ?? []).map(Number),
+  });
+  return { nome: 'fonte3', latest: async () => conv(await getJson(f, `${base}/ultimo`)), get: async (n) => conv(await getJson(f, `${base}/${n}`)) };
+}

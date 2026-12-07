@@ -8,10 +8,13 @@ export interface Relatorio {
 }
 
 /**
- * Busca na fonte oficial os concursos que faltam e só aceita cada um se a conferência
- * bater. Para no primeiro concurso não confirmado, para nunca deixar buracos no histórico.
+ * Busca na fonte oficial os concursos que faltam e só aceita cada um se uma das fontes de conferência
+ * mostrar as mesmas dezenas (dupla conferência sempre). Se uma fonte de conferência estiver fora do ar
+ * ou atrasada, tenta a próxima. Qualquer divergência barra o concurso, mesmo que outra fonte concorde.
+ * Para no primeiro concurso não confirmado, para nunca deixar buracos no histórico.
  */
-export async function atualizar(hist: Resultado[], oficial: Fonte, conferencia: Fonte): Promise<Relatorio> {
+export async function atualizar(hist: Resultado[], oficial: Fonte, conferencia: Fonte | Fonte[]): Promise<Relatorio> {
+  const confs = Array.isArray(conferencia) ? conferencia : [conferencia];
   const rel: Relatorio = { adicionados: [], pendentes: [], ultimoOficial: null };
   let ultimo: Resultado;
   try { ultimo = await oficial.latest(); } catch (e) {
@@ -20,16 +23,20 @@ export async function atualizar(hist: Resultado[], oficial: Fonte, conferencia: 
   }
   rel.ultimoOficial = ultimo.concurso;
   for (let n = hist.length + 1; n <= ultimo.concurso; n++) {
-    let a: Resultado, b: Resultado;
+    let a: Resultado;
     try { a = n === ultimo.concurso ? ultimo : await oficial.get(n); } catch (e) {
       rel.pendentes.push({ concurso: n, motivo: `fonte oficial: ${(e as Error).message}` }); break;
     }
-    try { b = await conferencia.get(n); } catch (e) {
-      rel.pendentes.push({ concurso: n, motivo: `conferência indisponível: ${(e as Error).message}` }); break;
+    const falhas: string[] = [];
+    let confirmou = false, divergiu = '';
+    for (const c of confs) {
+      let b: Resultado;
+      try { b = await c.get(n); } catch (e) { falhas.push(`${c.nome}: ${(e as Error).message}`); continue; }
+      if (!iguais(a, b)) { divergiu = `divergência: ${oficial.nome} ${a.dezenas.join(' ')} x ${c.nome} ${b.dezenas.join(' ')}`; break; }
+      confirmou = true;
     }
-    if (!iguais(a, b)) {
-      rel.pendentes.push({ concurso: n, motivo: `divergência: ${oficial.nome} ${a.dezenas.join(' ')} x ${conferencia.nome} ${b.dezenas.join(' ')}` }); break;
-    }
+    if (divergiu) { rel.pendentes.push({ concurso: n, motivo: divergiu }); break; }
+    if (!confirmou) { rel.pendentes.push({ concurso: n, motivo: `conferência indisponível: ${falhas.join(' | ')}` }); break; }
     hist.push(a); rel.adicionados.push(n);
   }
   return rel;

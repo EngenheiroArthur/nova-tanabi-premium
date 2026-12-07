@@ -2,7 +2,7 @@
 // Agendar depois de cada sorteio (segunda a sábado, por volta das 21h30 de Brasília) e repetir de hora em hora até confirmar.
 import { fileURLToPath } from 'node:url';
 import { carregar, salvar } from '../results/store.ts';
-import { caixa, segundaFonte, getJson } from '../results/fontes.ts';
+import { caixa, segundaFonte, terceiraFonte, getJson } from '../results/fontes.ts';
 import { premioDe } from '../results/premio.ts';
 import { writeFile, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -10,7 +10,7 @@ import { atualizar } from '../results/atualizar.ts';
 
 const path = process.argv[2] ?? fileURLToPath(new URL('../../data/resultados.json', import.meta.url));
 const hist = await carregar(path);
-const rel = await atualizar(hist, caixa(), segundaFonte());
+const rel = await atualizar(hist, caixa(), [segundaFonte(), terceiraFonte()]);
 if (rel.adicionados.length) await salvar(path, hist);
 // prêmios e estimativa do próximo: só informativo; se falhar, não atrapalha a atualização dos resultados
 let premio: number | string = '-';
