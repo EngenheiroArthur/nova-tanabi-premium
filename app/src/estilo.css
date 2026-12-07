@@ -344,3 +344,5 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .lv-painel img{width:min(320px,100%);height:auto}
 .lv-sobre p{margin:6px 0}
 .top .assina{margin-left:0;color:var(--ink);font-size:inherit}
+/* barra de abas sempre por cima do conteúdo (no celular as bolinhas do cartão passavam por cima e bloqueavam o toque) */
+@media(max-width:899px){.nav{z-index:6}}
