@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, type Consulta, type Painel } from '../api';
 import { Mini, p2 } from '../comum';
 
@@ -25,8 +25,24 @@ export function Estudos({ premium, irConta, limite, sel, setSel, irJogos }: { pr
     return () => { vivo = false; clearTimeout(t); };
   }, [sel]);
   const [avisoLimite, setAvisoLimite] = useState(false);
+  // O quadro de comparação fica acima do volante e muda de altura a cada toque. O Safari do iPhone não
+  // segura a rolagem sozinho (a tela "pulava"): guardamos onde o volante estava e compensamos a diferença.
+  const volanteRef = useRef<HTMLDivElement>(null);
+  const ancora = useRef<number | null>(null);
+  const topoVolante = () => volanteRef.current?.getBoundingClientRect().top ?? null;
+  useEffect(() => {
+    const aoRolar = () => { if (ancora.current !== null) ancora.current = topoVolante(); };
+    addEventListener('scroll', aoRolar, { passive: true });
+    return () => removeEventListener('scroll', aoRolar);
+  }, []);
+  useLayoutEffect(() => {
+    const antes = ancora.current, agora = topoVolante();
+    if (antes !== null && agora !== null && Math.abs(agora - antes) > 1) scrollBy(0, agora - antes);
+    if (ancora.current !== null) ancora.current = topoVolante();
+  }, [sel, comp, avisoLimite]);
   // o limite segue o "Dezenas no jogo" do Painel numérico do Faça seu jogo (15 se não foi mexido)
   const alternar = (d: number) => {
+    ancora.current = topoVolante();
     if (!sel.includes(d) && sel.length >= limite) { setAvisoLimite(true); return; }
     setAvisoLimite(false);
     setSel((s) => (s.includes(d) ? s.filter((x) => x !== d) : s.length >= limite ? s : [...s, d].sort((a, b) => a - b)));
@@ -71,9 +87,9 @@ export function Estudos({ premium, irConta, limite, sel, setSel, irJogos }: { pr
             <small className="aviso">{sel.length} de {limite} dezenas escolhidas. Elas já vão marcadas no cartão do Faça seu jogo.</small>
             {avisoLimite && <p className="aviso premium-aviso" style={{ margin: '6px 0 0' }}>Você já escolheu {limite} dezenas, o número de “Dezenas no jogo” do Painel numérico. Desmarque uma para trocar, ou aumente as dezenas no Painel numérico do Faça seu jogo.</p>}
             {sel.length > 15 && <small className="aviso">A comparação “saíram juntas” mostra até 15 dezenas; com {sel.length} ela fica de lado, mas a escolha vale para o jogo.</small>}
-            {comp && comp.dezenas.join() === sel.join() && (
+            {comp && sel.length <= 15 && (
               <>
-                <div className="comparar-janelas">
+                <div className={`comparar-janelas${comp.dezenas.join() === sel.join() ? '' : ' atualizando'}`}>
                   {[...comp.ultimos.filter((u) => u.janela <= 60).map((u) => ({ j: u.janela as number | 'todos', n: Math.min(u.janela, comp.concursos), v: u.vezes })), { j: 'todos' as const, n: comp.concursos, v: comp.vezes }].map((u) => {
                     const pct = (100 * u.v) / u.n;
                     return (
@@ -92,7 +108,7 @@ export function Estudos({ premium, irConta, limite, sel, setSel, irJogos }: { pr
         )}
       </div>
       <div className="estudos-lado">
-        <div>
+        <div ref={volanteRef}>
         <div className="volante-cab"><b>Lotofácil</b><small>presença nos últimos {p.janela === p.concurso ? 'todos os' : p.janela} jogos</small></div>
         <div className="volante-grid">
         {[...p.dezenas].sort((a, b) => a.dezena - b.dezena).map((d) => (
