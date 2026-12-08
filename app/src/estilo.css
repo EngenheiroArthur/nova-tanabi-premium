@@ -339,7 +339,8 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .lv-canais a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
 .lv-canais a:hover{border-color:var(--g);color:var(--g)}
 .lv-canais svg{width:20px;height:20px}
-.lv-canais.nomes{justify-content:flex-start}.lv-canais.nomes a{padding:0 14px;font-weight:700;font-size:14px}
+.lv-canais.nomes{flex-direction:column;flex-wrap:nowrap;gap:10px}.lv-canais.nomes a{justify-content:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:12px 16px;min-height:60px}
+.lv-canais.nomes svg{width:22px;height:22px;flex:none}.lv-txt{display:grid;gap:2px;text-align:left}.lv-txt b{font-size:16px;font-weight:600}.lv-txt small{font-size:13.5px;color:var(--mut)}
 .lv-painel{background:#050923;border-radius:12px;padding:14px;display:flex;justify-content:center;margin-bottom:10px}
 .lv-painel img{width:min(320px,100%);height:auto}
 .lv-sobre p{margin:6px 0}
