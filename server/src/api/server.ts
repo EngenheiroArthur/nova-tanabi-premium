@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { Worker } from 'node:worker_threads';
 import { timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { situacao, type StatusAtualizacao } from '../results/situacao.ts';
+import { aguardandoResultado, situacao, type StatusAtualizacao } from '../results/situacao.ts';
 import { extname, resolve, sep } from 'node:path';
 import { toMask, pc, Cnk } from '../engine/bits.ts';
 import { matrizPronta, LIMITE_NA_HORA } from '../engine/matrizes.ts';
@@ -140,7 +140,7 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         return responder(res, 200, c.resultados.slice(desde - 1, desde - 1 + 500));
       }
       case 'GET /v1/painel':
-        return responder(res, 200, { ...geral(c.resultados, c.hist), premio: c.premio });
+        return responder(res, 200, { ...geral(c.resultados, c.hist), premio: c.premio, aguardando: aguardandoResultado(c.premio, c.resultados.length) });
       case 'POST /v1/consulta': {
         const { dezenas } = await lerJson(req);
         if (!Array.isArray(dezenas) || dezenas.length < 1 || dezenas.length > 15 || new Set(dezenas).size !== dezenas.length || !dezenas.every((d) => Number.isInteger(d) && d >= 1 && d <= 25))

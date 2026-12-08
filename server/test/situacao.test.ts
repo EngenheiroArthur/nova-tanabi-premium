@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { situacao, prazoDe } from '../src/results/situacao.ts';
+import { aguardandoResultado, situacao, prazoDe } from '../src/results/situacao.ts';
 import type { Premio } from '../src/results/premio.ts';
 
 const premio = (concurso: number, data: string, prox: string): Premio => ({ concurso, data, acumulou: false, faixas: [], locais: [], proximo: { concurso: concurso + 1, data: prox, estimativa: 0 } });
@@ -40,4 +40,11 @@ test('divergência acende na hora', () => {
 test('rotina parada há mais de 26 h: faixa acende', () => {
   const s = situacao(st(3848, [], '2026-12-06T12:00:00Z'), premio(3848, '07/12/2026', '08/12/2026'), 3848, new Date('2026-12-08T15:00:00Z'));
   assert.match(s.alerta, /não roda desde/);
+});
+
+test('cliente: avisa só depois do prazo, sem detalhe técnico', () => {
+  const p = premio(3847, '05/12/2026', '07/12/2026');
+  assert.equal(aguardandoResultado(p, 3847, new Date('2026-12-08T04:30:00Z')), null); // 01h30 BRT: ainda dentro do horário
+  assert.deepEqual(aguardandoResultado(p, 3847, new Date('2026-12-08T05:05:00Z')), { concurso: 3848, data: '07/12/2026' });
+  assert.equal(aguardandoResultado(premio(3848, '07/12/2026', '08/12/2026'), 3848, new Date('2026-12-08T15:00:00Z')), null);
 });

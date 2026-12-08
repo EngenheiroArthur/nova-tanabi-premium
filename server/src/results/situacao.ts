@@ -33,6 +33,18 @@ const motivoSimples = (m: string) => /^diverg/.test(m) ? 'uma fonte mostra dezen
   : /^fonte oficial/.test(m) ? 'o site da CAIXA não respondeu' : m;
 const quando = (iso?: string | null) => iso ? new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '?';
 
+/** Sorteios que já passaram do PRAZO e não estão no app (o mesmo critério da faixa do administrador). */
+export function atrasados(premio: Premio | null, noApp: number, agora = new Date()): { concurso: number; data: string }[] {
+  const sorteios = premio ? [{ concurso: premio.concurso, data: premio.data }, { concurso: premio.proximo?.concurso, data: premio.proximo?.data }] : [];
+  return sorteios.filter((s): s is { concurso: number; data: string } => {
+    const limite = s.data ? prazoDe(s.data) : null;
+    return !!s.concurso && s.concurso > noApp && !!limite && agora >= limite;
+  });
+}
+
+/** Para os clientes: o sorteio atrasado mais antigo, sem detalhe técnico; null = nada a avisar. */
+export const aguardandoResultado = (premio: Premio | null, noApp: number, agora = new Date()) => atrasados(premio, noApp, agora)[0] ?? null;
+
 export function situacao(st: StatusAtualizacao | null, premio: Premio | null, noApp: number, agora = new Date()): Situacao {
   const pend = st?.pendentes ?? [];
   const base = { ultimaBusca: st?.quando ?? null, noApp, ultimoOficial: st?.ultimoOficial ?? null, pendentes: pend };
@@ -40,10 +52,8 @@ export function situacao(st: StatusAtualizacao | null, premio: Premio | null, no
   // 1) a busca deu problema (não é só atraso das fontes)
   for (const p of pend) if (/^(diverg|fonte oficial)/.test(p.motivo)) alertas.push(`Concurso ${p.concurso}: ${motivoSimples(p.motivo)} (desde ${quando(p.desde)}).`);
   // 2) passou do prazo e o resultado do sorteio não entrou
-  const sorteios = premio ? [{ concurso: premio.concurso, data: premio.data }, { concurso: premio.proximo?.concurso, data: premio.proximo?.data }] : [];
-  for (const s of sorteios) {
-    const limite = s.data ? prazoDe(s.data) : null;
-    if (!s.concurso || s.concurso <= noApp || !limite || agora < limite || alertas.some((a) => a.startsWith(`Concurso ${s.concurso}:`))) continue;
+  for (const s of atrasados(premio, noApp, agora)) {
+    if (alertas.some((a) => a.startsWith(`Concurso ${s.concurso}:`))) continue;
     const p = pend.find((x) => x.concurso === s.concurso);
     alertas.push(`Concurso ${s.concurso} (sorteio de ${s.data}) ainda não entrou no app: ${p ? motivoSimples(p.motivo) : 'a CAIXA ainda não publicou o resultado'}${p?.desde ? ` (esperando desde ${quando(p.desde)})` : ''}.`);
   }

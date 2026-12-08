@@ -89,6 +89,8 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
       <h1>Painel Lotofácil</h1>
       <p className="sub">Resultados e estatísticas atualizados automaticamente logo após cada sorteio da CAIXA. Concurso {g.concurso} · {g.data}</p>
 
+      {g.aguardando && <p className="aviso-aguardando" role="status">⏳ Aguardando o resultado oficial da CAIXA do concurso {g.aguardando.concurso} ({g.aguardando.data}). Assim que for publicado, o app atualiza sozinho.</p>}
+
       {g.premio && <CartaoPremio p={g.premio} concurso={g.concurso} />}
 
       <div className="painel-topo">

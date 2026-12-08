@@ -15,6 +15,8 @@ export interface Premio { concurso: number; data: string; acumulou: boolean; fai
 export interface Geral {
   concurso: number; data: string;
   premio?: Premio | null;
+  /** sorteio que passou do horário e ainda não entrou (aviso para o cliente) */
+  aguardando?: { concurso: number; data: string } | null;
   ultimo: { dezenas: number[]; perfil: Perfil; repetidas: number | null; voltaram: number[] };
   comum: { pares: number; soma: [number, number]; primos: number; moldura: number; repetidas: number };
   ciclo: { numero: number; concursos: number; fechouAgora: boolean; faltam: { dezena: number; atraso: number }[]; media: number; ultimos: number[] };
