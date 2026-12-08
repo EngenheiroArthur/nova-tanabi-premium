@@ -347,3 +347,16 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 /* barra de abas sempre por cima do conteúdo (no celular as bolinhas do cartão passavam por cima e bloqueavam o toque) */
 @media(max-width:899px){.nav{z-index:6}}
 .alerta-admin{background:#5a1020;color:#ffe3e8;border-bottom:1px solid var(--bad);padding:8px 14px;font-size:14px;line-height:1.4;word-break:break-word}.alerta-admin small{opacity:.8}
+/* Conferir apostas */
+.conferir{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--sf)}.conferir h3{margin:0 0 10px}
+.conferir select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;font-size:16px}
+.conferir .conf-res{margin:10px 0;gap:6px;max-width:280px}.conferir .conf-res .ball{display:grid;place-items:center;font-size:15px;min-height:0}
+.conf-tab tr.destaque td{color:var(--g)}
+.conf-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.conf-resumo div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;display:grid}
+.conf-resumo small{color:var(--mut);font-size:12px}.conf-resumo b{font-size:15px}
+.conf-resumo .pos b{color:var(--g)}.conf-resumo .neg b{color:var(--bad)}
+.conf-melhor{display:grid;gap:4px;margin-top:6px}
+.conf-manual{margin-top:12px}.conf-manual summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.conf-manual input{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
+@media(max-width:520px){.conf-resumo{grid-template-columns:repeat(2,1fr)}}

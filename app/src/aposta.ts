@@ -92,15 +92,42 @@ export function escolherInteligente(jogos: number[][], n: number, aleatorio = Ma
 export const frequencia = (jogos: number[][]) => { const f = Array(26).fill(0); for (const j of jogos) for (const d of j) f[d]++; return f; };
 
 // ---- Minhas apostas (guardadas só neste aparelho) ----
+// "Jogo" = um conjunto guardado com nome; "apostas" = as linhas de 15 dezenas dentro dele.
 export interface ApostaSalva { nome: string; quando: string; cartao: number[]; meta: { total: number; fixas: number } | null; matriz: '15' | 'colo'; tol: number; usarFiltros: boolean; jogos?: number[][] }
+/** Quantos jogos guardados cada plano pode ter. As apostas dentro de cada jogo não têm limite. */
+export const LIMITE_GUARDADOS = { gratis: 1, premium: 5 };
 const CHAVE = 'ntp-apostas';
-export const lerApostas = (): ApostaSalva[] => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '[]'); } catch { return []; } };
-export function salvarAposta(a: ApostaSalva): string | null {
-  const lista = [a, ...lerApostas().filter((x) => x.nome !== a.nome)].slice(0, 20);
-  try { localStorage.setItem(CHAVE, JSON.stringify(lista)); return null; }
-  catch { try { localStorage.setItem(CHAVE, JSON.stringify(lista.map((x, i) => (i ? { ...x, jogos: undefined } : x)))); return 'Guardei a montagem, mas os jogos antigos foram tirados para caber no aparelho.'; } catch { return 'Não consegui guardar neste aparelho.'; } }
+// cada aposta vira a máscara das dezenas em base 36 (uns 5 caracteres em vez de ~45), para caber um fechamento inteiro
+const codificar = (js: number[][]) => js.map((j) => bits(j).toString(36)).join(',');
+const decodificar = (t: string) => t.split(',').filter(Boolean).map((x) => { const m = parseInt(x, 36), r: number[] = []; for (let d = 1; d <= 25; d++) if (m & (1 << d)) r.push(d); return r; });
+type Gravada = Omit<ApostaSalva, 'jogos'> & { jogos?: number[][]; jc?: string };
+export const lerApostas = (): ApostaSalva[] => {
+  try { return (JSON.parse(localStorage.getItem(CHAVE) ?? '[]') as Gravada[]).map(({ jc, ...a }) => (jc != null ? { ...a, jogos: decodificar(jc) } : a)); } catch { return []; }
+};
+const gravar = (l: ApostaSalva[]) => localStorage.setItem(CHAVE, JSON.stringify(l.map(({ jogos, ...a }) => (jogos ? { ...a, jc: codificar(jogos) } : a))));
+/** Guarda (ou substitui, se o nome já existe). Devolve um aviso, ou null se deu certo. */
+export function salvarAposta(a: ApostaSalva, limite: number): string | null {
+  const atuais = lerApostas();
+  const outras = atuais.filter((x) => x.nome !== a.nome);
+  if (outras.length === atuais.length && atuais.length >= limite)
+    return limite === 1 ? 'No plano grátis dá para guardar 1 jogo. Apague o guardado ou use o mesmo nome para substituir.' : `Você já tem ${limite} jogos guardados, o máximo. Apague um ou use o mesmo nome para substituir.`;
+  try { gravar([a, ...outras]); return null; }
+  catch { try { gravar([{ ...a, jogos: undefined }, ...outras]); return 'O aparelho não tem espaço para todas as apostas deste jogo: guardei só a montagem (dezenas e painel).'; } catch { return 'Não consegui guardar neste aparelho.'; } }
 }
-export const apagarAposta = (nome: string) => { try { localStorage.setItem(CHAVE, JSON.stringify(lerApostas().filter((x) => x.nome !== nome))); } catch { /* sem armazenamento */ } };
+export const apagarAposta = (nome: string) => { try { gravar(lerApostas().filter((x) => x.nome !== nome)); } catch { /* sem armazenamento */ } };
+
+// ---- Conferir apostas contra um resultado ----
+/** Valor de uma aposta com n dezenas (15 = simples). */
+export const precoAposta = (n: number) => comb(n, 15) * PRECO_APOSTA;
+export interface Conferencia { acertos: number[]; faixas: Record<number, number>; melhor: number; gasto: number }
+export function conferirApostas(jogos: number[][], resultado: number[]): Conferencia {
+  const r = bits(resultado);
+  const faixas: Record<number, number> = { 11: 0, 12: 0, 13: 0, 14: 0, 15: 0 };
+  let melhor = 0, gasto = 0;
+  const acertos = jogos.map((j) => { const a = pc(bits(j) & r); if (a >= 11) faixas[a]++; gasto += precoAposta(j.length); return a; });
+  acertos.forEach((a, i) => { if (a > acertos[melhor]) melhor = i; });
+  return { acertos, faixas, melhor, gasto };
+}
 
 // ---- Meus filtros: filtros simples escolhidos pelo próprio jogador (não têm nada a ver com as Pedras) ----
 const PRIMOS = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23]);

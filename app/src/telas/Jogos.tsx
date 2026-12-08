@@ -432,7 +432,7 @@ export function Jogos({ premium, irConta, metaInicial = null, aoMudarMeta, doQua
           <Simular jogos={lista} />
         </div>
       )}
-      <div id="passo-guardar"><MinhasApostas atual={{ cartao, meta, matriz, tol, usarFiltros, jogos: lista.length ? lista : undefined }} carregar={(a) => { setCartao(a.cartao as Estado[]); setMeta(a.meta); setMatriz(a.matriz); setTol(a.tol); setUsarFiltros(a.usarFiltros); setCoroa([]); setRes(null); setSel(a.jogos ?? null); setJogosSalvos(a.jogos ?? null); scrollTo(0, 0); }} /></div>
+      <div id="passo-guardar"><MinhasApostas premium={premium} atual={{ cartao, meta, matriz, tol, usarFiltros, jogos: lista.length ? lista : undefined }} carregar={(a) => { setCartao(a.cartao as Estado[]); setMeta(a.meta); setMatriz(a.matriz); setTol(a.tol); setUsarFiltros(a.usarFiltros); setCoroa([]); setRes(null); setSel(a.jogos ?? null); setJogosSalvos(a.jogos ?? null); scrollTo(0, 0); }} /></div>
       {jogosSalvos && !res && <div className="card"><b>Jogos guardados ({jogosSalvos.length.toLocaleString('pt-BR')})</b><div className="jogos">{jogosSalvos.slice(0, 500).map((j, i) => <Mini key={i} nums={j} fx={fixas} />)}</div><Simular jogos={jogosSalvos} /></div>}
       {jogosSalvos && !res && <Impressao jogos={jogosSalvos} />}
       </>}
