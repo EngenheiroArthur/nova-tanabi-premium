@@ -16,7 +16,7 @@ test('lê todos os filtros do .clg padrão', () => {
   assert.equal(f.filter((x) => x.kind === 'other').length, 0);
   assert.equal(f.filter((x) => x.kind === 'ac').length, 11);
   const soma = f.find((x) => x.kind === 'soma')!;
-  assert.deepEqual([soma.min, soma.max], [167, 220]);
+  assert.deepEqual([soma.min, soma.max], [162, 225]);
 });
 
 test('regrava o .clg sem perder nada', () => {
@@ -31,7 +31,7 @@ test('ajuste automático para o alvo 3844 (como a planilha de acertos)', () => {
   const ult = f.find((x) => x.kind === 'ult')!;
   assert.deepEqual(ult.nums, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 16, 21, 24, 25]);
   const ac9 = f.find((x) => x.kind === 'ac' && x.k === 9)!;
-  assert.deepEqual([ac9.min, ac9.max], [Math.round(898 / 2943 * 3844), Math.round(996 / 2943 * 3844)]);
+  assert.deepEqual([ac9.min, ac9.max], [Math.round(1175 / 3850 * 3844), Math.round(1303 / 3850 * 3844)]);
 });
 
 test('assinante vê só codinome e cobertura, nunca o nome real ou as dezenas', () => {
