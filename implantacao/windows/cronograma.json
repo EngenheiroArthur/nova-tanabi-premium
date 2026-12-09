@@ -2,5 +2,5 @@
   "comentario": "Quando e em que horas o app procura o resultado novo da Lotofácil. Os concursos especiais (ex.: Lotofácil da Independência) seguem a numeração normal e entram nas estatísticas como os outros. Se a CAIXA mudar dias ou horários, altere aqui e rode aplicar-cronograma.ps1.",
   "dias": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
   "horariosDosDias": ["21:30", "22:30", "23:30"],
-  "horariosTodoDia": ["00:30", "01:30", "09:00"]
+  "horariosTodoDia": ["00:30", "01:30", "03:00", "05:00", "07:00", "09:00"]
 }
