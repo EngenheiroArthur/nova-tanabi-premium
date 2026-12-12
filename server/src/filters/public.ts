@@ -2,6 +2,7 @@
 // Dezenas, faixas e regras nunca saem do servidor.
 import type { Filter } from './clg.ts';
 import { valueOf } from './clg.ts';
+import { cicloFaltam, passaCiclo } from './ciclo.ts';
 
 export interface PublicFilter {
   /** identificador estável, sem relação com o nome real */
@@ -51,6 +52,14 @@ export function publicView(filters: Filter[], hist: Uint32Array, names: Codename
     const nome = names[f.name];
     if (!nome) throw new Error('filtro sem codinome');
     if (f.kind === 'ac') { out.push({ id: slug(nome), nome, cobertura: null, janela: L, ultimoPassou: null }); continue; }
+    if (f.kind === 'ciclo') {
+      // o grupo muda a cada concurso: cada resultado é conferido com o grupo da véspera
+      const faltam = cicloFaltam(hist);
+      let ok = 0;
+      for (let j = n - L; j < n; j++) if (passaCiclo(hist[j], faltam[j])) ok++;
+      out.push({ id: slug(nome), nome, cobertura: ok / L, janela: L, ultimoPassou: passaCiclo(hist[n - 1], faltam[n - 1]) });
+      continue;
+    }
     let ok = 0;
     for (let j = n - L; j < n; j++) {
       const v = valueOf(f, hist[j], hist[j - 1] ?? null, seqPairs);

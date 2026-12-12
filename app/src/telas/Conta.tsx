@@ -5,7 +5,7 @@ import { Aviso } from '../comum';
 import { SobreLotoVision } from '../marca';
 
 const SUPORTE = 'lotericatanabi@gmail.com';
-const VANTAGENS = ['Os 52 filtros exclusivos', 'Fechamento 14 pontos e matriz fechada', 'Até 20 mil jogos por geração', 'Conferência sem limite', 'Sincronização entre celular, tablet e computador'];
+const VANTAGENS = ['Os 48 filtros exclusivos', 'Fechamento 14 pontos e matriz fechada', 'Até 20 mil jogos por geração', 'Conferência sem limite', 'Sincronização entre celular, tablet e computador'];
 
 export function Conta({ premium }: { premium: boolean }) {
   const [codigo, setCodigo] = useState('');

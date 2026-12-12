@@ -43,6 +43,7 @@ export interface Config {
 const DESCRICAO: Record<string, string> = {
   grp: 'Quantas dezenas de um grupo exclusivo o jogo tem',
   ult: 'Quantas dezenas repetem do último concurso',
+  ciclo: 'Quantas dezenas ainda faltam sair no ciclo',
   soma: 'Soma das dezenas do jogo',
   seq: 'Dezenas em sequência (vizinhas)',
   amp: 'Distância entre a menor e a maior dezena',
