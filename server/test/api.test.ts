@@ -72,7 +72,7 @@ test('filtros: só codinome e cobertura; grátis libera 16', async () => {
   const r = await call('GET', '/v1/filtros');
   const txt = JSON.stringify(r.json);
   for (const f of ctx.filtros) assert.ok(!txt.includes(f.name), `vazou ${f.name}`);
-  assert.equal(r.json.length, 52);
+  assert.equal(r.json.length, 48);
   assert.equal(r.json.filter((f: any) => f.liberado).length, 16);
 });
 
@@ -141,7 +141,7 @@ test('webhook do RevenueCat ativa e desativa o Premium', async () => {
   const filtrada = await call('POST', '/v1/jogos', dezoito, t);
   // relatório por filtro: codinome + descrição, sem nome real; base = fechamento inteiro (24 jogos)
   assert.equal(filtrada.json.cortesAmostra, false);
-  assert.equal(filtrada.json.cortes.length, 52);
+  assert.equal(filtrada.json.cortes.length, 48);
   for (const x of filtrada.json.cortes) { assert.equal(x.base, pura.json.matrizPura); assert.ok(x.reprovados >= 0 && x.reprovados <= x.base); assert.ok(x.id && x.nome && x.descricao); }
   const texto = JSON.stringify(filtrada.json);
   for (const real of ['PRIMOS', 'MOLDURA', 'IMPAR', 'SOMA GERAL']) assert.ok(!texto.includes(real), real);
