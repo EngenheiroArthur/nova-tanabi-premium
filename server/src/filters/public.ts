@@ -25,7 +25,7 @@ export const PEDRAS = [
   'Malaquita', 'Obsidiana', 'Peridoto', 'Rodolita', 'Espinélio', 'Alexandrita', 'Cornalina', 'Hematita', 'Kunzita', 'Morganita',
   'Tanzanita', 'Zircão', 'Turquesa', 'Calcedônia', 'Crisoprásio', 'Fluorita', 'Labradorita', 'Pirita', 'Sodalita', 'Amazonita',
   'Iolita', 'Larimar', 'Olho-de-tigre', 'Pedra-da-lua', 'Pedra-do-sol', 'Rodocrosita', 'Sugilita', 'Berilo', 'Cianita', 'Andaluzita',
-  'Heliotrópio', 'Azurita', 'Celestita', 'Dioptásio', 'Euclásio', 'Granada Real', 'Jadeíta', 'Prehnita', 'Rubelita', 'Tsavorita',
+  'Heliotrópio', 'Azurita', 'Serafinita', 'Celestita', 'Dioptásio', 'Euclásio', 'Granada Real', 'Jadeíta', 'Prehnita', 'Rubelita', 'Tsavorita',
 ];
 
 /** Garante um codinome para cada filtro, sem trocar os já atribuídos. Devolve o mapa atualizado. */
