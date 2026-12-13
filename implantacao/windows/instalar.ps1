@@ -28,6 +28,7 @@ $a2 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hi
 $crono = Get-Content "$PSScriptRoot\cronograma.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $gatilhos = @($crono.horariosDosDias | ForEach-Object { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $crono.dias -At $_ })
 $gatilhos += @($crono.horariosTodoDia | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ })
+$gatilhos += @($crono.horariosDomingo | ForEach-Object { New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At $_ })
 Register-ScheduledTask -TaskName 'NovaTanabiPremium - Atualizar resultados' -Action $a2 -Trigger $gatilhos -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable) -Force | Out-Null
 $a3 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$raiz\vigiar.ps1`""
 $t3 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 10)

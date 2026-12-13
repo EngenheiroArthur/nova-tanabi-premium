@@ -12,10 +12,10 @@ const path = process.argv[2] ?? fileURLToPath(new URL('../../data/resultados.jso
 const hist = await carregar(path);
 const rel = await atualizar(hist, caixa(), [segundaFonte(), terceiraFonte()]);
 if (rel.adicionados.length) await salvar(path, hist);
-// prêmios e estimativa do próximo: só informativo; se falhar, não atrapalha a atualização dos resultados
+// prêmios e estimativa do próximo, pelo número do último concurso do histórico (o endereço "último" da Caixa às vezes atrasa): só informativo; se falhar, não atrapalha a atualização dos resultados
 let premio: number | string = '-';
 try {
-  const p = premioDe(await getJson(fetch, 'https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil'));
+  const p = premioDe(await getJson(fetch, `https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil/${hist[hist.length - 1].concurso}`));
   const arq = join(dirname(path), 'premio.json');
   await writeFile(arq + '.tmp', JSON.stringify(p, null, 1)); await rename(arq + '.tmp', arq);
   premio = p.concurso;
