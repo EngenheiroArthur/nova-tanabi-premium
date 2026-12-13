@@ -21,6 +21,14 @@ export async function atualizar(hist: Resultado[], oficial: Fonte, conferencia: 
     rel.pendentes.push({ concurso: hist.length + 1, motivo: `fonte oficial indisponível: ${(e as Error).message}` });
     return rel;
   }
+  // o endereço "último" da Caixa às vezes fica horas atrasado (13/12/2026: mostrava o 3852 com o 3853 já publicado
+  // pelo número). Tenta os números seguintes direto antes de desistir.
+  for (let tentativas = 0; tentativas < 5; tentativas++) {
+    let prox: Resultado;
+    try { prox = await oficial.get(ultimo.concurso + 1); } catch { break; }
+    if (prox.concurso !== ultimo.concurso + 1) break;
+    ultimo = prox;
+  }
   rel.ultimoOficial = ultimo.concurso;
   for (let n = hist.length + 1; n <= ultimo.concurso; n++) {
     let a: Resultado;

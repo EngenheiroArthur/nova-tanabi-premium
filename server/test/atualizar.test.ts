@@ -5,10 +5,11 @@ import { caixa, segundaFonte } from '../src/results/fontes.ts';
 import { validar, type Fonte, type Resultado } from '../src/results/types.ts';
 
 const r = (concurso: number, base = 0): Resultado => ({ concurso, data: '01/12/2026', dezenas: Array.from({ length: 15 }, (_, i) => ((i + concurso + base) % 25) + 1).sort((a, b) => a - b) });
-const fonte = (nome: string, ultimo: number, mudar: (n: number) => Resultado = r, falha?: number): Fonte => ({
+// publicado: último número que já responde pelo endereço direto (o "último" pode estar atrasado)
+const fonte = (nome: string, ultimo: number, mudar: (n: number) => Resultado = r, falha?: number, publicado = ultimo): Fonte => ({
   nome,
   latest: async () => mudar(ultimo),
-  get: async (n) => { if (n === falha) throw new Error('fora do ar'); return mudar(n); },
+  get: async (n) => { if (n === falha) throw new Error('fora do ar'); if (n > publicado) throw new Error('respondeu 404'); return mudar(n); },
 });
 const hist = (n: number) => Array.from({ length: n }, (_, i) => r(i + 1));
 
@@ -74,4 +75,12 @@ test('conferência reserva: todas fora do ar deixa pendente', async () => {
   const rel = await atualizar(h, fonte('caixa', 11), [fonte('fonte2', 11, r, 11), fonte('fonte3', 11, r, 11)]);
   assert.deepEqual(rel.adicionados, []);
   assert.match(rel.pendentes[0].motivo, /conferência indisponível: fonte2.*fonte3/);
+});
+
+test('endereço "último" da Caixa atrasado: pega o concurso novo pelo número', async () => {
+  const h = hist(10);
+  const rel = await atualizar(h, fonte('caixa', 10, r, undefined, 11), fonte('fonte2', 11));
+  assert.deepEqual(rel.adicionados, [11]);
+  assert.equal(rel.ultimoOficial, 11);
+  assert.equal(rel.pendentes.length, 0);
 });
