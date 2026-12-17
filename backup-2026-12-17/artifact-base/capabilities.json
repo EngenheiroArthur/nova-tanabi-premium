@@ -1,0 +1,26 @@
+{
+ "contract": "0.2.99",
+ "capabilities": {
+  "db": {
+   "rules": [
+    {
+     "path": "",
+     "read": "admin",
+     "write": "admin"
+    }
+   ]
+  },
+  "downloads": {},
+  "mcp": {
+   "servers": [
+    {
+     "server": "Remote Desktop Commander",
+     "tools": [
+      "read_file",
+      "write_file"
+     ]
+    }
+   ]
+  }
+ }
+}

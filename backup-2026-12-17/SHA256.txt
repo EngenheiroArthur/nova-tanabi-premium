@@ -1,0 +1,5 @@
+3dffb96bafa27af47290207a12ccb9158cde6b149b176995e1758eae47b2814c  arquivos-do-projeto.zip
+8289d4864e67bc87b894f8d893098e3c604e6626411174114fd0baf2080e5393  artifact-base/banco-db-export.json
+77f1f5fef32d517c5dd874da44cb2cd2af83016073512a856fe37427cd571589  artifact-base/capabilities.json
+d928467c03fbe2b596c7ae4ecb4d54650ee566ce2af3883bfa74a1094e54f8b0  artifact-base/index.html
+64b0efbc181bb9f94c445c8fc115f9c45c5b9d2b203cccf020720cc679ff49b7  memoria/memoria-do-projeto-2026-12-17.md
